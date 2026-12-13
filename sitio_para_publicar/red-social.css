@@ -755,3 +755,49 @@
   .admin-conv .disc{width:44px;height:44px;flex:0 0 auto}
   .admin-last{font-size:12.5px;color:var(--txt-2);font-weight:750;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
   .admin-report{background:rgba(255,255,255,.05);border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;font-size:13px;line-height:1.55;color:#e9e4ff}
+
+  /* ===== NOCHE Y ORO (v130): sin arcoiris, un solo acento ===== */
+  body{background:#0B0B10!important}
+  .card{background:#FFFFFF!important;border:1px solid #ECECF1;box-shadow:0 10px 34px rgba(0,0,0,.38)}
+  .brand .oro{background:none!important;-webkit-background-clip:initial!important;background-clip:initial!important;color:#F5B301!important}
+  .story-ring{background:#F5B301!important}
+  .story-ring.seen{background:#C9C9D1!important}
+  .story-ring.own-empty{background:#2A2A35!important}
+  .disc.w{background:#F5B301!important;color:#17171C!important}
+  .disc.r{background:#17171C!important;color:#fff!important}
+  .disc.b{background:#2A2A35!important;color:#fff!important}
+  .discover-btn{background:#17171C!important;color:#fff!important;box-shadow:none!important}
+  .discover-btn:hover{outline:2px solid #F5B301;outline-offset:2px}
+  .btn{background:#17171C!important;color:#fff!important;box-shadow:none!important}
+  .btn.azul{background:#F5B301!important;color:#17171C!important}
+  .btn.ghost{background:#fff!important;color:#17171C!important;border-color:#17171C!important}
+  .int-chip.on{background:#17171C!important;color:#fff!important;border-color:#17171C!important}
+  .dm-head{background:#17171C!important}
+  .dm-bub.mine{background:#F5B301!important;color:#17171C!important}
+  .chat-msg div[style*="--chat1"]{background:#F5B301!important;color:#17171C!important}
+  .wa-send{background:#F5B301!important;color:#17171C!important}
+  .xpbar-in{background:#F5B301!important}
+  .hot-bar-in{background:#F5B301!important}
+  #xpToast{background:#17171C!important;border:1.5px solid #F5B301!important}
+  .wx-chip{background:#17171C!important}
+  .post-media.w{background:#F5B301!important}
+  .post-media.r{background:#17171C!important}
+  .post-media.b{background:#23232E!important}
+  .seal-badge{background:#F5B301!important;color:#17171C!important;box-shadow:none!important}
+  .nav-enter{background:#F5B301!important;color:#17171C!important}
+  .tk-follow{background:#F5B301!important;color:#17171C!important}
+  .tk-action.like.on{color:#F5B301!important}
+  .tk-playbadge{background:#fff!important;color:#17171C!important}
+  .algo-bar i{background:#F5B301!important}
+  .happy-box{background:#17171C!important;border-color:#F5B301!important}
+  .story-bg-0{background:#17171C!important}
+  .story-bg-1{background:#3A2A10!important}
+  .story-bg-2{background:#102A28!important}
+  .story-bg-3{background:#1E293B!important}
+  .game-tile{background:#17171C!important}
+  .gt-juegos,.gt-rapidos,.gt-curso,.gt-noticias,.gt-animal,.gt-lab{background:#17171C!important}
+  .gt-ico{background:#F5B301!important;color:#17171C!important}
+  .live-badge{background:#17171C!important;color:#F5B301!important;box-shadow:none!important}
+  .tk-tab.on{border-bottom-color:#F5B301!important}
+  .avatar-picker button.on{background:#F5B301!important}
+  .theme-dot.on{box-shadow:0 0 0 3px #F5B301!important}
