@@ -3592,7 +3592,7 @@ function xpToast(msg){
     var probe = new Image();
     probe.onload = function(){};
     probe.onerror = function(){ cleanDeadAvatar(); };
-    probe.src = url;
+    probe.src = url + (url.indexOf('?') >= 0 ? '&' : '?') + 'raydigcheck=1';
   }
   /* ===== Backend real RAYDIG: presencia humana por WebSocket ===== */
   var backendWs = null; var backendRetry = 0;
