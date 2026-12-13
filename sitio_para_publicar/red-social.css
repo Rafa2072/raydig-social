@@ -801,3 +801,7 @@
   .tk-tab.on{border-bottom-color:#F5B301!important}
   .avatar-picker button.on{background:#F5B301!important}
   .theme-dot.on{box-shadow:0 0 0 3px #F5B301!important}
+
+  /* ===== Avatar del riel: tocable (v134) ===== */
+  #railAvatar{cursor:pointer}
+  #railAvatar:focus-visible{outline:3px solid #F5B301;outline-offset:2px}

@@ -2960,6 +2960,12 @@ function xpToast(msg){
   });
   document.querySelectorAll('[data-roomdir]').forEach(function(b){
     b.addEventListener('click', function(){
+      if(b.dataset.roomdir === 'ayuda'){
+        document.querySelectorAll('[data-roomdir]').forEach(function(x){ x.classList.toggle('on', x === b); });
+        igScroll(document.getElementById('settingsCard'));
+        xpToast('🛟 Ayuda: edita tu perfil en ⚙️ Configuración o pregunta en la sala 💬');
+        return;
+      }
       setCurrentRoom(b.dataset.roomdir);
       igScroll(document.getElementById('chatMsgs'));
       xpToast('🧭 Sala: ' + ROOMS[b.dataset.roomdir].name);
@@ -2997,6 +3003,15 @@ function xpToast(msg){
   });
   var miniEditBtn = document.getElementById('miniEditBtn');
   if(miniEditBtn) miniEditBtn.addEventListener('click', function(){ igScroll(document.getElementById('settingsCard')); });
+  var railAvatarEl = document.getElementById('railAvatar');
+  function railAvatarGo(){
+    igScroll(document.getElementById('settingsCard'));
+    xpToast('👤 Tu perfil: aquí cambias tu foto, @usuario, bio y gustos 📸');
+  }
+  if(railAvatarEl){
+    railAvatarEl.addEventListener('click', railAvatarGo);
+    railAvatarEl.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); railAvatarGo(); } });
+  }
   var peopleMoreBtn = document.getElementById('peopleMoreBtn');
   if(peopleMoreBtn) peopleMoreBtn.addEventListener('click', function(){
     peopleExpanded = !peopleExpanded;
