@@ -11,7 +11,7 @@
 <meta property="og:title" content="🌍 RAYDIG Social — Conecta con el mundo entero">
 <meta property="og:description" content="Publica fotos y videos, haz amigos y chatea en vivo con personas reales de Chile, Venezuela y el mundo. Tu nueva vida social está aquí ✨">
 <meta property="og:type" content="website">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.supabase.co; media-src 'self' blob: https://*.supabase.co; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net https://*.supabase.co wss://*.supabase.co https://api.open-meteo.com; worker-src 'self' blob:; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.supabase.co; media-src 'self' blob: https://*.supabase.co; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net https://*.supabase.co wss://*.supabase.co https://api.open-meteo.com; worker-src 'self' blob:; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com https://www.facebook.com https://www.instagram.com https://www.tiktok.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <link rel="stylesheet" href="./red-social.css">
 </head>
@@ -180,6 +180,20 @@
         <div class="row" style="justify-content:space-between;margin-bottom:10px">
           <span id="vidLiveClock" class="live-badge">● ACTUALIZANDO CADA SEGUNDO</span>
           <a class="btn" id="vidInviteWa" href="#" target="_blank" rel="noopener" style="text-decoration:none;padding:9px 15px;font-size:14px">📣 Invitar a todo el mundo</a>
+        </div>
+        <div class="row" style="margin-bottom:8px">
+          <input class="inp" id="ytSearchBox" maxlength="120" placeholder="🔍 Buscar videos en todo YouTube… (ej: baile en Chile)" style="flex:1">
+          <button type="button" class="btn azul" id="ytSearchBtn" style="padding:11px 16px">Buscar en YouTube ↗</button>
+        </div>
+        <div class="row" style="margin-bottom:12px" aria-label="Categorías populares en YouTube">
+          <span style="font-weight:950;color:var(--txt-2);font-size:13px">🔥 Tendencias:</span>
+          <button type="button" class="int-chip" data-ytq="videos virales hoy">🔥 Virales</button>
+          <button type="button" class="int-chip" data-ytq="noticias Chile hoy">📰 Noticias Chile</button>
+          <button type="button" class="int-chip" data-ytq="noticias Venezuela hoy">📰 Venezuela</button>
+          <button type="button" class="int-chip" data-ytq="música popular 2026">🎵 Música</button>
+          <button type="button" class="int-chip" data-ytq="deportes goles hoy">⚽ Deportes</button>
+          <button type="button" class="int-chip" data-ytq="comedia videos graciosos">😂 Comedia</button>
+          <button type="button" class="int-chip" data-ytq="baile trending">💃 Baile</button>
         </div>
         <div id="rsVideos"><div class="empty">🎬 Cargando los videos de la comunidad…</div></div>
       </section>

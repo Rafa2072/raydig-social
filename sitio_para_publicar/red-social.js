@@ -778,6 +778,22 @@
       if(host === 'player.vimeo.com'){
         return /^https:\/\/player\.vimeo\.com\/video\/\d+$/.test(u) ? u : '';
       }
+      if(host === 'facebook.com' || host === 'm.facebook.com'){
+        if(p.pathname.indexOf('/plugins/video.php') === 0) return u;
+        if(p.pathname === '/watch' || p.pathname.indexOf('/reel/') === 0 || /\/(posts|videos)\//.test(p.pathname)) return 'https://www.facebook.com/plugins/video.php?href=' + encodeURIComponent(u) + '&show_text=0&width=560';
+        return '';
+      }
+      if(host === 'fb.watch') return 'https://www.facebook.com/plugins/video.php?href=' + encodeURIComponent(u) + '&show_text=0&width=560';
+      if(host === 'instagram.com'){
+        var im = p.pathname.match(/^\/(p|reel|tv)\/([A-Za-z0-9_-]+)/);
+        if(im) return 'https://www.instagram.com/' + im[1] + '/' + im[2] + '/embed';
+        return '';
+      }
+      if(host === 'tiktok.com'){
+        var tm = p.pathname.match(/\/video\/(\d+)/);
+        if(tm) return 'https://www.tiktok.com/embed/v2/' + tm[1];
+        return '';
+      }
       if(/\.(mp4|webm)(\?|$)/i.test(p.pathname)) return u;
     }catch(e){}
     return '';
@@ -786,6 +802,7 @@
     var vu = p.video_url || '';
     if(vu && (vu.indexOf('https://www.youtube-nocookie.com/embed/') === 0 || vu.indexOf('https://www.youtube.com/embed/') === 0)) return '<iframe class="video-frame" src="' + esc(vu) + '" title="Video de YouTube" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>';
     if(vu && vu.indexOf('https://player.vimeo.com/video/') === 0) return '<iframe class="video-frame" src="' + esc(vu) + '" title="Video de Vimeo" loading="lazy" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>';
+    if(vu && (vu.indexOf('https://www.facebook.com/plugins/video.php') === 0 || vu.indexOf('https://www.instagram.com/') === 0 || vu.indexOf('https://www.tiktok.com/embed/') === 0)) return '<iframe class="video-frame" src="' + esc(vu) + '" title="Video de la red" loading="lazy" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>';
     if(vu) return '<video class="post-media-file" src="' + esc(vu) + '" controls playsinline preload="metadata"></video>';
     if(p.media_url && p.media_type === 'video') return '<video class="post-media-file" src="' + esc(p.media_url) + '" controls playsinline preload="metadata"></video>';
     return '';
@@ -1797,6 +1814,20 @@
     onlyOnline = !onlyOnline;
     onlineOnlyBtn.classList.toggle('on', onlyOnline);
     loadPeople();
+  });
+  function abrirBusquedaYT(q){
+    var query = String(q || '').trim() || 'videos virales';
+    window.open('https://www.youtube.com/results?search_query=' + encodeURIComponent(query), '_blank', 'noopener');
+  }
+  var ytBtn = document.getElementById('ytSearchBtn');
+  if(ytBtn) ytBtn.addEventListener('click', function(){
+    var inp = document.getElementById('ytSearchBox');
+    abrirBusquedaYT(inp ? inp.value : '');
+  });
+  var ytBox = document.getElementById('ytSearchBox');
+  if(ytBox) ytBox.addEventListener('keydown', function(e){ if(e.key === 'Enter') abrirBusquedaYT(ytBox.value); });
+  document.querySelectorAll('[data-ytq]').forEach(function(b){
+    b.addEventListener('click', function(){ abrirBusquedaYT(b.dataset.ytq); });
   });
   document.getElementById('discoverBtn').addEventListener('click', function(){
     var list = (lastPeopleList || []).filter(function(p){ return p.id !== (me && me.id); });
