@@ -1123,6 +1123,25 @@ function xpToast(msg){
     aplicarTabTK();
     injectYTMix(box);
   }
+  var composerPillEl = document.getElementById('composerPill');
+  if(composerPillEl) composerPillEl.addEventListener('click', function(){ composerFocus(''); });
+  var composerPhotoBtnEl = document.getElementById('composerPhotoBtn');
+  function composerPhotoPick(){
+    var sec = document.getElementById('rsBody');
+    if(sec) sec.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    var mf = document.getElementById('rsMediaFile');
+    if(mf) setTimeout(function(){ mf.click(); }, 350);
+  }
+  if(composerPhotoBtnEl) composerPhotoBtnEl.addEventListener('click', composerPhotoPick);
+  document.querySelectorAll('[data-composertopic]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var k = b.dataset.composertopic;
+      if(k === 'foto'){ composerPhotoPick(); }
+      else if(k === 'sentimiento'){ composerFocus('💖 Hoy me siento feliz y quiero compartirlo con mi familia de RAYDIG: '); }
+      else if(k === 'saludo'){ composerFocus('👋 ¡Hola a todas y todos! 💖 Somos familia aquí en RAYDIG: '); }
+    });
+  });
+  updateComposerPrompt();
   /* ===== Auspiciadores: audiencia real desde el backend ===== */
   async function loadSponsorStats(){
     var el = document.getElementById('sponsorStats');
@@ -1270,6 +1289,7 @@ function xpToast(msg){
     }
     var ints = document.getElementById('profileInterests');
     if(ints) ints.innerHTML = (myBio() ? '<div class="bio-line" style="margin-bottom:5px">💬 ' + esc(myBio()) + '</div>' : '') + myInterestsList().map(function(t){ return '<span class="tag-chip">' + (INTEREST_LABELS[t] || t) + '</span>'; }).join('');
+    updateComposerPrompt();
     try{
       var myPosts = await sb.from('social_posts').select('id').eq('author', me.id);
       var postIds = (myPosts.data || []).map(function(x){ return x.id; });
@@ -1286,6 +1306,27 @@ function xpToast(msg){
       if(s2) s2.textContent = Object.keys(frSet).length;
       if(s3) s3.textContent = likes;
     }catch(e){}
+  }
+  function updateComposerPrompt(){
+    var pill = document.getElementById('composerPill');
+    var av = document.getElementById('composerAvatar');
+    var nm = '';
+    try{ nm = ((nameInp && nameInp.value) || localStorage.getItem('raydig_social_name') || '').trim(); }catch(e){}
+    var first = nm ? nm.split(/\s+/)[0] : '';
+    if(pill) pill.textContent = (first ? '¿En qué piensas hoy, ' + first + '? ' : '¿En qué piensas hoy? ') + 'Cuéntale algo lindo a tu familia de RAYDIG 💖';
+    if(av) av.innerHTML = disc((typeof myColor !== 'undefined' ? myColor : 'w'), nm || 'Tú', myAvatarEmoji(), myAvatarUrl());
+  }
+  function composerFocus(prefijo){
+    var body = document.getElementById('rsBody');
+    if(body){
+      if(prefijo && body.value.indexOf(prefijo) !== 0){
+        body.value = prefijo + body.value;
+        try{ document.getElementById('rsCount').textContent = 280 - body.value.length; }catch(e){}
+        body.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      body.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(function(){ body.focus(); }, 450);
+    }
   }
   async function loadComments(postId){
     var box = document.getElementById('comments-' + postId);

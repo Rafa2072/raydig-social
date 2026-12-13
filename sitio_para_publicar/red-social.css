@@ -606,3 +606,13 @@
 
   /* ===== Auditoria v96: la barra de grabacion se oculta de verdad ===== */
   .dm-recbar[hidden]{display:none!important}
+
+  /* ===== "¿En qué piensas?" familiar (v98) ===== */
+  .composer-row{display:flex;align-items:center;gap:10px}
+  .composer-row .disc{width:44px;height:44px;font-size:18px;flex:0 0 auto}
+  .composer-pill{flex:1;text-align:left;background:rgba(255,255,255,.07);border:1.5px solid var(--line);color:var(--txt-2);border-radius:999px;padding:13px 18px;font-family:inherit;font-size:14.5px;font-weight:800;cursor:text;min-height:48px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .composer-pill:hover{border-color:#f5b301}
+  .composer-photo{background:none;border:0;font-size:22px;cursor:pointer;min-width:44px;min-height:44px;flex:0 0 auto}
+  .composer-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:10px}
+  .composer-actions button{flex:1;min-width:108px;background:none;border:0;color:var(--txt-2);font-family:inherit;font-weight:900;font-size:13px;cursor:pointer;padding:9px 6px;border-radius:10px;min-height:42px}
+  .composer-actions button:hover{background:rgba(255,255,255,.07);color:#fff}
