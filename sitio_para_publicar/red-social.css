@@ -748,3 +748,10 @@
   #rsMediaPreview img,#rsMediaPreview video{max-width:100%;max-height:220px;border-radius:12px;display:block}
   .chat-media-img{height:auto}
   .dm-bub .chat-media-img{max-width:250px}
+
+  /* ===== Panel del dueño (v127) ===== */
+  .admin-conv{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:rgba(255,255,255,.05);border:1.5px solid var(--line);border-radius:16px;padding:10px 12px;color:#fff;font-family:inherit;cursor:pointer;margin-bottom:8px}
+  .admin-conv:hover{border-color:#f5b301}
+  .admin-conv .disc{width:44px;height:44px;flex:0 0 auto}
+  .admin-last{font-size:12.5px;color:var(--txt-2);font-weight:750;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .admin-report{background:rgba(255,255,255,.05);border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;font-size:13px;line-height:1.55;color:#e9e4ff}

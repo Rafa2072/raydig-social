@@ -37,6 +37,7 @@
   <nav class="nav">
     <a href="./perfil-profesional.html">👤 Mi perfil</a>
     <a href="./auspiciadores.html">🤝 Auspiciar</a>
+    <button type="button" class="nav-create" id="adminTopBtn" title="Tu panel de dueño" aria-label="Abrir panel de administrador" hidden>🛡️</button>
     <button type="button" class="nav-enter" id="loginHelpBtn" title="Entrar paso a paso">👋 Entrar</button>
     <button type="button" class="nav-create" id="topReelsBtn" title="Reels" aria-label="Ver Reels"><svg class="ric" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 6l2-2.6h16L19 6M7.6 3.4 6.2 6M12 3.4 10.6 6M16.4 3.4 15 6"/><path d="M10.4 10.1v5l4.4-2.5z" fill="currentColor" stroke="none"/></svg></button>
     <button type="button" class="nav-create" id="topCreateBtn" title="Crear" aria-label="Crear publicación o historia"><svg class="ric" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path d="M12 8.5v7M8.5 12h7"/></svg></button>
@@ -350,6 +351,7 @@
             <span class="disc w profile-avatar" id="cfgAvatarPreview" style="width:58px;height:58px;font-size:24px;flex:0 0 auto">R</span>
             <div style="min-width:0">
               <button type="button" class="int-chip" id="avatarPhotoBtn">📸 Poner mi foto</button>
+              <button type="button" class="int-chip" id="avatarRemoveBtn">🗑️ Quitar foto</button>
               <input type="file" id="avatarFileInput" accept="image/*" hidden>
               <div style="font-size:11.5px;font-weight:750;color:var(--txt-2);margin-top:4px;line-height:1.45">Tu foto se ve junto a tu nombre en la sala, videos y mensajes 📸</div>
             </div>
@@ -548,6 +550,16 @@
 <div class="side-links">⚖️ <a href="#legalBox">Legal</a> · ❓ <a href="#settingsCard">Ayuda y perfil</a> · 🌐 <a href="#roomsCard">Todas las salas</a><br>© RAYDIG™ — Rafael + Dignora 👑</div>
 </aside>
   </div>
+  <section class="card" id="adminPanel" hidden>
+    <h2>🛡️ Solo para ti — Todas las conversaciones</h2>
+    <p style="font-weight:800;line-height:1.65;color:var(--txt-2);margin:0 0 10px">Como dueño de RAYDIG, aquí ves <b>cada chat privado</b> y los reportes de tu red, para cuidar a tu comunidad 💖 Nadie más ve este apartado: para el resto de la gente, no existe.</p>
+    <div class="row" style="margin-bottom:10px">
+      <button type="button" class="btn azul" id="adminDmBtn">💬 Conversaciones privadas</button>
+      <button type="button" class="btn" id="adminReportsBtn">🚩 Reportes <span id="adminReportsCount"></span></button>
+      <button type="button" class="btn ghost" id="adminRefreshBtn">🔄 Actualizar</button>
+    </div>
+    <div id="adminList"><div class="empty">💬 Cargando tus conversaciones…</div></div>
+  </section>
   <section class="card" id="legalBox">
     <h2>⚖️ Aviso legal — Responsabilidad sobre el contenido de las personas usuarias</h2>
     <p style="font-weight:800;line-height:1.65;color:var(--txt-2);margin:0 0 10px">Lee esto con atención 👀 Al usar RAYDIG Social aceptas estos términos. Si no estás de acuerdo, por favor no publiques contenido.</p>
@@ -800,6 +812,7 @@
         <li>📱 <b>Tu teléfono es tuyo:</b> compártelo solo en mensajes privados con tu confianza.</li>
         <li>✍️ <b>Eres responsable</b> de lo que publicas, comentas y compartes. RAYDIG no responde por el contenido de cada persona.</li>
         <li>🛡️ La moderación puede retirar contenido que haga daño. Si algo te incomoda, usa 🚩 Reportar.</li>
+        <li>🛡️ Por seguridad, el equipo de RAYDIG puede revisar una conversación <b>solo cuando es reportada</b>, para cuidar a la comunidad.</li>
         <li>🔒 <b>Privacidad:</b> no vendemos tus datos. Lo que muestres en tu perfil es tu decisión.</li>
       </ol>
       <p class="terms-foot">Al tocar <b>Aceptar todo</b> confirmas que leíste y aceptas estas reglas y el <a href="#legalBox" id="termsLegalLink">aviso legal completo</a>. ¡A pasar un ratito agradable! 💖</p>
@@ -856,6 +869,16 @@
         <button type="button" id="loginNext" class="happy-btn">Siguiente →</button>
       </div>
     </div>
+  </div>
+</div>
+<div class="dm-overlay" id="adminThreadModal" role="dialog" aria-label="Conversación completa, solo administrador">
+  <div class="dm-box">
+    <div class="dm-head">
+      <button type="button" class="dm-close" id="adminThreadClose">✕ Cerrar</button>
+      <b id="adminThreadTitle">💬 Conversación</b>
+      <div style="font-size:12.5px;font-weight:800;opacity:.92;margin-top:3px">🛡️ Vista del dueño — solo tú la ves</div>
+    </div>
+    <div class="dm-msgs" id="adminThreadMsgs"></div>
   </div>
 </div>
 <div id="happyBox" class="happy-box" hidden role="status" aria-live="polite">

@@ -265,6 +265,29 @@ function xpToast(msg){
       var okSave = await saveMyProfile(false);
       if(okSave){ setMsg('✓ ¡Perfil guardado! Tu foto, @usuario, bio y gustos ya se ven como en Instagram 📸'); xpToast('📸 ¡Tu perfil quedó profesional!'); loadChat(); }
     });
+    var avatarRemoveBtn = document.getElementById('avatarRemoveBtn');
+    if(avatarRemoveBtn) avatarRemoveBtn.addEventListener('click', async function(){
+      var oldUrl = '';
+      try{ oldUrl = localStorage.getItem('raydig_avatar_url') || ''; }catch(e){}
+      try{ localStorage.removeItem('raydig_avatar_url'); }catch(e){}
+      if(oldUrl && sb){
+        try{
+          var marker = '/object/public/social-media/';
+          var idxP = oldUrl.indexOf(marker);
+          if(idxP >= 0){
+            var pth = decodeURIComponent(oldUrl.slice(idxP + marker.length).split('?')[0]);
+            await sb.storage.from('social-media').remove([pth]);
+          }
+        }catch(e){}
+      }
+      refreshUI();
+      try{ loginUpdatePreview(); }catch(e){}
+      updateProfileHeader();
+      if(sb && me) await upsertMe();
+      loadPeople(); loadChat(); loadVideos();
+      setMsg('🗑️ Foto eliminada. Ahora se ve tu emoji/inicial en tu perfil.');
+      xpToast('🗑️ ¡Foto eliminada! Tu perfil quedó limpio ✨');
+    });
     var avatarPhotoBtn = document.getElementById('avatarPhotoBtn'); var avatarFileInput = document.getElementById('avatarFileInput');
     if(avatarPhotoBtn && avatarFileInput){
       avatarPhotoBtn.addEventListener('click', function(){ avatarFileInput.click(); });
@@ -852,6 +875,7 @@ function xpToast(msg){
     initWelcome();
     initOnboarding();
     connectBackendPresence();
+    checkAdmin();
     loadNotifCount();
     await loadPeople();
     startRealtime();
@@ -3615,6 +3639,112 @@ function xpToast(msg){
       document.body.classList.toggle('typing-active', !!typing);
     }, 180);
   });
+  /* ===== Panel del dueño: todas las conversaciones (solo administrador) ===== */
+  var isAdminUser = false; var adminConversations = [];
+  async function checkAdmin(){
+    var panel = document.getElementById('adminPanel');
+    if(!panel || !sb || !me) return;
+    try{
+      var r = await sb.from('profiles').select('is_admin,is_editor').eq('id', me.id).maybeSingle();
+      isAdminUser = !!(r && r.data && (r.data.is_admin || r.data.is_editor));
+    }catch(e){ isAdminUser = false; }
+    if(isAdminUser){
+      panel.hidden = false;
+      var atb = document.getElementById('adminTopBtn'); if(atb) atb.hidden = false;
+      loadAdminDMs();
+    }
+  }
+  async function adminNameMap(ids){
+    var map = {};
+    try{
+      var r = await sb.from('profiles').select('id,display_name,country,color,avatar_emoji,avatar_url').in('id', ids);
+      (r.data || []).forEach(function(p){ map[p.id] = p; });
+    }catch(e){}
+    return map;
+  }
+  async function loadAdminDMs(){
+    var box = document.getElementById('adminList');
+    if(!box || !isAdminUser) return;
+    box.innerHTML = '<div class="empty">💬 Cargando tus conversaciones…</div>';
+    var r = await sb.from('social_dms').select('*').order('created_at', { ascending: false }).limit(300);
+    if(r.error || !r.data){ box.innerHTML = '<div class="empty">😅 ' + esc(r && r.error ? r.error.message : 'Sin datos') + '</div>'; return; }
+    if(!r.data.length){ box.innerHTML = '<div class="empty">💬 Todavía no hay conversaciones privadas. Cuando la gente hable en privado, aquí las verás todas 💖</div>'; return; }
+    var groups = {}; var order = [];
+    r.data.forEach(function(m){
+      var pair = [m.sender, m.recipient].sort().join('|');
+      if(!groups[pair]){ groups[pair] = { key: pair, a: m.sender, b: m.recipient, msgs: [], last: m }; order.push(pair); }
+      groups[pair].msgs.push(m);
+    });
+    var ids = [];
+    order.forEach(function(k){ ids.push(groups[k].a); ids.push(groups[k].b); });
+    var nameMap = await adminNameMap(ids);
+    adminConversations = order.map(function(k){ return groups[k]; });
+    box.innerHTML = adminConversations.map(function(g, idx){
+      var pa = nameMap[g.a] || {}; var pb = nameMap[g.b] || {};
+      var na = pa.display_name || 'Alguien'; var nb = pb.display_name || 'Alguien';
+      var last = g.last || {};
+      var snippet = String(last.body || (last.media_type === 'video' ? '🎬 Video' : last.media_type === 'audio' ? '🎙️ Nota de voz' : '📸 Foto')).slice(0, 80);
+      return '<button type="button" class="admin-conv" data-adminconv="' + idx + '">' + disc(pa.color || 'w', na, pa.avatar_emoji, pa.avatar_url) + '<span style="flex:1;min-width:0"><span style="font-weight:950;color:#fff">' + esc(flag(pa.country) + censor(na)) + ' ↔ ' + esc(flag(pb.country) + censor(nb)) + '</span><span class="admin-last">' + esc(snippet) + ' · ' + when(last.created_at) + ' · ' + g.msgs.length + ' mensajes</span></span><span>›</span></button>';
+    }).join('');
+    box.querySelectorAll('[data-adminconv]').forEach(function(b){
+      b.addEventListener('click', function(){ openAdminThread(+b.dataset.adminconv); });
+    });
+  }
+  function openAdminThread(idx){
+    var g = adminConversations[idx];
+    var modal = document.getElementById('adminThreadModal');
+    var box = document.getElementById('adminThreadMsgs');
+    var title = document.getElementById('adminThreadTitle');
+    if(!g || !modal || !box) return;
+    var names = {};
+    g.msgs.forEach(function(m){ if(m.sender_name) names[m.sender] = m.sender_name; });
+    if(title) title.textContent = '💬 ' + censor(names[g.a] || 'Alguien') + ' ↔ ' + censor(names[g.b] || 'Alguien');
+    var chrono = g.msgs.slice().reverse();
+    box.innerHTML = chrono.map(function(m){
+      var mediaH = '';
+      if(m.media_url && m.media_type === 'image') mediaH = '<img class="chat-media-img" src="' + esc(m.media_url) + '" alt="Foto del chat" loading="lazy">';
+      else if(m.media_url && m.media_type === 'video') mediaH = '<video class="chat-media-img" src="' + esc(m.media_url) + '" controls playsinline preload="metadata"></video>';
+      else if(m.media_url && m.media_type === 'audio') mediaH = '<audio controls preload="metadata" src="' + esc(m.media_url) + '" style="max-width:230px;width:100%;margin-top:6px"></audio>';
+      return '<div class="dm-bub theirs">' + rich(m.body || '') + mediaH + '<div style="font-size:11px;font-weight:850;color:#8aa3c2;margin-top:3px">' + esc(censor(m.sender_name || 'Alguien')) + ' · ' + when(m.created_at) + ' · ' + (m.seen_at ? '✓✓ visto' : '✓ enviado') + '</div></div>';
+    }).join('');
+    modal.classList.add('show');
+    box.scrollTop = box.scrollHeight;
+  }
+  async function loadAdminReports(){
+    var box = document.getElementById('adminList');
+    var cnt = document.getElementById('adminReportsCount');
+    if(!box || !isAdminUser) return;
+    box.innerHTML = '<div class="empty">🚩 Cargando reportes…</div>';
+    var r = await sb.from('social_reports').select('*').order('created_at', { ascending: false }).limit(60);
+    if(r.error || !r.data){ box.innerHTML = '<div class="empty">😅 ' + esc(r && r.error ? r.error.message : 'Sin datos') + '</div>'; return; }
+    if(cnt) cnt.textContent = r.data.length ? '(' + r.data.length + ')' : '';
+    if(!r.data.length){ box.innerHTML = '<div class="empty">🚩 Sin reportes. ¡Qué bien! Tu comunidad se porta bien 💖</div>'; return; }
+    var postIds = r.data.map(function(x){ return x.post_id; }).filter(Boolean);
+    var postMap = {};
+    if(postIds.length){
+      try{ var pr = await sb.from('social_posts').select('id,body,author_name').in('id', postIds); (pr.data || []).forEach(function(p){ postMap[p.id] = p; }); }catch(e){}
+    }
+    box.innerHTML = r.data.map(function(x){
+      var p = x.post_id ? postMap[x.post_id] : null;
+      return '<div class="admin-report">🚩 <b style="color:#fff">' + esc(String(x.reason || 'Reporte').slice(0, 180)) + '</b><br><span style="color:var(--txt-2)">Por: ' + esc(String(x.reporter || '').slice(0, 8)) + ' · ' + when(x.created_at) + (p ? '<br>📝 Publicación de ' + esc(censor(p.author_name || 'Alguien')) + ': “' + esc(String(p.body || '').slice(0, 120)) + '”' : '') + '</span></div>';
+    }).join('');
+  }
+  var adminDmBtnEl = document.getElementById('adminDmBtn');
+  var adminTopBtnEl = document.getElementById('adminTopBtn');
+  if(adminTopBtnEl) adminTopBtnEl.addEventListener('click', function(){
+    var ap = document.getElementById('adminPanel');
+    if(ap){ ap.hidden = false; ap.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    loadAdminDMs();
+  });
+  if(adminDmBtnEl) adminDmBtnEl.addEventListener('click', function(){ loadAdminDMs(); });
+  var adminReportsBtnEl = document.getElementById('adminReportsBtn');
+  if(adminReportsBtnEl) adminReportsBtnEl.addEventListener('click', function(){ loadAdminReports(); });
+  var adminRefreshBtnEl = document.getElementById('adminRefreshBtn');
+  if(adminRefreshBtnEl) adminRefreshBtnEl.addEventListener('click', function(){ loadAdminDMs(); xpToast('🔄 Conversaciones actualizadas 🛡️'); });
+  var adminThreadCloseEl = document.getElementById('adminThreadClose');
+  if(adminThreadCloseEl) adminThreadCloseEl.addEventListener('click', function(){ var m = document.getElementById('adminThreadModal'); if(m) m.classList.remove('show'); });
+  var adminThreadModalEl = document.getElementById('adminThreadModal');
+  if(adminThreadModalEl) adminThreadModalEl.addEventListener('click', function(e){ if(e.target === adminThreadModalEl) adminThreadModalEl.classList.remove('show'); });
   function initHappy(){
     var closeBtn = document.getElementById('happyClose');
     if(closeBtn) closeBtn.addEventListener('click', function(){ happyHide(); happyDismisses++; happySchedule(30000); });
