@@ -239,6 +239,14 @@
           <button type="button" class="wa-iconbtn" id="chatSearchClose" aria-label="Cerrar búsqueda">✕</button>
         </div>
         <p class="room-note" id="roomNote">🌍 <b>Sala única, libre para todo el mundo y sin discriminación</b> 💖 Para toda la vida. 🔒 Teléfonos solo por <b>mensaje privado</b>.</p>
+        <div id="roomViewersBar" style="margin:2px 0 10px">
+          <div style="display:flex;align-items:center;gap:8px;font-weight:950;font-size:13px;color:var(--txt-2);flex-wrap:wrap">
+            <span>👁 Viendo ahora</span>
+            <span id="roomViewersCount" class="tag-chip" style="background:#e11d48;color:#fff">…</span>
+            <span style="font-weight:750;opacity:.85;font-size:12px">toca a una persona para conversar en privado 💬</span>
+          </div>
+          <div id="roomViewers" style="display:flex;flex-wrap:wrap;gap:7px;margin-top:8px"></div>
+        </div>
         <div id="modBar" style="background:#08203c;color:#ffe9a8;border:2px solid #f5b301;border-radius:12px;padding:9px 12px;font-weight:900;font-size:13.5px;line-height:1.5;margin-bottom:10px">🛡️ Moderador RAYDIG: todo con respeto 💛 Trata a los demás como quieres que te traten a ti.</div>
         <div class="row" style="margin-bottom:10px">
           <button type="button" class="btn azul" id="iceBtn" style="padding:9px 15px;font-size:14px">🤖 Rompehielo IA</button>

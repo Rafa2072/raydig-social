@@ -597,6 +597,7 @@ function xpToast(msg){
         loadChat();
       });
     });
+    renderRoomEvents();
     box.scrollTop = box.scrollHeight;
     var cc = document.getElementById('chatCount');
     if(cc) cc.textContent = '· ' + rows.length + ' mensajes';
@@ -633,6 +634,7 @@ function xpToast(msg){
   var realOnly = false;
   var socialChannel = null;
   var presenceTimer = null;
+  var roomEvents = []; var roomPrevIds = {}; var roomPresencePrimed = false; var roomLeaveTimers = {};
   function isOnline(id){ return !!onlineIds[id]; }
   var OFFICIAL_NAMES = ['RAYDIG 👑','Editor RAYDIG 📰','Moderador RAYDIG 🛡️','Equipo RAYDIG 🐾'];
   function isReservedName(nm){
@@ -1136,6 +1138,65 @@ function xpToast(msg){
       }
     }catch(e){}
     el.textContent = '👥 Audiencia creciente de Chile 🇨🇱, Venezuela 🇻🇪 y el mundo 🌍';
+  }
+  function roomPushEvent(type, meta){
+    if(!meta || !meta.id || (me && meta.id === me.id)) return;
+    roomEvents.push({ type: type, id: meta.id, name: meta.name || 'Alguien', country: meta.country || '', color: meta.color || 'w', avatar_emoji: meta.avatar_emoji || '', avatar_url: meta.avatar_url || '', at: Date.now() });
+    if(roomEvents.length > 14) roomEvents = roomEvents.slice(-14);
+    renderRoomEvents();
+  }
+  function renderRoomEvents(){
+    var box = document.getElementById('chatMsgs');
+    if(!box || !roomEvents.length) return;
+    box.querySelectorAll('.room-sys').forEach(function(x){ x.remove(); });
+    roomEvents.forEach(function(ev){
+      var el = document.createElement('div');
+      el.className = 'room-sys';
+      el.innerHTML = disc(ev.color, ev.name, ev.avatar_emoji, ev.avatar_url) + '<span>' + (ev.type === 'join'
+        ? '🟢 <b style="color:#fff">' + esc(flag(ev.country) + censor(ev.name)) + '</b> se conectó a la sala 💖 ¡Dale la bienvenida!'
+        : '👋 <b style="color:#fff">' + esc(flag(ev.country) + censor(ev.name)) + '</b> se desconectó 🌙') + '</span>';
+      box.appendChild(el);
+    });
+    box.scrollTop = box.scrollHeight;
+  }
+  function roomDetectPresence(chips){
+    var cur = {};
+    (chips || []).forEach(function(m){ if(m && m.id) cur[m.id] = m; });
+    if(!roomPresencePrimed){ roomPrevIds = cur; roomPresencePrimed = true; return; }
+    Object.keys(roomLeaveTimers).forEach(function(id){
+      if(cur[id]){ clearTimeout(roomLeaveTimers[id]); delete roomLeaveTimers[id]; }
+    });
+    Object.keys(cur).forEach(function(id){
+      if(!roomPrevIds[id]) roomPushEvent('join', cur[id]);
+    });
+    Object.keys(roomPrevIds).forEach(function(id){
+      if(!cur[id] && !roomLeaveTimers[id]){
+        var metaOld = roomPrevIds[id];
+        roomLeaveTimers[id] = setTimeout(function(){
+          delete roomLeaveTimers[id];
+          roomPushEvent('leave', metaOld);
+        }, 6000);
+      }
+    });
+    roomPrevIds = cur;
+  }
+  function renderRoomViewers(chips){
+    var box = document.getElementById('roomViewers');
+    var cnt = document.getElementById('roomViewersCount');
+    if(!box) return;
+    var list = (chips || []).filter(function(m){ return !!m.id; });
+    if(cnt) cnt.textContent = list.length + (list.length === 1 ? ' persona' : ' personas');
+    if(!list.length){ box.innerHTML = '<span style="font-size:12.5px;font-weight:800;color:var(--txt-2)">🌙 Nadie más por ahora — ¡sé la primera persona en sala! 💖</span>'; return; }
+    box.innerHTML = list.map(function(m){
+      var mine = me && m.id === me.id;
+      return '<button type="button" class="room-viewer" data-roomviewer="' + esc(m.id) + '" data-roomname="' + esc(censor(m.name || 'Amigo/a')) + '" title="' + (mine ? 'Tú' : 'Conversar en privado') + '">' + disc(m.color, m.name, m.avatar_emoji, m.avatar_url) + '<span>🟢 ' + esc(flag(m.country) + censor(m.name || 'Alguien')) + (mine ? ' (tú)' : '') + '</span></button>';
+    }).join('');
+    box.querySelectorAll('[data-roomviewer]').forEach(function(b){
+      b.addEventListener('click', function(){
+        if(me && b.dataset.roomviewer === me.id){ xpToast('💖 ¡Esa eres tú! Así se ven los demás en la sala cuando te conectas ✨'); return; }
+        openDM(b.dataset.roomviewer, b.dataset.roomname);
+      });
+    });
   }
   function renderLivePeople(chips){
     var box = document.getElementById('livePeople');
@@ -1700,6 +1761,8 @@ function xpToast(msg){
       }).join('');
       renderStories(chips);
       renderLivePeople(chips);
+      roomDetectPresence(chips);
+      renderRoomViewers(chips);
       clearTimeout(presenceTimer);
       presenceTimer = setTimeout(function(){ loadPeople(); }, 900);
     })
