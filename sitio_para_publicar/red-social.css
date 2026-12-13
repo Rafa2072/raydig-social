@@ -624,3 +624,5 @@
   .topbar-pro p{margin:3px 0 0;font-size:13px;font-weight:750;color:var(--txt-2)}
   .topbar-pro .online{margin:0}
   @media(max-width:640px){.topbar-pro h1{font-size:18px}}
+
+  #chatInput{min-height:48px}

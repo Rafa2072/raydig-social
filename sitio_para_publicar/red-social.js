@@ -602,6 +602,32 @@ function xpToast(msg){
     var cc = document.getElementById('chatCount');
     if(cc) cc.textContent = '· ' + rows.length + ' mensajes';
   }
+  var SALA_PLACEHOLDERS = [
+    '¿Qué quieres compartir hoy con tu familia de RAYDIG? 💖',
+    'Escribe algo lindo para la sala… ✨ ¡Alguien te está esperando!',
+    'Saluda a una persona nueva — tu sonrisa vale mucho 😊',
+    'Cuéntanos cómo va tu día… 🌍',
+    'Comparte tu momento, una idea o una risa 💬'
+  ];
+  var salaPhraseIdx = 0;
+  function salaPlaceholderText(){
+    var nm = '';
+    try{ nm = ((nameInp && nameInp.value) || localStorage.getItem('raydig_social_name') || '').trim(); }catch(e){}
+    var arr = SALA_PLACEHOLDERS.slice();
+    if(nm){ var first = nm.split(/\s+/)[0]; arr[0] = '¿Qué quieres compartir hoy con tu familia, ' + first + '? 💖'; }
+    return arr[salaPhraseIdx % arr.length];
+  }
+  function salaRotatePlaceholder(){
+    var inp = document.getElementById('chatInput');
+    if(!inp) return;
+    inp.placeholder = salaPlaceholderText();
+  }
+  setInterval(function(){
+    var inp = document.getElementById('chatInput');
+    if(inp && !inp.value && document.activeElement !== inp){ salaPhraseIdx++; salaRotatePlaceholder(); }
+  }, 5200);
+  salaRotatePlaceholder();
+  if(nameInp) nameInp.addEventListener('input', function(){ salaPhraseIdx = 0; salaRotatePlaceholder(); });
   async function sendChat(){
     var inp = document.getElementById('chatInput');
     var warn = document.getElementById('chatWarn');
