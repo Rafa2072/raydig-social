@@ -1,0 +1,43 @@
+PLAN DE PROMOCION EN GOOGLE ADS — Rafamatico (listo para copiar)
+
+=== CREAR LA CUENTA (solo tu: tu Google + tu tarjeta) ===
+1. Entra a https://ads.google.com/ -> Empezar ahora (cuenta gratis, pagas solo si activas campanas).
+2. Objetivo: Trafico al sitio web. Ubicacion: Chile + Latam hispana. Idioma: Espanol.
+3. Todo lo tecnico (pagina, landing directa, eventos) ya esta hecho en la app.
+
+=== LANDING PAGES (ya desplegadas) ===
+- Damas directo: https://rafamatico.surge.sh/Rafamatico.html?jugar=damas
+- Juegos rapidos: https://rafamatico.surge.sh/Rafamatico.html?jugar=juegos
+- Portada/Python: https://rafamatico.surge.sh/
+
+=== CAMPANA 1: DAMAS (la estrella) ===
+Titulares (max 30 caracteres c/u):
+- Juega Damas 3D Gratis
+- Damas Internacional 10x10
+- Reinas Voladoras Online
+- Reta a tus Amigos por Link
+- Retos Diarios y Chat en Vivo
+- Sin Descargar: Juega Ya!
+Descripciones (max 90):
+- Damas 3D gratis 10x10 con reinas voladoras, retos diarios y duelos por link. Juega ya!
+- Aprende jugando estilo Duolingo: captura maxima, coronacion y chat con tu ficha animada.
+Palabras clave (frase y exacta):
+[jugar damas gratis] [damas online] "juego de damas gratis" [damas 3d] [damas internacionales] "jugar damas 10x10" [damas clasicas chile]
+URL final: https://rafamatico.surge.sh/Rafamatico.html?jugar=damas
+
+=== CAMPANA 2: PYTHON (gratis, mismo sitio) ===
+Titulares:
+- Aprende Python Jugando
+- Curso Python Gratis PE1
+- Simulacro Python 35 Preguntas
+Descripcion: Ruta gamificada PE1: lecciones, labs reales y simulacro. Aprende hoy gratis!
+URL final: https://rafamatico.surge.sh/
+
+=== PRESUPUESTO SUGERIDO PARA PARTIR ===
+- Diario CLP $3.000-$5.000 por campana, 2 semanas, y medir.
+- Eventos de conversion ya instalados en la app (dataLayer): like, share, click_coffee, premium_interest, play_damas.
+  En Google Ads crea conversiones desde esos eventos (Google Tag Manager: etiqueta GA4/tag de conversion escuchando dataLayer).
+- El clic en Chile/Latam para juegos suele ser barato vs EE.UU.; parte bajo y sube solo lo que convierta (likes/compartidos/cafes).
+
+=== GRATIS COMPLEMENTARIO ===
+- itch.io (zip listo en promocion/itch_upload.zip), Search Console (sitemap listo), posts en promocion/posts_redes.txt.

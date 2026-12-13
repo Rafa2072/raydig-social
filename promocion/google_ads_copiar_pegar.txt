@@ -1,0 +1,38 @@
+﻿GOOGLE ADS — COPIAR Y PEGAR EN ORDEN (Rapido, 2 minutos)
+=====================================================
+
+1) TEMAS DE BUSQUEDA (borra los actuales con X y agrega estos, uno + Enter):
+jugar damas gratis
+damas online
+damas 3d
+juego de damas gratis
+damas internacionales
+aprender python gratis
+
+2) TITULARES (boton + Anadir titulo, uno por uno; borra los de Python/UNAM/COMIPENS con Quitar titulo):
+Juega Damas 3D Gratis
+Damas Internacional 10x10
+Reinas Voladoras Online
+Reta a tus Amigos por Link
+Retos Diarios y Chat en Vivo
+Sin Descargar: Juega Ya!
+
+3) DESCRIPCIONES (borra las de Python, deja 2 de damas):
+Damas 3D gratis 10x10: reinas voladoras, retos diarios y duelos por link. Juega ya!
+Aprende jugando: captura maxima, corona tu reina y chatea en cada duelo.
+
+4) OBJETIVO / CONVERSION (si lo pide de nuevo):
+Trafico al sitio web > Vistas de una pagina
+URL: https://rafamatico.surge.sh/Rafamatico.html?jugar=damas
+
+5) PRESUPUESTO:
+Definir presupuesto personalizado: 5000 (CLP por dia)
+Ubicacion: Chile | Idioma: Espanol | Estrategia: Obtener el maximo de vistas de pagina
+
+6) PAGO (solo con tu TARJETA NUEVA, nunca la expuesta ayer):
+Nombre legal = titular exacto de la tarjeta nueva
+Direccion completa de facturacion (la misma de siempre)
+Codigo postal Santiago: 8320000
+
+7) FINAL:
+Revisar resumen -> Publicar (solo si el pago quedo guardado sin error)

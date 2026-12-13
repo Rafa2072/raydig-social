@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b2e52">
+<title>RAYDIG Social — Conecta con el mundo entero 🌍 | Rafamático</title>
+<meta name="description" content="RAYDIG Social: la red social de Rafael + Dignora. Publica, haz amigos y conéctate en vivo con jugadores reales de todo el mundo. Sin anuncios, con buena onda, jugando y aprendiendo.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://rafamatico.netlify.app/red-social.html">
+<meta property="og:title" content="🌍 RAYDIG Social — Conecta con el mundo entero">
+<meta property="og:description" content="Publica fotos y videos, haz amigos y chatea en vivo con personas reales de Chile, Venezuela y el mundo. Tu nueva vida social está aquí ✨">
+<meta property="og:type" content="website">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.supabase.co; media-src 'self' blob: https://*.supabase.co; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net https://*.supabase.co wss://*.supabase.co https://api.open-meteo.com; worker-src 'self' blob:; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<link rel="stylesheet" href="./red-social.css">
+</head>
+<body>
+<canvas id="snowCanvas" aria-hidden="true"></canvas>
+<aside class="rail" id="leftRail" aria-label="Navegación RAYDIG">
+  <div class="rail-logo" title="RAYDIG Social">R<span>✦</span></div>
+  <button type="button" data-rail="home" title="Inicio">🏠<small>Inicio</small></button>
+  <button type="button" data-rail="chat" title="Sala única">💬<small>Sala</small></button>
+  <button type="button" data-rail="news" title="Actualidad">📰<small>Noticias</small></button>
+  <button type="button" data-rail="people" title="Conoce gente">👥<small>Gente</small></button>
+  <button type="button" data-rail="game" title="Espacio de juego">🎮<small>Juegos</small></button>
+  <button type="button" data-rail="ia" title="Agente IA">🤖<small>IA</small></button>
+  <span class="rail-avatar disc w" id="railAvatar" title="Tu perfil">R</span>
+</aside>
+<div class="topbar"><div class="topbar-in">
+  <div class="brand">♛ <span class="oro">RAYDIG</span><sup style="font-size:11px;color:#f5b301">™</sup> Social <span class="seal-badge" title="Sello oficial de la comunidad">RAYDIG.SOCIAL ✓</span></div>
+  <nav class="nav">
+    <a href="./Rafamatico.html">🎮 Juegos de RAYDIG</a>
+    <a href="./perfil-profesional.html">👤 Mi perfil</a>
+    <a href="./auspiciadores.html">🤝 Auspiciar</a>
+    <button type="button" class="nav-bell" id="bellBtn" title="Notificaciones">🔔<span id="bellCount" class="bell-badge" hidden>0</span></button>
+    <a href="#legalBox">⚖️ Legal</a>
+    <a href="./index.html">🏠 Portada</a>
+  </nav>
+</div></div>
+<div class="garland" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div class="wrap">
+  <section class="card" id="notifPanel" hidden style="margin-bottom:14px">
+    <h2>🔔 Notificaciones</h2>
+    <div id="notifList"><div class="empty">🔔 Sin notificaciones todavía… ¡cuando alguien te dé me gusta, comente, te siga o te escriba, aparecerá aquí! 💖</div></div>
+  </section>
+  <div class="stories" id="storyRow" aria-label="Destacados y personas en línea">
+    <button type="button" class="story" data-highlight="top"><span class="story-ring"><span class="disc w">🌍</span></span><span class="lbl">Todos</span></button>
+    <button type="button" class="story" data-highlight="news"><span class="story-ring"><span class="disc w">📰</span></span><span class="lbl">Noticias</span></button>
+    <button type="button" class="story" data-highlight="animal"><span class="story-ring"><span class="disc w">🐾</span></span><span class="lbl">Animal</span></button>
+    <button type="button" class="story" data-highlight="musica"><span class="story-ring"><span class="disc w">🎵</span></span><span class="lbl">Música</span></button>
+    <button type="button" class="story" data-highlight="play"><span class="story-ring"><span class="disc w">♛</span></span><span class="lbl">Jugar</span></button>
+  </div>
+  <header class="hero">
+    <h1>Conecta con el <span class="oro">mundo entero</span> 🌍🎄✨</h1>
+    <p>La red social de <b>RAYDIG</b> (Rafael + Dignora) — hecha con nuestros colores de nueva era 🌌 Una sola sala en vivo para todos: publica fotos y videos 📸, conversa, haz amigos y juega con personas reales de Chile, Venezuela y el mundo. Sin anuncios que interrumpan: buena onda, siempre.</p>
+    <p style="font-size:clamp(18px,3.4vw,26px);font-weight:950;color:#ffd75e;margin-top:12px">“Somos todos extraños hasta que nos conocemos” 💬❤️</p>
+    <p style="font-weight:900;color:#fff;opacity:.95;margin-top:4px">💖 Un chat para todos y para toda la vida ♛</p>
+    <div class="online" id="onlineNow"><span class="tag">🌍 Conectando con el mundo…</span></div>
+  </header>
+  <div class="season-screen" id="seasonScreen">
+    <div class="season-kicker" id="seasonKicker">🎄 Navidad</div>
+    <div class="season-title" id="seasonMonth">Diciembre</div>
+    <div class="season-date" id="seasonDate">domingo 13 de diciembre de 2026</div>
+    <div class="season-sub" id="seasonSub">Luces, sala en vivo y amigos nuevos cada día ❄️💖</div>
+  </div>
+  <div class="smart-notice" id="smartNotice">
+    <div class="smart-txt" id="smartText">🌍 Esto no es otra red social. Es <span style="color:#ffd75e">tu nueva vida social</span>: entra, conversa, sube tu video y haz que el mundo te descubra ✨</div>
+    <div class="smart-ctas">
+      <button type="button" class="smart-cta primary" data-smart="sala">💬 Entrar a la sala</button>
+      <button type="button" class="smart-cta" data-smart="video">🎬 Ver videos</button>
+      <button type="button" class="smart-cta" data-smart="gente">👥 Descubrir gente</button>
+      <a class="smart-cta" id="smartInvite" href="#" target="_blank" rel="noopener">📣 Invitar amigos</a>
+    </div>
+  </div>
+  <section class="profile-card" id="profileCard">
+    <div class="profile-cover"><span class="profile-cover-txt">RAYDIG Social ✦ Un chat para todos y para toda la vida 💖</span></div>
+    <div class="profile-head">
+      <span class="disc w profile-avatar" id="profileAvatar">R</span>
+      <div class="profile-meta">
+        <div class="profile-name" id="profileName">Tu perfil</div>
+        <div class="profile-sub" id="profileMeta">🌍 Conectando…</div>
+        <div id="profileInterests"></div>
+      </div>
+      <div class="profile-stats" id="profileStats">
+        <span><b id="statPosts">0</b><small>Publicaciones</small></span>
+        <span><b id="statFriends">0</b><small>Amigos</small></span>
+        <span><b id="statLikes">0</b><small>Me gusta</small></span>
+      </div>
+    </div>
+  </section>
+
+
+  <div class="layout">
+    <main>
+      <section class="card" id="actualidadBox">
+        <h2>📰 Actualidad RAYDIG <span style="color:#b8860b;font-size:14px">· Chile 🇨🇱 · Venezuela 🇻🇪 · Mundo 🌍</span></h2>
+        <div class="wx-row">
+          <div class="wx-chip" id="wxSantiago"><span class="city">🇨🇱 Santiago de Chile</span><br><span class="cond">🌦️ Cargando el tiempo en vivo…</span></div>
+          <div class="wx-chip" id="wxCaracas"><span class="city">🇻🇪 Caracas</span><br><span class="cond">🌦️ Cargando el tiempo en vivo…</span></div>
+        </div>
+        <div class="row" style="margin-bottom:8px">
+          <button type="button" class="btn azul" id="wxMine" style="padding:8px 14px;font-size:14px">📍 El tiempo en mi ciudad</button>
+          <span id="wxUpdated" style="font-size:12.5px;font-weight:850;color:#5b7aa0">🔄 Se actualiza solo, en vivo</span>
+        </div>
+        <div id="wxMineBox" class="wx-chip" style="margin-bottom:12px" hidden><span class="city">📍 Mi ciudad</span><br><span class="cond">Toca el botón y permite tu ubicación…</span></div>
+        <h2 style="font-size:18px">🔥 Últimas noticias <span id="newsWhen" style="color:#b8860b;font-size:13px"></span></h2>
+        <div id="rsNews"><div class="empty">📰 Cargando las noticias del día…</div></div>
+        <p style="font-size:12.5px;font-weight:800;color:#5b7aa0;line-height:1.6;margin:12px 0 0">📌 Nuestra redacción RAYDIG publica titulares reales con su fuente cada día. ¿Quieres conversar una noticia? Entra a la sala <b>📰 Actualidad</b> del chat 💬<br>Fuentes para seguir leyendo: <a href="https://www.bbc.com/mundo" target="_blank" rel="noopener">BBC Mundo</a> · <a href="https://www.24horas.cl/" target="_blank" rel="noopener">24 Horas Chile</a> · <a href="https://www.elnacional.com/" target="_blank" rel="noopener">El Nacional Venezuela</a> · <a href="https://cnnespanol.cnn.com/" target="_blank" rel="noopener">CNN Español</a></p>
+      </section>
+      <section class="card" id="liveBox">
+        <h2>🔴 En directo <span class="live-badge">● EN VIVO</span> <span style="color:#b8860b;font-size:14px">· Salas en directo 24/7</span></h2>
+        <p style="font-size:13px;font-weight:800;color:var(--txt-2);margin:0 0 12px;line-height:1.55">📺 El canal oficial de RAYDIG en vivo, las personas conectadas ahora mismo 🟢 y la TV de Chile y el mundo en un solo lugar. Si vas a transmitir, anúncialo en la sala única 💬</p>
+        <div class="live-frame-wrap">
+          <iframe class="video-frame" src="https://www.youtube-nocookie.com/embed/live_stream?channel=UCFx6eH6O03VdEfii8Jd7GrA" title="RAYDIG en vivo en YouTube" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        </div>
+        <div id="livePeople" style="display:flex;flex-wrap:wrap;gap:7px;margin:12px 0"></div>
+        <div class="row">
+          <button type="button" class="btn" id="goLiveBtn" style="background:#e11d48;color:#fff;box-shadow:0 4px 0 #881337">🎥 ¡Transmitir en vivo!</button>
+          <a class="btn azul" href="https://studio.youtube.com/channel/UCFx6eH6O03VdEfii8Jd7GrA/live" target="_blank" rel="noopener" style="text-decoration:none">▶️ Abrir YouTube Studio</a>
+        </div>
+        <p class="warn" id="liveMsg" style="margin:8px 0 0"></p>
+        <h3 style="margin:16px 0 8px;color:#fff">📺 TV en vivo · Señales oficiales de Chile y el mundo</h3>
+        <div class="tv-grid">
+          <a class="tv-tile" href="https://www.tvn.cl/" target="_blank" rel="noopener"><b>TVN</b><small>Chile 🇨🇱</small></a>
+          <a class="tv-tile" href="https://www.13.cl/" target="_blank" rel="noopener"><b>Canal 13</b><small>Chile 🇨🇱</small></a>
+          <a class="tv-tile" href="https://www.chilevision.cl/" target="_blank" rel="noopener"><b>Chilevisión</b><small>Chile 🇨🇱</small></a>
+          <a class="tv-tile" href="https://www.mega.cl/" target="_blank" rel="noopener"><b>Mega</b><small>Chile 🇨🇱</small></a>
+          <a class="tv-tile" href="https://www.bbc.com/mundo" target="_blank" rel="noopener"><b>BBC Mundo</b><small>Mundo 🌍</small></a>
+          <a class="tv-tile" href="https://cnnespanol.cnn.com/" target="_blank" rel="noopener"><b>CNN Español</b><small>Mundo 🌍</small></a>
+        </div>
+      </section>
+      <section class="card">
+        <h2>✍️ Publica algo lindo</h2>
+        <div class="row" style="margin-bottom:8px">
+          <input class="inp" id="rsName" maxlength="24" placeholder="Tu nombre (ej. Rafael)">
+          <select id="rsAge" aria-label="Tu rango de edad">
+            <option value="">🎂 Edad…</option>
+            <option value="18–24">18–24</option><option value="25–34">25–34</option><option value="35–44">35–44</option><option value="45–54">45–54</option><option value="55+">55+</option>
+          </select>
+          <select id="rsCountry" aria-label="Tu país">
+            <option value="" hidden>🌍 País…</option>
+            <option value="CL">🇨🇱 Chile</option><option value="VE">🇻🇪 Venezuela</option><option value="AR">🇦🇷 Argentina</option>
+            <option value="MX">🇲🇽 México</option><option value="CO">🇨🇴 Colombia</option><option value="PE">🇵🇪 Perú</option>
+            <option value="ES">🇪🇸 España</option><option value="US">🇺🇸 EE.UU.</option><option value="">🌍 Otro</option>
+          </select>
+        </div>
+        <div class="row" id="rsInterests" style="margin-bottom:10px" aria-label="Tus intereses">
+          <span style="font-weight:950;color:#17457c;font-size:13.5px">💖 Mis intereses:</span>
+          <button type="button" class="int-chip" data-interest="juegos">🎮 Juegos</button>
+          <button type="button" class="int-chip" data-interest="musica">🎵 Música</button>
+          <button type="button" class="int-chip" data-interest="deportes">⚽ Deportes</button>
+          <button type="button" class="int-chip" data-interest="tecnologia">💻 Tecnología</button>
+          <button type="button" class="int-chip" data-interest="animales">🐾 Animales</button>
+          <button type="button" class="int-chip" data-interest="noticias">📰 Noticias</button>
+          <button type="button" class="int-chip" data-interest="aprender">📚 Aprender</button>
+          <button type="button" class="int-chip" data-interest="arte">🎨 Arte</button>
+        </div>
+        <textarea id="rsBody" maxlength="280" placeholder="Cuenta algo bonito, saluda al mundo, comparte una foto o video 📸🎥… ♛"></textarea>
+        <div id="rsMediaPreview" style="margin-top:8px"></div>
+        <input class="inp" id="rsVideoUrl" maxlength="300" placeholder="🔗 ¿Tienes un video en YouTube/Vimeo? Pega su enlace aquí y se verá en 🎬 Videos" style="width:100%;margin-top:8px">
+        <label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-weight:900;font-size:13.5px;color:#fda4af;cursor:pointer"><input type="checkbox" id="rsAdult" style="width:18px;height:18px"> 🔞 Marcar como contenido para adultos (18+) — bajo tu responsabilidad ⚠️ (te pediremos aceptar el aviso)</label>
+        <div class="row" style="margin-top:8px">
+          <input type="file" id="rsMediaFile" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/heif,image/heic,video/mp4,video/webm,video/quicktime" hidden>
+          <button type="button" class="btn azul" id="rsMediaBtn" style="padding:12px 18px;font-size:16px">📸 ¡Sube tu foto o video!</button>
+          <button type="button" class="btn ghost" id="rsMediaRemove" style="padding:9px 14px;font-size:14px" hidden>🗑 Quitar</button>
+          <span class="warn" id="rsWarn"></span>
+          <span class="counter" id="rsCount">280</span>
+          <button class="btn" id="rsPost" type="button">🚀 Publicar</button>
+        </div>
+        <p style="font-size:12px;font-weight:800;color:#8aa3c2;margin:6px 0 0">📸 Fotos y 🎥 videos hasta 25 MB · Se publican en tu muro para todo RAYDIG 🌍 · Moderador activo 🛡️</p>
+      </section>
+      <section class="card">
+        <h2>🏠 Tu muro</h2>
+        <div id="rsFeed"><div class="empty">🌍 Cargando publicaciones del mundo…</div></div>
+      </section>
+<section class="card" id="videosBox">
+        <h2>🎬 RAYDIG Videos <span style="color:#b8860b;font-size:14px">· de todas las redes 🌍</span></h2>
+        <p style="font-size:13px;font-weight:800;color:var(--txt-2);margin:0 0 12px;line-height:1.55">📺 Mira videos compartidos por la comunidad desde YouTube, Vimeo y archivos MP4. 🎥 **Sube el tuyo** con el botón 📸 del muro o pegando su enlace 🔗… ¡y gana seguidores! 👥🔥</p>
+        <div class="row" style="justify-content:space-between;margin-bottom:10px">
+          <span id="vidLiveClock" class="live-badge">● ACTUALIZANDO CADA SEGUNDO</span>
+          <a class="btn" id="vidInviteWa" href="#" target="_blank" rel="noopener" style="text-decoration:none;padding:9px 15px;font-size:14px">📣 Invitar a todo el mundo</a>
+        </div>
+        <div id="rsVideos"><div class="empty">🎬 Cargando los videos de la comunidad…</div></div>
+      </section>
+      <section class="card">
+        <div style="background:linear-gradient(135deg,#0b2e52,#1263b3);border-radius:16px;padding:16px 18px;margin:-6px -6px 12px;color:#fff">
+          <h2 style="color:#ffd75e;margin:0">💬 Sala en vivo única <span id="chatCount" style="color:#fff;font-size:14px;opacity:.9"></span></h2>
+          <div style="font-weight:850;font-style:italic;color:#ffe9a8;margin-top:4px">“Somos todos extraños hasta que nos conocemos” 🌍❤️</div>
+          <div style="font-size:13px;font-weight:800;opacity:.92;margin-top:2px">🟢 <span id="chatOnlineCount">conectando…</span> · <b>24/7</b> ⏰ siempre hay alguien · Una sola sala para todos 💖 · Saluda, haz amigos y reta a una partida ♛</div>
+        </div>
+        <p class="room-note" id="roomNote">🌍 <b>Sala única, libre para todo el mundo y sin discriminación</b> 💖 Para toda la vida. 🔒 Teléfonos solo por <b>mensaje privado</b>.</p>
+        <div id="modBar" style="background:#08203c;color:#ffe9a8;border:2px solid #f5b301;border-radius:12px;padding:9px 12px;font-weight:900;font-size:13.5px;line-height:1.5;margin-bottom:10px">🛡️ Moderador RAYDIG: todo con respeto 💛 Trata a los demás como quieres que te traten a ti.</div>
+        <div class="row" style="margin-bottom:10px">
+          <button type="button" class="btn azul" id="iceBtn" style="padding:9px 15px;font-size:14px">🤖 Rompehielo IA</button>
+          <span id="iceTxt" style="font-size:13.5px;font-weight:850;color:#5b7aa0">¿Sin qué decir? Toca y te lo escribo yo ✨</span>
+        </div>
+        <div id="chatMsgs" style="height:340px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:4px 2px"></div>
+        <div class="row" style="margin-top:10px">
+          <input type="file" id="chatMediaFile" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/heif,image/heic,video/mp4,video/webm,video/quicktime" hidden>
+          <button type="button" class="btn ghost" id="chatAttachBtn" title="Subir foto o video" style="padding:11px 14px">📸</button>
+          <input class="inp" id="chatInput" maxlength="160" placeholder="Saluda al mundo… (usa tu nombre de arriba) 🌍" style="flex:1">
+          <button class="btn" id="chatSend" type="button">Enviar 💬</button>
+        </div>
+        <p class="warn" id="chatWarn" style="margin:6px 0 0"></p>
+        <p style="font-size:12.5px;font-weight:800;color:#5b7aa0;margin:6px 0 0;line-height:1.55">🔒 Por tu seguridad: en las salas públicas no se publican teléfonos. Si quieres compartir tu número, hazlo solo por <b>mensaje privado</b> con una persona de tu confianza (toca 💬 en su perfil). 🔞 Nada de contenido íntimo en público: solo en <b>privado entre adultos</b>, con respeto y sin abusar 🛡️</p>
+      </section>
+      <section class="card" id="settingsCard">
+        <h2>⚙️ Configuración de tu perfil</h2>
+        <p style="font-size:13px;font-weight:800;color:var(--txt-2);margin:0 0 10px;line-height:1.55">Elige cómo quieres estar en RAYDIG Social 🎛️</p>
+        <div class="row" style="margin-bottom:10px" role="group" aria-label="Modo de entrada">
+          <button type="button" class="int-chip" id="modeVisitorBtn">👁️ Entrar como visita</button>
+          <button type="button" class="int-chip" id="modeRegisterBtn">⭐ Registrarme</button>
+        </div>
+        <div id="registerBox">
+          <div class="row" style="margin-bottom:8px">
+            <input class="inp" id="cfgName" maxlength="24" placeholder="Tu nombre (ej. Rafael)" style="flex:1">
+          </div>
+          <p style="font-size:12.5px;font-weight:850;color:var(--txt-2);margin:0 0 8px;line-height:1.55">Tu país 🎂 edad e intereses 💖 se eligen en ✍️ Publica algo lindo y se guardan con tu perfil.</p>
+          <p style="font-weight:950;color:#fff;margin:0 0 6px;font-size:14px">Visibilidad de mi perfil:</p>
+          <div class="row" style="margin-bottom:10px" role="group" aria-label="Visibilidad">
+            <button type="button" class="int-chip" id="visPublicBtn">🌍 Público</button>
+            <button type="button" class="int-chip" id="visPrivateBtn">🔒 Privado</button>
+          </div>
+          <button type="button" class="discover-btn" id="registerBtn">⭐ Registrarme en RAYDIG</button>
+          <p style="font-size:12px;font-weight:750;color:var(--txt-2);margin:8px 0 0;line-height:1.55">🔒 Privado = nadie ve tu perfil en “Conoce gente” (solo “perfil privado” y si estás en línea). Tu nombre sí aparece en tus mensajes para conversar 💬</p>
+        </div>
+        <div style="margin-top:12px;border-top:1px solid var(--line);padding-top:10px">
+          <p style="font-weight:950;color:#fff;margin:0 0 6px;font-size:14px">🔞 Contenido para adultos (18+):</p>
+          <button type="button" class="int-chip" id="adultConfirmBtn">Confirmo que tengo 18+ años</button>
+          <p style="font-size:12px;font-weight:750;color:var(--txt-2);margin:8px 0 0;line-height:1.55">Sin confirmar, todo el contenido 18+ se ve <b>bloqueado</b> 🔒. El contenido íntimo solo va en <b>mensajes privados entre adultos</b>, con respeto y sin abusar 🛡️</p>
+        </div>
+        <p class="warn" id="cfgMsg" style="margin:8px 0 0"></p>
+      </section>
+<section class="card" id="roomsCard">
+        <h2>🧭 Todas las salas</h2>
+        <p style="font-size:12.5px;font-weight:850;color:var(--txt-2);margin:0 0 10px;line-height:1.55">El mundo entero en comunidades 🌍 Toca la sala que quieras — tu casa es siempre 🌍 Todos juntos 💖</p>
+        <div class="rooms-grid">
+          <button type="button" class="room-dir-btn on" data-roomdir="social">🌍 Todos juntos</button>
+          <button type="button" class="room-dir-btn" data-roomdir="juego">♛ Sala de juego</button>
+          <button type="button" class="room-dir-btn" data-roomdir="amigas">💅 Solo amigas</button>
+          <button type="button" class="room-dir-btn" data-roomdir="amigos">💖 Amigos nuevos</button>
+          <button type="button" class="room-dir-btn" data-roomdir="actualidad">📰 Actualidad y clima</button>
+          <button type="button" class="room-dir-btn" data-roomdir="animales">🐾 Mundo Animal</button>
+          <button type="button" class="room-dir-btn" data-roomdir="videos">🎬 Videos y Reels</button>
+          <button type="button" class="room-dir-btn" data-roomdir="foto">📸 Fotografía</button>
+          <button type="button" class="room-dir-btn" data-roomdir="arte">🎨 Arte y creatividad</button>
+          <button type="button" class="room-dir-btn" data-roomdir="libros">📚 Libros y estudio</button>
+          <button type="button" class="room-dir-btn" data-roomdir="cocina">🍳 Cocina y recetas</button>
+          <button type="button" class="room-dir-btn" data-roomdir="viajes">✈️ Viajes y turismo</button>
+          <button type="button" class="room-dir-btn" data-roomdir="amor">💘 Amor y relaciones</button>
+          <button type="button" class="room-dir-btn" data-roomdir="humor">😂 Humor y memes</button>
+          <button type="button" class="room-dir-btn" data-roomdir="gamers">🎮 Gamers</button>
+          <button type="button" class="room-dir-btn" data-roomdir="emprende">💼 Emprendedores</button>
+          <button type="button" class="room-dir-btn" data-roomdir="bienestar">🧘 Bienestar y salud</button>
+          <button type="button" class="room-dir-btn" data-roomdir="fe">🙏 Fe y esperanza</button>
+          <button type="button" class="room-dir-btn" data-roomdir="autos">🚗 Autos y motos</button>
+          <button type="button" class="room-dir-btn" data-roomdir="karaoke">🎤 Karaoke y canto</button>
+          <button type="button" class="room-dir-btn" data-roomdir="familia">👨‍👩‍👧 Familia</button>
+          <button type="button" class="room-dir-btn" data-roomdir="estudiantes">🎓 Estudiantes</button>
+          <button type="button" class="room-dir-btn" data-roomdir="idiomas">🗣️ Idiomas</button>
+          <button type="button" class="room-dir-btn" data-roomdir="moda">👗 Moda y belleza</button>
+          <button type="button" class="room-dir-btn" data-roomdir="fitness">🏋️ Fitness</button>
+          <button type="button" class="room-dir-btn" data-roomdir="deportes">⚽ Deportes</button>
+          <button type="button" class="room-dir-btn" data-roomdir="musica">🎵 Música y arte</button>
+          <button type="button" class="room-dir-btn" data-roomdir="tecnologia">💻 Tecnología</button>
+          <button type="button" class="room-dir-btn" data-roomdir="eventos">🎉 Eventos y fiestas</button>
+          <button type="button" class="room-dir-btn" data-roomdir="ayuda">❓ Ayuda y soporte</button>
+          <button type="button" class="room-dir-btn" data-roomdir="avisos">📢 Avisos oficiales</button>
+        </div>
+      </section>
+<section class="card">
+        <h2>🌐 Amigos de tus amigos</h2>
+        <p style="font-size:12.5px;font-weight:850;color:#5b7aa0;margin:0 0 8px;line-height:1.55">Personas a las que siguen <b>tus amigos</b> 💖 ¡La cadena crece sola! Agrega, saluda y abre tu primer privado 💬</p>
+        <div id="rsSuggested"><div class="empty">Todavía no hay sugerencias.<br>Agrega amigos y aquí aparecerán sus amigos 🌍</div></div>
+      </section>
+<section class="card">
+        <h2>💖 Tus amigos</h2>
+        <div id="rsFriends"><div class="empty">Todavía no agregas amigos.<br>¡Toca <b>Agregar</b> en una persona y conéctense! ♛</div></div>
+      </section>
+<section class="card" id="animalCard" style="background:linear-gradient(160deg,#fff7ed,#fef3c7);border:2px solid #f59e0b;color:#4a3500">
+        <h2 style="color:#92400e">🐾 Espacio Animalista</h2>
+        <p style="margin:4px 0 8px;font-weight:800;line-height:1.6" id="animalFact">🐶 Cargando el dato animal del día…</p>
+        <p style="margin:0 0 10px;font-weight:700;line-height:1.55;font-size:13.5px">💖 <b>Adopta, no compres.</b> Cuida, respeta y defiende a todos los animales 🌍 Ellos también son parte de la familia RAYDIG 🐾</p>
+        <button type="button" class="btn" id="animalRoomBtn">💬 Ir a la sala única</button>
+      </section>
+<section class="card">
+        <h2>💌 Invita a tus amigos</h2>
+        <p style="margin:4px 0 10px;font-weight:700;line-height:1.55">Comparte tu enlace personal y que el mundo entero se conecte 🌍<br><span style="color:#5b7aa0">🔒 <b>100% confidencial:</b> solo compartes el enlace. No accedemos a tus contactos ni mostramos tu teléfono nunca. Los mensajes privados solo los ven tú y la otra persona.</span></p>
+        <div class="row">
+          <a class="btn" id="invWa" href="#" target="_blank" rel="noopener" style="text-decoration:none">💬 WhatsApp</a>
+          <a class="btn azul" id="invTg" href="#" target="_blank" rel="noopener" style="text-decoration:none">✈️ Telegram</a>
+          <button class="btn ghost" id="invCopy" type="button">📋 Copiar mi enlace</button>
+          <a class="btn" id="invChainWa" href="#" target="_blank" rel="noopener" style="text-decoration:none">📣 Invitar a TODOS tus amigos</a>
+        </div>
+        <div class="row" style="margin-top:12px" aria-label="Compartir en todas las redes">
+          <span style="font-weight:950;color:#e9d5ff;font-size:13px">🌍 Comparte en todas tus redes:</span>
+          <a class="vid-share-btn" id="shWa" href="#" target="_blank" rel="noopener">💬 WhatsApp</a>
+          <a class="vid-share-btn" id="shFb" href="#" target="_blank" rel="noopener" style="background:#1877f2;box-shadow:0 3px 0 #0d4fa3">👍 Facebook</a>
+          <a class="vid-share-btn" id="shX" href="#" target="_blank" rel="noopener" style="background:#111827;box-shadow:0 3px 0 #000">𝕏 Post</a>
+          <a class="vid-share-btn" id="shTg" href="#" target="_blank" rel="noopener" style="background:#229ed9;box-shadow:0 3px 0 #1478ad">✈️ Telegram</a>
+          <button type="button" class="vid-share-btn" id="invIg" style="background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);box-shadow:0 3px 0 #962fbf">📸 Instagram</button>
+          <a class="vid-share-btn" id="shMail" href="#" style="background:#6d28d9;box-shadow:0 3px 0 #4c1d95">✉️ Correo</a>
+        </div>
+        <p style="font-size:12px;font-weight:800;color:var(--txt-2);margin:8px 0 0;line-height:1.55">🚀 Que nadie se quede fuera: compártelo con todos tus amigos de todas las redes — ellos invitan a los suyos y la cadena nunca se detiene 🌍💖</p>
+        <div class="row" style="margin-top:8px">
+          <button class="btn ghost" id="invNative" type="button" hidden>📤 Compartir…</button>
+        </div>
+        <p class="warn" id="invMsg" style="margin:8px 0 0"></p>
+      </section>
+<section class="card" id="labCard">
+        <h2>🧪 Laboratorio divertido</h2>
+        <p style="margin:4px 0 12px;font-weight:750;line-height:1.55;color:#b9a8e8">Aplicaciones para probar ya mismo 👇 Giran, brillan y te dan XP del servidor 💎</p>
+        <div class="lab-grid">
+          <button type="button" class="lab-btn lab-ruleta" id="labRuleta"><span class="lab-ico">🎡</span><b>Ruleta de la suerte</b><small>Gana hasta +30 XP</small></button>
+          <button type="button" class="lab-btn lab-dado" id="labDado"><span class="lab-ico">🎲</span><b>Dado conversador</b><small>Un rompehielo al instante</small></button>
+          <button type="button" class="lab-btn lab-animal" id="labAnimal"><span class="lab-ico">🐾</span><b>Sorpresa animal</b><small>Un dato que enamora</small></button>
+        </div>
+        <div id="labOut" class="lab-out">✨ Elige una aplicación y pruébala…</div>
+      </section>
+<section class="card" id="gameSpace">
+        <h2>🎮 Espacio de juego</h2>
+        <p style="margin:4px 0 12px;font-weight:750;line-height:1.55;color:#555">🧭 <b>Elige libremente a dónde navegar</b> — sin caminos forzados. Tu próxima aventura está a un toque 👇<br>🌍 <b>Espacio libre para todo el mundo, sin discriminación</b> 💖 Todas las personas y todos los países bienvenidos.</p>
+        <div class="game-grid">
+          <button type="button" class="game-tile gt-juegos" data-goto="juegos"><span class="gt-ico">🎲</span><b>Sala de juegos</b><small>Todos los juegos de RAYDIG · retos en vivo</small></button>
+          <button type="button" class="game-tile gt-rapidos" data-goto="rapidos"><span class="gt-ico">🕹️</span><b>Juegos Rápidos</b><small>Comepuntos · Memoria · Ahorcado y más</small></button>
+          <button type="button" class="game-tile gt-python" data-goto="python"><span class="gt-ico">🐍</span><b>Curso Python</b><small>Aprende jugando, gratis</small></button>
+          <button type="button" class="game-tile gt-noticias" data-goto="noticias"><span class="gt-ico">📰</span><b>Actualidad</b><small>Noticias y el tiempo en vivo</small></button>
+          <button type="button" class="game-tile gt-animal" data-goto="animal"><span class="gt-ico">🐾</span><b>Mundo Animal</b><small>Espacio animalista 💖</small></button>
+          <button type="button" class="game-tile gt-ia" data-goto="ia"><span class="gt-ico">🤖</span><b>Agente IA</b><small>Tu guía en todo el sitio</small></button>
+        </div>
+        <button type="button" class="discover-btn" id="dailyBtn2" style="margin-top:10px">🎁 Recompensa diaria +50 XP</button>
+        <p id="xpMsg2" style="font-size:12.5px;font-weight:850;color:#6d28d9;margin:7px 0 0;min-height:16px"></p>
+      </section>
+    </main>
+    <aside>
+<section class="card mini-profile" id="miniProfile">
+        <span class="disc w" id="miniAvatar">R</span>
+        <div style="flex:1;min-width:0">
+          <div class="nm" id="miniName" style="font-size:15px">Tu perfil</div>
+          <div class="sub" id="miniHandle">@tu-nombre.raydig.social</div>
+        </div>
+        <button type="button" class="btn ghost" id="miniEditBtn" style="padding:7px 12px;font-size:13px">Cambiar</button>
+      </section>
+<section class="card" id="peopleCard">
+        <div class="row" style="justify-content:space-between">
+          <h2 style="margin:0">👥 Conoce gente</h2>
+          <span id="peopleOnlineCount" class="status-pill on" style="font-size:12px">🟢 conectando…</span>
+        </div>
+        <p style="font-size:12.5px;font-weight:850;color:var(--txt-2);margin:8px 0 10px;line-height:1.55">🧑‍🤝‍🧑 Personas <b>reales</b> · 🟢 en línea primero</p>
+        <button type="button" class="discover-btn" id="discoverBtn">🎲 ¡Descúbreme alguien!</button>
+        <div class="row" id="peopleFilters" style="margin-top:10px" aria-label="Filtrar por intereses">
+          <span style="font-weight:950;color:#17457c;font-size:13px">🎯 Interés:</span>
+          <button type="button" class="int-chip on" data-pfilter="">🌍 Todos</button>
+          <button type="button" class="int-chip" data-pfilter="juegos">🎮 Juegos</button>
+          <button type="button" class="int-chip" data-pfilter="musica">🎵 Música</button>
+          <button type="button" class="int-chip" data-pfilter="deportes">⚽ Deportes</button>
+          <button type="button" class="int-chip" data-pfilter="tecnologia">💻 Tecnología</button>
+          <button type="button" class="int-chip" data-pfilter="animales">🐾 Animales</button>
+          <button type="button" class="int-chip" data-pfilter="noticias">📰 Noticias</button>
+          <button type="button" class="int-chip" data-pfilter="aprender">📚 Aprender</button>
+          <button type="button" class="int-chip" data-pfilter="arte">🎨 Arte</button>
+        </div>
+        <div id="rsPeople" style="margin-top:10px"><div class="empty">Buscando personas reales conectadas…</div></div>
+        <button type="button" class="btn ghost" id="peopleMoreBtn" style="width:100%;margin-top:8px;padding:10px">👀 Ver todas las personas</button>
+      </section>
+<section class="card" id="sponsorCard" style="background:linear-gradient(160deg,#fff7ed,#fef3c7);border:2px solid #f59e0b;color:#4a3500">
+        <h2 style="color:#92400e">🤝 Auspiciadores RAYDIG</h2>
+        <p style="margin:4px 0 8px;font-weight:800;line-height:1.55" id="sponsorStats">📊 Cargando audiencia en vivo…</p>
+        <p style="margin:0 0 10px;font-weight:700;line-height:1.55;font-size:13.5px">Tu marca frente a personas reales de todo el mundo 🌍 desde $3.000 CLP/mes.</p>
+        <a class="btn" href="./auspiciadores.html" style="text-decoration:none">👑 Quiero auspiciar</a>
+        <p style="font-size:12px;font-weight:800;color:#92400e;margin:10px 0 0">✨ Espacios de Presentador disponibles · Precio de fundador bloqueado para los primeros</p>
+      </section>
+<div class="side-links">⚖️ <a href="#legalBox">Legal</a> · ❓ <a href="#settingsCard">Ayuda y perfil</a> · 🌐 <a href="#roomsCard">Todas las salas</a><br>© RAYDIG™ — Rafael + Dignora 👑</div>
+</aside>
+  </div>
+  <section class="card" id="legalBox">
+    <h2>⚖️ Aviso legal — Responsabilidad sobre el contenido de las personas usuarias</h2>
+    <p style="font-weight:800;line-height:1.65;color:var(--txt-2);margin:0 0 10px">Lee esto con atención 👀 Al usar RAYDIG Social aceptas estos términos. Si no estás de acuerdo, por favor no publiques contenido.</p>
+    <ul style="margin:0;padding-left:20px;line-height:1.7;font-weight:700;color:var(--txt)">
+      <li>🌐 <b>Dominio oficial y sello:</b> nuestra casa oficial es <b>rafamatico.pages.dev</b> (con espejos en <b>rafamatico.surge.sh</b> y <b>rafamatico.netlify.app</b>), con conexión segura <b>HTTPS 🔒</b> igual que cualquier .cl o .com. El <b>sello RAYDIG.social ✓</b> y la marca <b>RAYDIG™</b> nos identifican en todo el mundo: nadie necesita preguntarse por qué no es .cl o .com, porque <b>RAYDIG.social es nuestro dominio-identidad propio</b>. Cualquier otro sitio que use nuestro nombre <b>no es oficial</b> ⚠️.</li>
+      <li>👑 <b>Propiedad de la marca:</b> <b>RAYDIG</b> (Rafael + Dignora), <b>Rafamático</b> y <b>RAYDIG Social</b> son nombres y marcas de <b>Rafael Rodrigo Carrasco Castillo</b> y su señora <b>Dignora Pérez</b>. <b>Todos los derechos reservados.</b> Queda prohibido copiarlos, usarlos o registrarlos sin autorización escrita de sus dueños.</li>
+      <li>🧑‍🤝‍🧑 <b>Cada persona es la única responsable</b> de lo que <b>sube, opina, comenta y distribuye</b>: textos, fotos, videos, enlaces y opiniones son suyos, no de RAYDIG.</li>
+      <li>🚫 <b>RAYDIG no se hace responsable</b> del contenido publicado por las personas usuarias, ni de las consecuencias de compartirlo o distribuirlo fuera de esta comunidad (por ejemplo, en otras redes o por WhatsApp).</li>
+      <li>✍️ Al publicar garantizas que tienes <b>derecho a hacerlo</b>: el contenido es tuyo o cuentas con permiso, respetando derechos de autor, imagen y música de terceros.</li>
+      <li>🔞 El contenido para adultos (18+) va <b>bloqueado</b> hasta confirmar la mayoría de edad, y el contenido íntimo solo en <b>privado entre adultos</b>. Está prohibido contenido con menores, no consentido o ilegal.</li>
+      <li>🛡️ La moderación (automática y por reportes 🚩) funciona con nuestro mejor esfuerzo, <b>sin garantizar</b> detectar todo. Podemos retirar cualquier contenido sin aviso previo.</li>
+      <li>📺 Los videos, noticias y señales de terceros (YouTube, TV, medios) pertenecen a sus fuentes: <b>no los controlamos</b> ni respondemos por ellos; se enlazan solo para compartir.</li>
+      <li>👶 Quienes no tengan la edad legal en su país deben usar la plataforma <b>solo con supervisión de su madre, padre o tutor</b>.</li>
+      <li>⚖️ Si tu contenido afecta derechos de otra persona, la <b>responsabilidad es exclusivamente tuya</b> y podrás ser retirado/a de la comunidad.</li>
+      <li>🔒 <b>Privacidad:</b> guardamos el nombre, país, edad e intereses que tú eliges, tus mensajes/fotos/videos publicados y datos técnicos de conexión de nuestros proveedores. <b>No vendemos tus datos personales.</b> Usamos almacenamiento local de tu navegador (tu nombre, preferencias e XP) para que la comunidad funcione; sin rastreo publicitario de terceros. Si quieres retirar tu perfil o tus publicaciones, pídelo a un moderador en la sala.</li>
+      <li>🤝 <b>Aceptación:</b> al registrarte, publicar, comentar o subir contenido <b>aceptas este aviso legal</b> completo. Si no aceptas alguna parte, simplemente no publiques.</li>
+      <li>🎭 <b>Suplantación prohibida:</b> los nombres oficiales (RAYDIG, Moderador, Editor, Admin) están <b>reservados</b> y el servidor los bloquea; hacerse pasar por la comunidad oficial es motivo de retiro.</li>
+      <li>🚩 <b>Reportes y moderación:</b> usa el botón 🚩 Reportar en cualquier publicación. Revisaremos y podremos retirar el contenido sin aviso; quienes reincidan serán bloqueados de la comunidad.</li>
+      <li>©️ <b>Derechos de autor:</b> si crees que una publicación infringe tus derechos, repórtala con 🚩 indicando qué material es tuyo y lo revisaremos con prioridad.</li>
+      <li>💼 <b>Publicidad:</b> los auspiciadores se muestran identificados como tales. Los productos, enlaces y sitios de terceros son responsabilidad de cada anunciante o medio.</li>
+      <li>🛠️ <b>Disponibilidad:</b> el servicio puede cambiar o tener interrupciones sin aviso. Haz respaldo de tu propio material: no garantizamos conservación permanente de publicaciones.</li>
+    </ul>
+    <p style="font-size:12.5px;font-weight:800;color:var(--txt-2);margin:10px 0 0">🗓️ Última actualización: diciembre de 2026. Podemos actualizar este aviso; la versión vigente es siempre la publicada en esta página.</p>
+    <p style="font-weight:900;color:#fcd34d;margin:12px 0 0;line-height:1.6">En una frase: <b>RAYDIG no se hace responsable de lo que la gente suba, opine o distribuya.</b> Publica libre… pero bajo tu exclusiva responsabilidad, con respeto y sin abusar 🛡️💖</p>
+  </section>
+  <footer>
+    ⚖️ <b>RAYDIG no se hace responsable</b> del contenido que suben, opinan o distribuyen las personas usuarias; cada quien publica bajo su exclusiva responsabilidad (ver <a href="#legalBox">aviso legal</a> ↑).<br>
+    Hecho con ingeniería por <b>Rafael Rodrigo Carrasco Castillo</b> 🧑‍💻<br>
+    <b>RAYDIG™</b> — empresa de <b>Rafael Rodrigo Carrasco Castillo</b> y <b>Dignora Pérez</b> 👑 · Fundadores de Rafamático 🇨🇱<br>
+    🌐 Dominios oficiales: <b>rafamatico.pages.dev</b> · rafamatico.surge.sh · rafamatico.netlify.app — Sello <b>RAYDIG.SOCIAL ✓</b> (cualquier otro no es oficial ⚠️)<br>
+    © Todos los derechos reservados. RAYDIG™ es propiedad de Rafael y Dignora; prohibido su uso, copia o reproducción sin autorización escrita.<br>
+    <a href="./index.html">← Volver a la portada de Rafamático</a>
+  </footer>
+</div>
+<div class="dm-overlay" id="dmOverlay" role="dialog" aria-label="Mensaje privado">
+  <div class="dm-box">
+    <div class="dm-head">
+      <button type="button" class="dm-close" id="dmClose">✕ Cerrar</button>
+      <b id="dmTitle">💬 Mensaje privado</b>
+      <div style="font-size:12.5px;font-weight:800;opacity:.92;margin-top:3px">🔒 Solo entre ustedes dos. Los teléfonos solo se comparten aquí, con tu confianza.</div>
+    </div>
+    <div class="dm-msgs" id="dmMsgs"><div class="empty">💬 Abre un mensaje privado con un amigo…</div></div>
+    <div class="dm-foot">
+      <div class="row">
+        <input type="file" id="dmMediaFile" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/heif,image/heic,video/mp4,video/webm,video/quicktime" hidden>
+        <button type="button" class="btn ghost" id="dmAttachBtn" title="Enviar foto o video en privado" style="padding:11px 13px">📸</button>
+        <input class="inp" id="dmInput" maxlength="500" placeholder="Escribe en privado… tu teléfono solo aquí 📱" style="flex:1">
+        <button class="btn" id="dmSend" type="button">Enviar 🔒</button>
+      </div>
+      <label style="display:flex;gap:7px;align-items:center;margin-top:7px;font-weight:900;font-size:12.5px;color:#fda4af;cursor:pointer"><input type="checkbox" id="dmAdult" style="width:16px;height:16px"> 🔞 Foto/video para adultos (18+) — solo entre adultos confirmados</label>
+      <p class="warn" id="dmWarn" style="margin:6px 0 0"></p>
+    </div>
+  </div>
+</div>
+<div class="dm-overlay" id="adultWarnModal" role="dialog" aria-label="Aviso de responsabilidad para contenido adulto">
+  <div class="dm-box">
+    <div class="dm-head" style="background:linear-gradient(135deg,#7f1d1d,#991b1b)">
+      <b>⚠️ Aviso de responsabilidad — Contenido para adultos (18+)</b>
+      <div style="font-size:12.5px;font-weight:800;opacity:.94;margin-top:3px">Lee con atención antes de subir 🔞</div>
+    </div>
+    <div style="padding:16px;line-height:1.65;font-weight:650;color:#12304f;background:#fff1f2">
+      <p style="margin:0 0 10px">Al subir fotos o videos marcados como <b>para adultos</b>, declaras <b>bajo tu responsabilidad</b> que:</p>
+      <ul style="margin:0 0 10px;padding-left:20px">
+        <li>✅ Tienes <b>18 años o más</b> y confirmaste tu mayoría de edad.</li>
+        <li>✅ Tienes <b>derecho a publicar</b> este material (es tuyo o cuentas con permiso de las personas que aparecen).</li>
+        <li>✅ El contenido se mostrará <b>bloqueado</b> y solo a personas adultas confirmadas 🔒.</li>
+        <li>✅ El contenido íntimo va <b>solo en mensajes privados entre adultos</b>, nunca en público.</li>
+        <li>✅ Entiendes que cualquier persona puede <b>reportarlo 🚩</b> y que el Moderador RAYDIG puede retirarlo.</li>
+      </ul>
+      <ul style="margin:0 0 10px;padding-left:20px"><li>✅ <b>RAYDIG no se hace responsable</b> de lo que subas, opines o distribuyas: publicas bajo tu <b>exclusiva responsabilidad</b>.</li></ul>
+      <p style="margin:0">🚫 Está prohibido contenido con menores, no consentido o ilegal. Compartir libre, <b>sin abusar</b> 🛡️</p>
+      <label style="display:flex;gap:9px;align-items:flex-start;margin-top:12px;font-weight:900;cursor:pointer"><input type="checkbox" id="awAccept" style="width:19px;height:19px;margin-top:2px"> Entiendo y acepto publicar bajo mi responsabilidad</label>
+    </div>
+    <div style="padding:12px 16px;border-top:2px solid #fecdd3;display:flex;gap:8px;justify-content:flex-end;background:#fff">
+      <button type="button" class="btn ghost" id="awCancel">Cancelar</button>
+      <button type="button" class="btn" id="awOk" disabled style="background:#e11d48;color:#fff;box-shadow:0 4px 0 #881337">Acepto bajo mi responsabilidad</button>
+    </div>
+  </div>
+</div>
+<div id="xpToast" role="status"></div>
+<nav class="ig-bottomnav" aria-label="Navegación principal">
+  <button type="button" id="igNavHome">🏠<small>Inicio</small></button>
+  <button type="button" id="igNavRooms">💬<small>Salas</small></button>
+  <button type="button" id="igNavNews">📰<small>Actualidad</small></button>
+  <button type="button" id="igNavPeople">👥<small>Gente</small></button>
+  <button type="button" id="igNavAi">🤖<small>IA</small></button>
+</nav>
+<button type="button" class="ai-fab" id="aiFab">🤖 Agente IA RAYDIG</button>
+<div class="ai-panel" id="aiPanel" role="dialog" aria-label="Agente IA RAYDIG">
+  <div class="ai-box">
+    <div class="ai-head">
+      <button type="button" class="dm-close" id="aiClose">✕ Cerrar</button>
+      <b>🤖 Agente IA RAYDIG</b>
+      <div style="font-size:12.5px;font-weight:800;opacity:.94;margin-top:3px">Tu asistente del chat 💬 Te ayuda a saludar, elegir sala, hacer amigos y mejorar cada conversación. Funciona en tu navegador: lo que hables conmigo no se publica 🔒</div>
+    </div>
+    <div class="ai-chips" id="aiChips">
+      <button type="button" data-aiq="jugar">🎮 Quiero jugar</button>
+      <button type="button" data-aiq="amigas">💅 Quiero amigas y amigos</button>
+      <button type="button" data-aiq="saludo">✍️ Escríbeme un saludo</button>
+      <button type="button" data-aiq="resumen">📊 Resumen de la sala</button>
+      <button type="button" data-aiq="consejos">💡 Consejos para hacer amigos</button>
+      <button type="button" data-aiq="reglas">🛡️ Reglas del Moderador</button>
+    </div>
+    <div class="ai-msgs" id="aiMsgs"></div>
+    <div class="ai-foot">
+      <div class="row">
+        <input class="inp" id="aiInput" maxlength="300" placeholder="Pregúntale al Agente IA… ej: ¿dónde veo videos?" style="flex:1">
+        <button class="btn" id="aiSend" type="button">Preguntar 🤖</button>
+      </div>
+      <p class="warn" id="aiWarn" style="margin:6px 0 0"></p>
+    </div>
+  </div>
+</div>
+<script src="./red-social.js"></script>
+</body>
+</html>

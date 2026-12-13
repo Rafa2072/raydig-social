@@ -1,0 +1,1970 @@
+(function(){
+  var SB_URL = 'https://qrwhuhvqfpjgzmeodzud.supabase.co';
+  var SB_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFyd2h1aHZxZnBqZ3ptZW9kenVkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxMjkzNjgsImV4cCI6MjExMjcwNTM2OH0.KOJ3EgOgntlBhDgT2kZJIMvVWq3hslXAOuv8SGqYhYU';
+  var sb = null, me = null, myColor = localStorage.getItem('raydig_social_color') || 'w';
+  var BAD = ['mierda','puta','puto','culo','carajo','joder','verga','cono','concha','ctm','culiao','pene','vagina','sexo','porno','orgasmo','masturbar','violacion','idiota','imbecil','estupido','hijo de puta','hdp','wn','ql','conchetumadre'];
+  function norm(s){ return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/0/g,'o').replace(/1/g,'i').replace(/3/g,'e').replace(/4/g,'a').replace(/@/g,'a').replace(/\$/g,'s').replace(/5/g,'s').replace(/7/g,'t').replace(/\+/g,'t'); }
+  var BAD_SET = {};
+  BAD.forEach(function(w){ var nw = norm(w); if(nw.indexOf(' ') < 0) BAD_SET[nw] = true; });
+  function badTokens(s){
+    return norm(s).split(/[^a-z0-9]+/).filter(function(t){ return !!BAD_SET[t]; });
+  }
+  function isBad(s){
+    var n = norm(s);
+    if(n.indexOf('hijo de puta') >= 0) return true;
+    return badTokens(s).length > 0;
+  }
+  function censor(s){
+    return String(s||'').replace(/[A-Za-zÀ-ÿ0-9@$+]+/g, function(tok){
+      return BAD_SET[norm(tok)] ? '*'.repeat(tok.length) : tok;
+    });
+  }
+  function hasPhone(s){
+    var m = String(s||'').match(/\+?\d[\d\s\-()]{6,}\d/g) || [];
+    return m.some(function(x){ return x.replace(/\D/g,'').length >= 8; });
+  }
+  function rich(s){
+    return esc(censor(s)).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer" style="color:#1263b3;font-weight:900;text-decoration:underline">$1</a>');
+  }
+  var ROOMS = {
+    social: { name: '🌍 Todos juntos', note: '🌍 <b>Todos juntos</b>: un chat para todos y para toda la vida 💖 Conoce gente del mundo entero. 🔒 Teléfonos solo por <b>mensaje privado</b>.' },
+    juego: { name: '♛ Sala de juego', note: '♛ <b>Sala de juego</b>: encuentra rival en los juegos de RAYDIG, presume tu racha y reta una partida. ¡Que empiece! ⚔️' },
+    amigas: { name: '💅 Solo amigas', note: '💅 <b>Solo amigas</b>: un espacio pensado para amigas, con buena onda y respeto siempre 💖 Sé respetuosa y haz nuevas amigas.' },
+    amigos: { name: '💖 Amigos', note: '💖 <b>Amigos</b>: conoce gente nueva, preséntate y luego abre un <b>mensaje privado</b> 💬 con quien quieras seguir conversando.' },
+    musica: { name: '🎵 Música y arte', note: '🎵 <b>Música y arte</b>: comparte tu canción favorita, tu artista y tu buena vibra con el mundo 🎶' },
+    deportes: { name: '⚽ Deportes', note: '⚽ <b>Deportes</b>: fútbol, básquet y toda tu pasión deportiva. ¡Vamos, campeón! 🏆' },
+    tecnologia: { name: '💻 Tecnología', note: '💻 <b>Tecnología</b>: programación, Python y todo lo tech. ¡Aprendamos juntos! 🐍' },
+    animales: { name: '🐾 Mundo Animal', note: '🐾 <b>Mundo Animal</b>: el espacio animalista 💖 Mascotas, adopción y amor por todos los animales. ¡Cuéntaselo al mundo! 🐶🐱' },
+    videos: { name: '🎬 Videos y Reels', note: '🎬 <b>Videos y Reels</b>: comenta los videos de la comunidad, comparte tus favoritos y descubre creadores 📺' },
+    foto: { name: '📸 Fotografía', note: '📸 <b>Fotografía</b>: comparte tus fotos, consejos de luz y encuadre 📷 ¡Muéstranos tu arte!' },
+    arte: { name: '🎨 Arte y creatividad', note: '🎨 <b>Arte y creatividad</b>: dibujo, pintura, manualidades y todo lo que imagines ✨' },
+    libros: { name: '📚 Libros y estudio', note: '📚 <b>Libros y estudio</b>: recomienda lecturas, resume capítulos y estudiemos juntos 📖' },
+    cocina: { name: '🍳 Cocina y recetas', note: '🍳 <b>Cocina y recetas</b>: del plato típico familiar a la receta viral 😋 ¡A cocinar!' },
+    viajes: { name: '✈️ Viajes y turismo', note: '✈️ <b>Viajes y turismo</b>: destinos de Chile 🇨🇱, Venezuela 🇻🇪 y el mundo 🌍 ¡Cuéntanos tu próxima aventura!' },
+    amor: { name: '💘 Amor y relaciones', note: '💘 <b>Amor y relaciones</b>: historias, consejos y buena onda con respeto siempre 💖' },
+    humor: { name: '😂 Humor y memes', note: '😂 <b>Humor y memes</b>: ríete con la comunidad… con respeto, sin burlarse de nadie 🤣' },
+    gamers: { name: '🎮 Gamers', note: '🎮 <b>Gamers</b>: videojuegos, torneos y retos 🎯 ¡Encuentra tu equipo!' },
+    emprende: { name: '💼 Emprendedores', note: '💼 <b>Emprendedores</b>: negocios, ventas y consejos para crecer 🚀 Con respeto, nada de spam' },
+    bienestar: { name: '🧘 Bienestar y salud', note: '🧘 <b>Bienestar y salud</b>: hábitos sanos, ánimo y apoyo mutuo 💚 Esto no reemplaza consejo médico' },
+    fe: { name: '🙏 Fe y esperanza', note: '🙏 <b>Fe y esperanza</b>: un espacio de paz, gratitud y buenas palabras para todas las personas 🕊️' },
+    autos: { name: '🚗 Autos y motos', note: '🚗 <b>Autos y motos</b>: fierros, rutas y consejos de manejo con seguridad ⚠️' },
+    karaoke: { name: '🎤 Karaoke y canto', note: '🎤 <b>Karaoke y canto</b>: canta, comparte tu canción y aplaude a los demás 👏' },
+    familia: { name: '👨‍👩‍👧 Familia', note: '👨‍👩‍👧 <b>Familia</b>: crianza, abuelos, anécdotas y unión familiar 💖' },
+    estudiantes: { name: '🎓 Estudiantes', note: '🎓 <b>Estudiantes</b>: tareas, estudio en grupo y motivación para aprender 📚' },
+    idiomas: { name: '🗣️ Idiomas e intercambio', note: '🗣️ <b>Idiomas</b>: practica español, inglés y más con personas del mundo 🌍' },
+    moda: { name: '👗 Moda y belleza', note: '👗 <b>Moda y belleza</b>: estilo, tendencias y consejos con respeto ✨' },
+    fitness: { name: '🏋️ Fitness', note: '🏋️ <b>Fitness</b>: ejercicio, rutinas y motivación diaria 💪 ¡A moverse!' },
+    eventos: { name: '🎉 Eventos y fiestas', note: '🎉 <b>Eventos y fiestas</b>: cumpleaños, celebraciones y panoramas 🎂 ¡A celebrar!' },
+    ayuda: { name: '❓ Ayuda y soporte', note: '❓ <b>Ayuda y soporte</b>: dudas sobre RAYDIG Social, el juego o tu perfil. ¡Te ayudamos! 🛡️' },
+    avisos: { name: '📢 Avisos oficiales', note: '📢 <b>Avisos oficiales</b> de la comunidad RAYDIG: novedades, recuerdas y anuncios importantes 📌' },
+    actualidad: { name: '📰 Actualidad', note: '📰 <b>Actualidad</b>: comenta las noticias de Chile 🇨🇱, Venezuela 🇻🇪 y el mundo 🌍 con respeto 💛 ¡Tu opinión cuenta!' }
+  };
+  var currentRoom = 'social';
+  /* ===== Adiccion total: XP, niveles, recompensa diaria y retos del dia ===== */
+  var XP_LEVELS = ['🌱 Recién llegado','💬 Conversador','🔥 Estrella RAYDIG','💖 Imán de amigos','♛ Campeón RAYDIG','👑 Leyenda RAYDIG'];
+  var RETOS = [
+    { txt: 'Envía 3 mensajes en las salas 💬', key: 'msg', target: 3 },
+    { txt: 'Publica 1 foto o video 📸🎥', key: 'photo', target: 1 },
+    { txt: 'Haz 1 amigo nuevo 💖', key: 'friend', target: 1 },
+    { txt: 'Invita a 1 amigo con tu enlace 💌', key: 'invite', target: 1 },
+    { txt: 'Publica 1 mensaje lindo en el muro ✍️', key: 'post', target: 1 },
+    { txt: 'Reacciona a 3 mensajes ❤️🔥', key: 'react', target: 3 }
+  ];
+  function xpDayKey(){ return 'raydig_xpday_' + new Date().toISOString().slice(0,10); }
+  function xpGet(){ try{ return parseInt(localStorage.getItem('raydig_xp') || '0', 10) || 0; }catch(e){ return 0; } }
+  function xpToast(msg){
+    var t = document.getElementById('xpToast');
+    if(!t) return;
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._tm);
+    t._tm = setTimeout(function(){ t.classList.remove('show'); }, 3600);
+  }
+  function retoHoy(){
+    var now = new Date();
+    var start = new Date(now.getFullYear(), 0, 0);
+    var doy = Math.floor((now - start) / 86400000);
+    return RETOS[doy % RETOS.length];
+  }
+  function missionsGet(){
+    try{ return JSON.parse(localStorage.getItem(xpDayKey()) || '{}'); }catch(e){ return {}; }
+  }
+  function missionDone(key, n){
+    var m = missionsGet();
+    m[key] = (m[key] || 0) + (n || 1);
+    try{ localStorage.setItem(xpDayKey(), JSON.stringify(m)); }catch(e){}
+    var reto = retoHoy();
+    if(reto.key === key && m[key] >= reto.target && !m._rewarded){
+      m._rewarded = true;
+      try{ localStorage.setItem(xpDayKey(), JSON.stringify(m)); }catch(e){}
+      xpAdd(30, true);
+      xpToast('🏆 ¡Reto del día completado! +30 XP 💎');
+    }
+    renderXp();
+  }
+  function xpAdd(n, silent){
+    var before = Math.floor(xpGet() / 100);
+    var total = xpGet() + n;
+    try{ localStorage.setItem('raydig_xp', String(total)); }catch(e){}
+    var after = Math.floor(total / 100);
+    renderXp();
+    if(sb && me){
+      sb.rpc('raydig_add_xp', { p_points: n }).then(function(r){
+        if(!r.error && typeof r.data === 'number'){
+          try{ localStorage.setItem('raydig_xp', String(r.data)); }catch(e){}
+          renderXp();
+        }
+      }).catch(function(){});
+    }
+    if(after > before) xpToast('🎉 ¡SUBISTE DE NIVEL! Ahora eres ' + XP_LEVELS[Math.min(after, XP_LEVELS.length - 1)] + ' 👑');
+  }
+  function renderXp(){
+    var lvlEl = document.getElementById('xpLevel'), bar = document.getElementById('xpBarIn'), txt = document.getElementById('xpText'), retoEl = document.getElementById('retoDia');
+    if(!lvlEl) return;
+    var xp = xpGet();
+    var lvl = Math.min(Math.floor(xp / 100), XP_LEVELS.length - 1);
+    lvlEl.textContent = XP_LEVELS[lvl] + ' · Nivel ' + (Math.floor(xp / 100) + 1);
+    if(bar) bar.style.width = (xp % 100) + '%';
+    if(txt) txt.textContent = xp + ' XP en total · ' + (xp % 100) + ' / 100 XP para el siguiente nivel';
+    if(retoEl){
+      var reto = retoHoy();
+      var m = missionsGet();
+      var done = (m[reto.key] || 0) >= reto.target;
+      retoEl.innerHTML = esc(reto.txt) + ' <span class="' + (done ? 'mission-done' : '') + '">(' + Math.min(m[reto.key] || 0, reto.target) + '/' + reto.target + (done ? ' ✅ +30 XP' : '') + ')</span>';
+    }
+  }
+  async function claimDaily(){
+    var msg = document.getElementById('xpMsg2') || document.getElementById('xpMsg');
+    if(!sb || !me){ if(msg) msg.textContent = '⏳ Espera a conectar…'; return; }
+    var r = await sb.rpc('raydig_daily_reward');
+    if(!r.error && r.data){
+      try{ localStorage.setItem('raydig_xp', String(r.data.xp)); }catch(e){}
+      renderXp();
+      if(r.data.granted){
+        if(msg) msg.textContent = '🎁 ¡Recompensa diaria cobrada! +50 XP 💎 Total: ' + r.data.xp + ' XP';
+        xpToast('🎁 Recompensa diaria +50 XP 💎');
+      }else{
+        if(msg) msg.textContent = '🎁 Ya cobraste hoy (el servidor lo recuerda 🛡️). ¡Vuelve mañana! ⏰';
+      }
+      return;
+    }
+    if(msg) msg.textContent = '😅 No se pudo cobrar ahora. Inténtalo en unos segundos.';
+  }
+  function setupDaily(){
+    renderXp();
+    ['dailyBtn', 'dailyBtn2'].forEach(function(id){
+      var btn = document.getElementById(id);
+      if(btn) btn.addEventListener('click', function(){ claimDaily(); });
+    });
+    if(sb && me){
+      sb.from('user_xp').select('xp').eq('user_id', me.id).maybeSingle().then(function(r){
+        if(!r.error && r.data && typeof r.data.xp === 'number'){
+          try{ localStorage.setItem('raydig_xp', String(r.data.xp)); }catch(e){}
+          renderXp();
+        }
+      }).catch(function(){});
+    }
+  }
+  /* ===== Salas en tendencia (ultimas 24 h) ===== */
+  /* ===== Configuracion: visita / registrado + publico / privado ===== */
+  function setupSettings(){
+    var msg = document.getElementById('cfgMsg');
+    var cfgName = document.getElementById('cfgName');
+    if(cfgName && !cfgName.value) cfgName.value = (nameInp.value || '').trim();
+    function refreshUI(){
+      var reg = myRegistered(), vis = myVisibility();
+      var vb = document.getElementById('modeVisitorBtn'), rb = document.getElementById('modeRegisterBtn');
+      var vp = document.getElementById('visPublicBtn'), vq = document.getElementById('visPrivateBtn');
+      if(vb) vb.classList.toggle('on', !reg);
+      if(rb) rb.classList.toggle('on', reg);
+      if(vp) vp.classList.toggle('on', vis === 'publico');
+      if(vq) vq.classList.toggle('on', vis === 'privado');
+    }
+    function setMsg(t){ if(msg) msg.textContent = t; }
+    var vb = document.getElementById('modeVisitorBtn');
+    if(vb) vb.addEventListener('click', async function(){
+      try{ localStorage.setItem('raydig_registered', '0'); }catch(e){}
+      refreshUI();
+      setMsg('👁️ Ahora estás como visita: conversa igual 💬 Regístrate cuando quieras para tu insignia ✓');
+      if(sb && me){ await upsertMe(); loadPeople(); }
+    });
+    var rb = document.getElementById('modeRegisterBtn');
+    if(rb) rb.addEventListener('click', function(){
+      try{ cfgName && cfgName.focus(); }catch(e){}
+      setMsg('⭐ Escribe tu nombre arriba y toca “Registrarme en RAYDIG” 👇');
+    });
+    [['visPublicBtn','publico'],['visPrivateBtn','privado']].forEach(function(pair){
+      var b = document.getElementById(pair[0]);
+      if(b) b.addEventListener('click', async function(){
+        try{ localStorage.setItem('raydig_visibility', pair[1]); }catch(e){}
+        refreshUI();
+        setMsg(pair[1] === 'privado' ? '🔒 Perfil privado activado: en Conoce gente solo se verá “perfil privado”.' : '🌍 Perfil público activado: todos pueden descubrirte y seguirte.');
+        if(sb && me){ await upsertMe(); loadPeople(); }
+      });
+    });
+    var regBtn = document.getElementById('registerBtn');
+    if(regBtn) regBtn.addEventListener('click', async function(){
+      var nm = ((cfgName && cfgName.value) || '').trim();
+      if(nm.length < 2){ setMsg('✍️ Escribe tu nombre para registrarte (mínimo 2 letras).'); if(cfgName) cfgName.focus(); return; }
+      if(isReservedName(nm)){ setMsg('🛡️ Ese nombre está reservado para cuentas oficiales RAYDIG. Elige otro nombre personal.'); return; }
+      if(!modCheckSend(msg, nm, false)) return;
+      nameInp.value = nm;
+      try{
+        localStorage.setItem('raydig_social_name', nm);
+        localStorage.setItem('raydig_registered', '1');
+      }catch(e){}
+      ensureMyName();
+      refreshUI();
+      if(sb && me) await upsertMe();
+      setMsg('⭐ ¡Registrado/a, ' + nm + '! Tu insignia ✓ ya luce en Conoce gente 🎉');
+      xpAdd(20);
+      xpToast('⭐ ¡Bienvenido/a a RAYDIG, ' + nm + '!');
+      loadPeople(); updateProfileHeader();
+    });
+    if(cfgName) cfgName.addEventListener('change', function(){
+      var v = (cfgName.value || '').trim();
+      if(v){ nameInp.value = v; try{ localStorage.setItem('raydig_social_name', v); }catch(e){} }
+    });
+    var adultBtn = document.getElementById('adultConfirmBtn');
+    function refreshAdultBtn(){
+      if(!adultBtn) return;
+      if(adultOk()){ adultBtn.classList.add('on'); adultBtn.textContent = '✓ Modo adulto activado (18+)'; }
+      else { adultBtn.classList.remove('on'); adultBtn.textContent = 'Confirmo que tengo 18+ años'; }
+    }
+    if(adultBtn) adultBtn.addEventListener('click', function(){
+      try{ localStorage.setItem('raydig_adult_ok', '1'); }catch(e){}
+      refreshAdultBtn();
+      setMsg('🔞 Modo adulto activado en este dispositivo. Con respeto y sin abusar 🛡️');
+      loadFeed(); loadVideos();
+      try{ var dmBoxNow = document.getElementById('dmMsgs'); if(dmBoxNow && dmPartner) loadDM(); }catch(e){}
+    });
+    refreshAdultBtn();
+    refreshUI();
+  }
+  async function loadHot(){
+    var box = document.getElementById('hotRooms');
+    if(!box || !sb) return;
+    var since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
+    var res = await sb.from('sala_messages').select('room').gte('created_at', since).limit(800);
+    if(res.error || !res.data){
+      box.innerHTML = '<div class="empty">🔥 La fiebre se mide en unos segundos…</div>';
+      return;
+    }
+    var counts = {};
+    res.data.forEach(function(r){ counts[r.room] = (counts[r.room] || 0) + 1; });
+    var sorted = Object.keys(counts).sort(function(a,b){ return counts[b] - counts[a]; }).filter(function(r){ return ROOMS[r]; });
+    if(!sorted.length){
+      box.innerHTML = '<div class="empty">🔥 Todavía sin fiebre hoy.<br>¡Sé tú quien encienda la primera sala! 🚀</div>';
+      return;
+    }
+    var max = counts[sorted[0]] || 1;
+    box.innerHTML = sorted.slice(0, 5).map(function(r){
+      var pct = Math.max(8, Math.round(counts[r] / max * 100));
+      return '<button type="button" class="hot-row" data-hotroom="' + esc(r) + '"><span style="font-weight:950;min-width:118px">' + esc(ROOMS[r].name) + '</span><span class="hot-bar"><span class="hot-bar-in" style="display:block;width:' + pct + '%"></span></span><b>' + counts[r] + '</b></button>';
+    }).join('') + '<p style="font-size:12px;font-weight:800;color:#8aa3c2;margin:6px 0 0">🔥 Mensajes de las últimas 24 h · Toca para entrar</p>';
+    box.querySelectorAll('[data-hotroom]').forEach(function(b){
+      b.addEventListener('click', function(){ setCurrentRoom(b.dataset.hotroom); });
+    });
+  }
+  /* ===== Rompehielos IA ===== */
+  var ICE = {
+    social: ['💬 ¡Hola a todos! Soy nuevo aquí 🌍 ¿De qué país me escriben? Cuéntenme algo bonito de su tierra 💖','🌍 Pregunta seria: ¿cuál es la comida más rica de tu país? 😋 ¡Empiezo yo en los comentarios!'],
+    juego: ['🎮 ¡Busco rival para jugar en RAYDIG! ¿Quién se anima a un duelo épico? ⚔️','🔥 Si ganas, te presumo en la sala. Si pierdes… ¡revancha inmediata! ♛ ¿Jugamos?'],
+    amigas: ['💅 ¡Hola, amigas! 💖 Cuéntenme: ¿qué es lo más bonito que les pasó esta semana? ✨','🌸 Nueva por aquí: ¿de qué país son? Quiero conocerlas a todas 💖'],
+    amigos: ['💖 ¡Hola! Quiero hacer amigos nuevos 🌍 ¿Quién se presenta primero? Yo empiezo: ¡holaaaaa! 👋','✨ Si llegaste hasta aquí, ya somos casi amigos 💬 ¡Salúdame con tu nombre y país!'],
+    musica: ['🎵 Canción que repites sin parar últimamente… ¡yo primero! 🎶 Suéltala aquí 👇','🎧 Modo debate: ¿la mejor canción de todos los tiempos? ¡Defiende tu elección! 🔥'],
+    deportes: ['⚽ Pregunta de campeón: ¿cuál es tu equipo y por qué lo amas? 🏆','🔥 ¡A debatir con respeto! El mejor jugador de la historia es… ¡los leo! 👀'],
+    tecnologia: ['💻 ¿Python o JavaScript para empezar? 🐍 ¡Denme su opinión con un ejemplo!','🚀 Si aprendieras UNA habilidad tech este mes, ¿cuál sería? ¡Yo aprendo Python!'],
+    actualidad: ['📰 ¿Qué noticia de hoy te sorprendió más? 🇨🇱🇻🇪🌍 ¡Coméntala con respeto!','🌦️ ¿Cómo está el tiempo donde vives? ¡Reporte mundial en vivo! 🌍'],
+    animales: ['🐾 ¡Sube la foto de tu mascota! 🐶🐱 ¿Cómo se llama y qué travesura hizo hoy? 😂','💖 Respeto total a los animales: ¿adoptaste o te adoptaron ellos a ti? 🐾 ¡Cuéntalo!']
+  };
+  function icebreaker(){
+    var list = ICE[currentRoom] || ICE.social;
+    var txt = list[Math.floor(Math.random() * list.length)];
+    var inp = document.getElementById('chatInput');
+    var lbl = document.getElementById('iceTxt');
+    if(inp){ inp.value = txt.slice(0,160); inp.focus(); }
+    if(lbl) lbl.textContent = '✨ ¡Listo! Revísalo y toca Enviar 💬';
+  }
+  /* ===== Moderador RAYDIG: advertencias, silencio temporal y anti-spam ===== */
+  var MOD_REMINDERS = [
+    '🛡️ Moderador RAYDIG: todo con respeto 💛 Trata a los demás como quieres que te traten a ti.',
+    '📢 Recordatorio: los números de teléfono solo se comparten por mensaje privado 🔒 ¡Por tu seguridad!',
+    '💌 Invita a tus amigos con tu enlace personal (100% confidencial) y hagan crecer la sala 🌍',
+    '🎮 ¿Buscas rival? Anda a la Sala de juego y reta una partida en los juegos de RAYDIG ⚔️',
+    '💬 “Somos todos extraños hasta que nos conocemos” — saluda, preséntate y haz un amigo nuevo hoy ❤️',
+    '🚫 Cero insultos, cero spam: el Moderador vigila 24/7 para una comunidad con buena onda 💛'
+  ];
+  var modIdx = 0;
+  setInterval(function(){
+    modIdx = (modIdx + 1) % MOD_REMINDERS.length;
+    var bar = document.getElementById('modBar');
+    if(bar) bar.textContent = MOD_REMINDERS[modIdx];
+  }, 14000);
+  function modStrikes(){ try{ return parseInt(localStorage.getItem('raydig_mod_strikes') || '0', 10) || 0; }catch(e){ return 0; } }
+  function modSaveStrikes(n){ try{ localStorage.setItem('raydig_mod_strikes', String(n)); }catch(e){} }
+  function modMuted(){ try{ return (parseInt(localStorage.getItem('raydig_mod_mute') || '0', 10) || 0) > Date.now(); }catch(e){ return false; } }
+  function modMuteLeft(){ try{ return Math.max(0, Math.ceil(((parseInt(localStorage.getItem('raydig_mod_mute') || '0', 10) || 0) - Date.now()) / 1000)); }catch(e){ return 0; } }
+  function modStatusUpdate(){
+    var el = document.getElementById('modStatus');
+    if(!el) return;
+    if(modMuted()) el.textContent = '⏸️ Silencio temporal: ' + modMuteLeft() + ' s · El respeto va primero 💛';
+    else el.textContent = '🟢 Moderador activo ahora';
+  }
+  setInterval(modStatusUpdate, 1000);
+  var modTimes = [];
+  function modFlood(){
+    var now = Date.now();
+    modTimes = modTimes.filter(function(t){ return now - t < 20000; });
+    if(modTimes.length >= 5) return true;
+    modTimes.push(now);
+    return false;
+  }
+  function modBlock(warnEl, baseMsg){
+    var n = modStrikes() + 1;
+    modSaveStrikes(n);
+    if(n >= 3){
+      try{ localStorage.setItem('raydig_mod_mute', String(Date.now() + 60000)); }catch(e){}
+      modSaveStrikes(0);
+      if(warnEl) warnEl.textContent = '🛡️ Moderador RAYDIG: 3/3 advertencias. Silencio temporal de 60 segundos. Todo con respeto, campeón 💛';
+    }else{
+      if(warnEl) warnEl.textContent = '🛡️ Moderador RAYDIG: ' + baseMsg + ' Advertencia ' + n + '/3.';
+    }
+    modStatusUpdate();
+    return true;
+  }
+  function modCheckSend(warnEl, txt, allowPhone){
+    if(modMuted()){ if(warnEl) warnEl.textContent = '⏸️ Moderador RAYDIG: estás en silencio temporal (' + modMuteLeft() + ' s). Todo con respeto 💛'; return false; }
+    if(isBad(txt)) return !modBlock(warnEl, 'Mensaje bloqueado: cero lenguaje ofensivo, discriminatorio o sexual.');
+    if(!allowPhone && hasPhone(txt)) return !modBlock(warnEl, 'Por tu seguridad no se publican teléfonos en público. Solo por mensaje privado 🔒.');
+    var links = (String(txt).match(/https?:\/\//g) || []).length;
+    if(links >= 3) return !modBlock(warnEl, 'Demasiados enlaces seguidos (spam). Comparte con respeto 💛.');
+    if(modFlood()) return !modBlock(warnEl, 'Estás escribiendo muy rápido (anti-spam). Respira y sigue con buena onda 💛.');
+    return true;
+  }
+  function esc(s){ return String(s||'').replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function flag(cc){
+    if(!cc || cc.length !== 2) return '';
+    var up = cc.toUpperCase();
+    return String.fromCodePoint(0x1F1E6 + (up.charCodeAt(0) - 65), 0x1F1E6 + (up.charCodeAt(1) - 65)) + ' ';
+  }
+  function disc(color, name){
+    /* Avatar de perfil tipo foto: inicial de la persona con degradado */
+    var cls = (color === 'r' || color === 'b') ? color : 'w';
+    var first = ([...(String(name || '?').trim())][0] || '?').toUpperCase();
+    return '<span class="disc ' + cls + '">' + esc(first) + '</span>';
+  }
+  function defaultName(){
+    try{
+      var saved = localStorage.getItem('raydig_social_name') || '';
+      if(saved.trim()) return saved.trim();
+    }catch(e){}
+    return '';
+  }
+  function displayName(){
+    var v = (nameInp.value || '').trim();
+    if(v) return v;
+    var d = defaultName();
+    return d || 'Invitado/a 💖';
+  }
+  function ensureMyName(){
+    /* Sin nombres inventados: cada persona se elige a si misma ✍️ */
+    var cur = (nameInp.value || '').trim() || defaultName();
+    try{
+      var ra = document.getElementById('railAvatar');
+      if(ra) ra.textContent = cur ? ([...cur][0] || '?').toUpperCase() : '?';
+    }catch(e){}
+  }
+  function when(iso){
+    var d = new Date(iso), now = Date.now(), diff = Math.floor((now - d.getTime()) / 1000);
+    if(diff < 60) return 'ahora mismo';
+    if(diff < 3600) return 'hace ' + Math.floor(diff / 60) + ' min';
+    if(diff < 86400) return 'hace ' + Math.floor(diff / 3600) + ' h';
+    return d.toLocaleDateString('es-CL');
+  }
+  var nameInp = document.getElementById('rsName');
+  var savedName = localStorage.getItem('raydig_social_name') || '';
+  if(savedName) nameInp.value = savedName;
+  var savedCountry = localStorage.getItem('raydig_social_country') || 'CL';
+  document.getElementById('rsCountry').value = savedCountry;
+  /* Edad e intereses del perfil (chat por edades e intereses 🎯) */
+  var INTEREST_LABELS = { juegos:'🎮 Juegos', musica:'🎵 Música', deportes:'⚽ Deportes', tecnologia:'💻 Tecnología', animales:'🐾 Animales', noticias:'📰 Noticias', aprender:'📚 Aprender', arte:'🎨 Arte' };
+  var peopleFilter = '';
+  function myInterestsList(){
+    try{ return (localStorage.getItem('raydig_interests') || '').split(',').filter(Boolean); }catch(e){ return []; }
+  }
+  function myAgeRange(){
+    try{
+      var a = localStorage.getItem('raydig_age') || '';
+      return ['18–24','25–34','35–44','45–54','55+'].indexOf(a) >= 0 ? a : '';
+    }catch(e){ return ''; }
+  }
+  function myVisibility(){ try{ return localStorage.getItem('raydig_visibility') === 'privado' ? 'privado' : 'publico'; }catch(e){ return 'publico'; } }
+  function myRegistered(){ try{ return localStorage.getItem('raydig_registered') === '1'; }catch(e){ return false; } }
+  function adultOk(){ try{ return localStorage.getItem('raydig_adult_ok') === '1'; }catch(e){ return false; } }
+  try{
+    var ageSel = document.getElementById('rsAge');
+    if(ageSel){
+      ageSel.value = myAgeRange();
+      ageSel.addEventListener('change', function(){
+        try{ localStorage.setItem('raydig_age', ageSel.value); }catch(e){}
+        if(sb && me) upsertMe();
+      });
+    }
+    var mineSet = {};
+    myInterestsList().forEach(function(k){ mineSet[k] = true; });
+    document.querySelectorAll('[data-interest]').forEach(function(b){
+      if(mineSet[b.dataset.interest]) b.classList.add('on');
+      b.addEventListener('click', function(){
+        var k = b.dataset.interest;
+        var set = {};
+        myInterestsList().forEach(function(x){ set[x] = true; });
+        if(set[k]){ delete set[k]; b.classList.remove('on'); xpToast('Interés quitado: ' + (INTEREST_LABELS[k] || k)); } else { set[k] = true; b.classList.add('on'); xpToast('💖 Interés guardado: ' + (INTEREST_LABELS[k] || k)); }
+        try{ localStorage.setItem('raydig_interests', Object.keys(set).join(',')); }catch(e){}
+        if(sb && me) upsertMe();
+      });
+    });
+  }catch(e){}
+  var bodyEl = document.getElementById('rsBody'), countEl = document.getElementById('rsCount');
+  bodyEl.addEventListener('input', function(){ countEl.textContent = 280 - bodyEl.value.length; });
+
+  async function loadChat(){
+    var box = document.getElementById('chatMsgs');
+    var res = await sb.from('sala_messages').select('*').eq('room', currentRoom).order('created_at', { ascending: false }).limit(60);
+    if(res.error || !res.data){ box.innerHTML = '<div class="empty">💬 “Somos todos extraños hasta que nos conocemos” ❤️<br>¡Saluda tú primero y haz tu primer amigo! 🌍</div>'; return; }
+    var rows = res.data.slice().reverse();
+    if(!rows.length){ box.innerHTML = '<div class="empty">💬 “Somos todos extraños hasta que nos conocemos” ❤️<br>¡Saluda tú primero y haz tu primer amigo! 🌍</div>'; return; }
+    var REACT_EMOJIS = ['❤️','🔥','👏','😮','🎉'];
+    var reactCounts = {}, reactMine = {};
+    try{
+      var rres = await sb.from('social_reactions').select('*').in('msg_id', rows.map(function(m){ return m.id; })).limit(1000);
+      (rres.data || []).forEach(function(r){
+        var k = r.msg_id + '|' + r.emoji;
+        reactCounts[k] = (reactCounts[k] || 0) + 1;
+        if(me && r.user_id === me.id) reactMine[k] = true;
+      });
+    }catch(e){}
+    box.innerHTML = rows.map(function(m){
+      var mine = me && m.sender === me.id;
+      var bg = mine ? 'background:linear-gradient(135deg,#6d28d9,#be185d);color:#fff' : 'background:rgba(255,255,255,.07);border:1.5px solid rgba(196,181,253,.35)';
+      var mediaHtml2 = '';
+      if(m.media_url && m.media_type === 'image') mediaHtml2 = '<img class="chat-media-img" src="' + esc(m.media_url) + '" alt="Foto compartida en la sala" loading="lazy">';
+      else if(m.media_url && m.media_type === 'video') mediaHtml2 = '<video class="chat-media-img" src="' + esc(m.media_url) + '" controls playsinline preload="metadata"></video>';
+      var reacts = '<div class="react-row">' + REACT_EMOJIS.map(function(e){
+        var k = m.id + '|' + e;
+        return '<button type="button" class="react-btn' + (reactMine[k] ? ' on' : '') + '" data-reactmsg="' + m.id + '" data-reactemoji="' + e + '">' + e + (reactCounts[k] ? ' ' + reactCounts[k] : '') + '</button>';
+      }).join('') + '</div>';
+      return '<div style="display:flex;gap:8px;align-self:' + (mine ? 'flex-end' : 'flex-start') + ';max-width:88%">' +
+        (mine ? '' : disc(m.color, m.sender_name)) +
+        '<div style="border-radius:16px;padding:9px 13px;' + bg + (mine ? '' : ';color:#f5f0ff') + '">' +
+        (mine
+          ? '<div style="font-size:11px;font-weight:850;color:rgba(255,255,255,.85);text-align:right">' + when(m.created_at) + ' ✓✓</div>'
+          : '<div style="font-size:12px;font-weight:950;color:#c4b5fd">' + esc(flag(m.country) + censor(m.sender_name)) + ' · 🌍 · <span style="color:#8aa3c2;font-weight:800">' + when(m.created_at) + '</span></div>') +
+        '<div style="font-weight:650;line-height:1.45;word-break:break-word">' + rich(m.body || '') + '</div>' + mediaHtml2 + reacts +
+        '</div></div>';
+    }).join('');
+    box.querySelectorAll('[data-reactmsg]').forEach(function(b){
+      b.addEventListener('click', async function(){
+        if(!me) return;
+        var mid = +b.dataset.reactmsg, em = b.dataset.reactemoji;
+        if(reactMine[mid + '|' + em]){
+          await sb.from('social_reactions').delete().eq('msg_id', mid).eq('user_id', me.id).eq('emoji', em);
+        }else{
+          var ri = await sb.from('social_reactions').insert({ msg_id: mid, user_id: me.id, emoji: em });
+          if(!ri.error){ xpAdd(2, true); missionDone('react', 1); }
+        }
+        loadChat();
+      });
+    });
+    box.scrollTop = box.scrollHeight;
+    var cc = document.getElementById('chatCount');
+    if(cc) cc.textContent = '· ' + rows.length + ' mensajes';
+  }
+  async function sendChat(){
+    var inp = document.getElementById('chatInput');
+    var warn = document.getElementById('chatWarn');
+    var txt = (inp.value || '').trim();
+    warn.textContent = '';
+    if(!txt) return;
+    if(!modCheckSend(warn, txt, false)) return;
+    var nm = (nameInp.value || '').trim() || displayName();
+    if(isReservedName(nm)){ warn.textContent = '🛡️ Ese nombre está reservado para cuentas oficiales RAYDIG. Cámbialo en ⚙️ Configuración.'; return; }
+    var res = await sb.from('sala_messages').insert({
+      room: currentRoom, sender: me.id, sender_name: nm,
+      country: document.getElementById('rsCountry').value || '',
+      color: myColor, body: txt
+    });
+    if(res.error){ warn.textContent = '😅 No se pudo enviar: ' + res.error.message; return; }
+    inp.value = '';
+    xpAdd(5); missionDone('msg', 1);
+    loadChat(); loadHot();
+  }
+  /* ===== Presencia 24/7: quien esta en linea ahora y quien esta desconectado ===== */
+  var onlineIds = {};
+  var lastPeopleList = [];
+  var peopleExpanded = false;
+  var socialChannel = null;
+  var presenceTimer = null;
+  function isOnline(id){ return !!onlineIds[id]; }
+  var OFFICIAL_NAMES = ['RAYDIG 👑','Editor RAYDIG 📰','Moderador RAYDIG 🛡️','Equipo RAYDIG 🐾'];
+  function isReservedName(nm){
+    var n = String(nm || '').trim();
+    return /raydig|moderador|editor|admin|oficial/i.test(n);
+  }
+  function officialBadge(name){
+    return OFFICIAL_NAMES.indexOf(String(name || '').trim()) >= 0 ? ' 👑' : '';
+  }
+  function statusLine(p){
+    if(isOnline(p.id)) return '🟢 <b style="color:#15803d">En línea ahora</b>';
+    if(p.last_seen) return '⚫ Desconectado · ' + when(p.last_seen);
+    return '⚫ Desconectado';
+  }
+  function statusPill(p){
+    if(isOnline(p.id)) return '<span class="status-pill on">🟢 En línea ahora</span>';
+    if(p.last_seen) return '<span class="status-pill off">⚫ ' + when(p.last_seen) + '</span>';
+    return '<span class="status-pill off">⚫ Desconectado</span>';
+  }
+  async function heartbeat(){
+    if(!sb || !me) return;
+    try{
+      await sb.from('profiles').update({ last_seen: new Date().toISOString() }).eq('id', me.id);
+      if(socialChannel){
+        var nm = (nameInp.value || '').trim() || displayName();
+        await socialChannel.track({ id: me.id, name: nm, country: document.getElementById('rsCountry').value || '', color: myColor, at: Date.now() });
+      }
+    }catch(e){}
+  }
+  function startHeartbeat(){
+    setInterval(heartbeat, 25000);
+    document.addEventListener('visibilitychange', function(){ if(!document.hidden) heartbeat(); });
+  }
+  async function loadSuggested(){
+    var box = document.getElementById('rsSuggested');
+    if(!box || !sb || !me) return;
+    var fr = await sb.from('social_follows').select('followed').eq('follower', me.id);
+    var mine = {};
+    (fr.data || []).forEach(function(f){ mine[f.followed] = true; });
+    var myIds = Object.keys(mine);
+    if(!myIds.length){
+      box.innerHTML = '<div class="empty">Todavía no agregas amigos.<br>Agrégalos arriba y aquí aparecerán <b>sus amigos</b> 🌐💖</div>';
+      return;
+    }
+    var fof = await sb.from('social_follows').select('follower,followed').in('follower', myIds).limit(500);
+    var tally = {};
+    (fof.data || []).forEach(function(r){
+      if(r.followed === me.id || mine[r.followed]) return;
+      if(!tally[r.followed]) tally[r.followed] = { count: 0, by: [] };
+      tally[r.followed].count++;
+      tally[r.followed].by.push(r.follower);
+    });
+    var candIds = Object.keys(tally).sort(function(a,b){ return tally[b].count - tally[a].count; }).slice(0, 12);
+    if(!candIds.length){
+      box.innerHTML = '<div class="empty">🌐 Tus amigos todavía no siguen a nadie nuevo aquí.<br>¡Invítalos con tu enlace 💌 y la cadena crecerá!</div>';
+      return;
+    }
+    var pr = await sb.from('profiles').select('id,display_name,country,color,last_seen,interests,age_range,visibility,registered').in('id', candIds);
+    var byId = {};
+    (pr.data || []).forEach(function(p){ byId[p.id] = p; });
+    box.innerHTML = candIds.map(function(id){
+      var p = byId[id] || { id: id, display_name: 'Amigo', country: '', color: 'w', last_seen: null };
+      var t = tally[id];
+      var isPrivS = p.visibility === 'privado';
+      return '<div class="person">' + disc(p.color, isPrivS ? '🔒' : p.display_name) +
+        '<div style="min-width:0"><div class="nm">' + (isPrivS ? '🔒 Perfil privado' : esc(flag(p.country) + censor(p.display_name)) + esc(officialBadge(p.display_name))) + '</div>' +
+        '<div class="sub">💖 Seguido por <b>' + t.count + '</b> de tus amigos · ' + statusLine(p) + '</div></div>' +
+        '<button type="button" class="addbtn" data-sfollow="' + p.id + '">+ Agregar</button>' +
+        '<button type="button" class="dmbtn" data-dm="' + p.id + '" data-dmname="' + esc(censor((isPrivS ? 'Persona privada' : p.display_name) || 'Amigo')) + '" title="Mensaje privado">💬</button></div>';
+    }).join('');
+    box.querySelectorAll('[data-sfollow]').forEach(function(b){
+      b.addEventListener('click', async function(){
+        await sb.from('social_follows').insert({ follower: me.id, followed: b.dataset.sfollow });
+        xpAdd(5); missionDone('friend', 1);
+        notifyUser(b.dataset.sfollow, 'seguidor', null, '💖 Empezó a seguirte');
+        loadPeople(); loadFriends(); loadSuggested();
+      });
+    });
+    box.querySelectorAll('[data-dm]').forEach(function(b){
+      b.addEventListener('click', function(){ openDM(b.dataset.dm, b.dataset.dmname); });
+    });
+  }
+  async function init(){
+    if(!window.supabase){ document.getElementById('rsFeed').innerHTML = '<div class="empty">😅 No se pudo cargar la red social. Revisa tu conexión e inténtalo de nuevo.</div>'; return; }
+    sb = window.supabase.createClient(SB_URL, SB_ANON);
+    var sess = (await sb.auth.getSession()).data.session;
+    if(!sess){ var r = await sb.auth.signInAnonymously(); if(r.error) throw r.error; sess = r.data.session; }
+    me = sess.user;
+    setupInvites();
+    startHeartbeat();
+    setupDaily();
+    setupSettings();
+    ensureMyName();
+    loadHot();
+    setInterval(loadHot, 60000);
+    loadSponsorStats();
+    await upsertMe();
+    try{
+      var roomParam = new URLSearchParams(location.search).get('room') || '';
+      if(roomParam && ROOMS[roomParam]) setCurrentRoom(roomParam);
+      if(roomParam === 'animales') setTimeout(function(){ var ac = document.getElementById('animalCard'); if(ac) ac.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 600);
+    }catch(e){}
+    loadAllWeather();
+    await loadNews();
+    await loadChat();
+    await loadFeed();
+    loadVideos();
+    loadNotifCount();
+    await loadPeople();
+    startRealtime();
+  }
+  try{
+    var invParam = new URLSearchParams(location.search).get('invite') || '';
+    if(/^[a-z0-9]{8}$/i.test(invParam)) localStorage.setItem('raydig_invited_by', invParam);
+  }catch(e){}
+  function setupInvites(){
+    if(!me) return;
+    var base = location.href.split('?')[0].split('#')[0];
+    var url = base + '?invite=' + me.id.slice(0, 8);
+    var texto = '🌍💬 ¡Te invito a RAYDIG Social! “Somos todos extraños hasta que nos conocemos” ❤️ Entra a la sala de chat, haz amigos y mira videos, noticias y juegos gratis 🎬🎮';
+    var wa = document.getElementById('invWa'), tg = document.getElementById('invTg');
+    if(wa) wa.href = 'https://wa.me/?text=' + encodeURIComponent(texto + ' ' + url);
+    if(tg) tg.href = 'https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(texto);
+    var chw = document.getElementById('invChainWa');
+    if(chw) chw.href = 'https://wa.me/?text=' + encodeURIComponent('📣💬 ¡Te invito a RAYDIG Social, el chat para todos y para toda la vida! 🌍💖 “Somos todos extraños hasta que nos conocemos” ❤️ Salas en vivo 24/7, noticias 📰, el tiempo 🌦️, juegos ♛ y amigos reales 🧑‍🤝‍🧑 ¡Reenvía este mensaje a TODOS tus amigos y que ellos inviten a los suyos! La cadena nunca se detiene 🚀 Entra aquí: ' + url);
+    var smInv = document.getElementById('smartInvite');
+    if(smInv) smInv.href = 'https://wa.me/?text=' + encodeURIComponent('📣💬 ¡Te invito a RAYDIG Social! 🌍 Esto no es otra red social: es tu nueva vida social ✨ Sala 24/7, videos 🎬, noticias 📰, juegos 🎮 y amigos reales 💖 Entra aquí: ' + url);
+    var vwa = document.getElementById('vidInviteWa');
+    if(vwa) vwa.href = 'https://wa.me/?text=' + encodeURIComponent('🎬📺 ¡Entra a RAYDIG Videos y a RAYDIG Social! 🔴 Videos en vivo, noticias 📰, el tiempo 🌦️, juegos 🎮 y amigos reales de Chile 🇨🇱, Venezuela 🇻🇪 y el mundo 🌍 ¡Tú también sube tu video y gana seguidores! 👥🔥 Entra aquí: ' + url);
+    /* Compartir en TODAS las redes con tu enlace personal 🌍 */
+    var shareText = '🌍💬 ¡Te invito a RAYDIG Social (RAYDIG™ de Rafael + Dignora 👑)! “Somos todos extraños hasta que nos conocemos” 💖 Sala en vivo 24/7, videos 🎬, noticias 📰, el tiempo 🌦️, juegos 🎮 y amigos reales del mundo entero 🧑‍🤝‍🧑';
+    var shWa = document.getElementById('shWa'), shFb = document.getElementById('shFb'), shX = document.getElementById('shX'), shTg = document.getElementById('shTg'), shMail = document.getElementById('shMail');
+    if(shWa) shWa.href = 'https://wa.me/?text=' + encodeURIComponent(shareText + ' ' + url);
+    if(shFb) shFb.href = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(url);
+    if(shX) shX.href = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(shareText) + '&url=' + encodeURIComponent(url);
+    if(shTg) shTg.href = 'https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(shareText);
+    if(shMail) shMail.href = 'mailto:?subject=' + encodeURIComponent('🌍 ¡Entra a RAYDIG Social! 💬') + '&body=' + encodeURIComponent(shareText + '\n' + url);
+    var igBtn = document.getElementById('invIg');
+    if(igBtn) igBtn.addEventListener('click', async function(){
+      if(navigator.share){
+        try{ await navigator.share({ title: 'RAYDIG Social', text: shareText, url: url }); return; }catch(e){}
+      }
+      try{
+        await navigator.clipboard.writeText(shareText + ' ' + url);
+        xpToast('📸 ¡Enlace copiado! Pégalo en tu Instagram: bio, historia o mensaje 💌');
+      }catch(e){
+        xpToast('📸 Copia tu enlace desde “📋 Copiar mi enlace” y pégalo en Instagram 💌');
+      }
+      window.open('https://www.instagram.com/', '_blank');
+    });
+    var cp = document.getElementById('invCopy'), msg = document.getElementById('invMsg');
+    if(cp) cp.addEventListener('click', function(){
+      var done = function(){
+        if(msg) msg.textContent = '✅ ¡Enlace copiado! Pégalo donde quieras 💌 (100% confidencial)';
+        try{
+          var lastCopy = parseInt(localStorage.getItem('raydig_inv_copy_at') || '0', 10) || 0;
+          if(Date.now() - lastCopy > 60000){ localStorage.setItem('raydig_inv_copy_at', String(Date.now())); xpAdd(10); missionDone('invite', 1); }
+        }catch(e){}
+      };
+      if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(url).then(done).catch(function(){ if(msg) msg.textContent = '💌 Tu enlace: ' + url; }); }
+      else if(msg) msg.textContent = '💌 Tu enlace: ' + url;
+    });
+    var nt = document.getElementById('invNative');
+    if(nt && navigator.share){
+      nt.hidden = false;
+      nt.addEventListener('click', function(){ navigator.share({ title: 'RAYDIG Social', text: texto, url: url }).catch(function(){}); });
+    }
+    try{
+      if(localStorage.getItem('raydig_invited_by') && !sessionStorage.getItem('raydig_inv_welcome')){
+        sessionStorage.setItem('raydig_inv_welcome','1');
+        if(msg) msg.textContent = '💖 ¡Bienvenido/a! Te invitaron a RAYDIG Social. “Somos todos extraños hasta que nos conocemos” 🌍';
+      }
+    }catch(e){}
+  }
+  async function upsertMe(){
+    var nm = (nameInp.value || '').trim() || defaultName();
+    if(!nm) return; /* visita sin nombre: conversa, pero no aparece como perfil hasta elegirse ✍️ */
+    var key = 'u-' + me.id.slice(0, 8);
+    var row = {
+      id: me.id, username: key, display_name: nm,
+      country: document.getElementById('rsCountry').value || '',
+      color: myColor, last_seen: new Date().toISOString(),
+      interests: myInterestsList().join(','), age_range: myAgeRange(),
+      visibility: myVisibility(), registered: myRegistered()
+    };
+    await sb.from('profiles').upsert(row, { onConflict: 'id' });
+    try{
+      var invBy = localStorage.getItem('raydig_invited_by') || '';
+      if(invBy && invBy !== me.id.slice(0,8)){
+        await sb.from('profile_invites').upsert({ id: me.id, invited_by: invBy, updated_at: new Date().toISOString() }, { onConflict: 'id' });
+      }
+    }catch(e){}
+  }
+  /* ===== Actualidad: noticias RAYDIG + tiempo en vivo que se actualiza solo ===== */
+  var WX_CODES = {0:'☀️ Despejado',1:'🌤️ Mayormente despejado',2:'⛅ Parcialmente nublado',3:'☁️ Nublado',45:'🌫️ Niebla',48:'🌫️ Niebla helada',51:'🌦️ Llovizna ligera',53:'🌦️ Llovizna',55:'🌦️ Llovizna fuerte',56:'🌦️ Llovizna helada',57:'🌦️ Llovizna helada fuerte',61:'🌧️ Lluvia ligera',63:'🌧️ Lluvia',65:'🌧️ Lluvia fuerte',66:'🌧️ Lluvia helada',67:'🌧️ Lluvia helada fuerte',71:'🌨️ Nieve ligera',73:'🌨️ Nieve',75:'🌨️ Nieve fuerte',77:'🌨️ Granos de nieve',80:'🌦️ Chubascos ligeros',81:'🌦️ Chubascos',82:'🌦️ Chubascos fuertes',85:'🌨️ Chubascos de nieve',86:'🌨️ Chubascos de nieve fuertes',95:'⛈️ Tormenta',96:'⛈️ Tormenta con granizo',99:'⛈️ Tormenta fuerte con granizo'};
+  function wxCode(c){ return WX_CODES[c] || '🌡️ Variable'; }
+  async function loadWeatherInto(elId, lat, lon, tz, cityLabel){
+    var el = document.getElementById(elId);
+    if(!el) return;
+    try{
+      var u = 'https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lon + '&current=temperature_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,weather_code&timezone=' + encodeURIComponent(tz) + '&forecast_days=1';
+      var r = await fetch(u);
+      if(!r.ok) throw new Error('wx ' + r.status);
+      var j = await r.json();
+      var cur = j.current || {}, d = (j.daily || {});
+      var t = Math.round(cur.temperature_2m);
+      var mx = (d.temperature_2m_max && d.temperature_2m_max[0] != null) ? Math.round(d.temperature_2m_max[0]) : t;
+      var mn = (d.temperature_2m_min && d.temperature_2m_min[0] != null) ? Math.round(d.temperature_2m_min[0]) : t;
+      var wind = cur.wind_speed_10m != null ? Math.round(cur.wind_speed_10m) : null;
+      el.innerHTML = '<span class="city">' + esc(cityLabel) + '</span><br>' +
+        '<span class="temp">' + t + '°C</span> <span class="cond">' + esc(wxCode(cur.weather_code)) + '</span><br>' +
+        '<span class="rng">Máx ' + mx + '° · Mín ' + mn + '°' + (wind != null ? ' · 💨 ' + wind + ' km/h' : '') + '</span>';
+      var up = document.getElementById('wxUpdated');
+      if(up) up.textContent = '🔄 Actualizado ' + new Date().toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' }) + ' · se refresca solo cada 30 min';
+    }catch(e){
+      el.innerHTML = '<span class="city">' + esc(cityLabel) + '</span><br><span class="cond">🌦️ El tiempo se actualiza en unos segundos…</span>';
+    }
+  }
+  function loadAllWeather(){
+    loadWeatherInto('wxSantiago', -33.4489, -70.6693, 'America/Santiago', '🇨🇱 Santiago de Chile');
+    loadWeatherInto('wxCaracas', 10.4806, -66.9036, 'America/Caracas', '🇻🇪 Caracas');
+  }
+  setInterval(loadAllWeather, 30 * 60 * 1000);
+  async function loadNews(){
+    var box = document.getElementById('rsNews');
+    if(!box) return;
+    var res = await sb.from('social_news').select('*').order('created_at', { ascending: false }).limit(12);
+    if(res.error || !res.data || !res.data.length){
+      box.innerHTML = '<div class="empty">📰 Nuestra redacción está preparando las noticias de hoy… ¡vuelve en unos minutos! ⏰</div>';
+      return;
+    }
+    var scopes = { chile: '🇨🇱 Chile', venezuela: '🇻🇪 Venezuela', mundo: '🌍 Mundo', tiempo: '🌦️ Tiempo' };
+    box.innerHTML = res.data.map(function(n){
+      var sc = scopes[n.scope] || scopes.mundo;
+      var link = /^https?:\/\//i.test(n.url || '') ? '<br><a class="news-link" href="' + esc(n.url) + '" target="_blank" rel="noopener noreferrer">Leer noticia ↗</a><a class="news-link" style="background:#25d366;color:#fff;box-shadow:0 3px 0 #128c4b;margin-left:8px" href="https://wa.me/?text=' + encodeURIComponent((n.title || '') + ' ' + (n.url || '')) + '" target="_blank" rel="noopener noreferrer">💬 Compartir viral</a>' : '';
+      return '<article class="news-item">' +
+        '<span class="scope ' + esc(n.scope || 'mundo') + '">' + sc + '</span>' +
+        '<span class="news-src">' + esc(censor(n.source || 'RAYDIG')) + '</span> <span style="font-size:12px;font-weight:800;color:#8aa3c2">· ' + when(n.created_at) + '</span>' +
+        '<div class="news-title">' + esc(censor(n.title)) + '</div>' +
+        (n.body ? '<div class="news-body">' + rich(n.body) + '</div>' : '') + link + '</article>';
+    }).join('');
+    var nw = document.getElementById('newsWhen');
+    if(nw) nw.textContent = '· actualizadas hoy ' + new Date(res.data[0].created_at).toLocaleDateString('es-CL', { day: 'numeric', month: 'short' });
+  }
+  /* ===== RAYDIG Videos: reproductores seguros de todas las redes ===== */
+  function normalizeVideoUrl(raw){
+    var u = String(raw || '').trim();
+    if(!u) return '';
+    try{
+      var p = new URL(u);
+      if(p.protocol !== 'https:' && p.protocol !== 'http:') return '';
+      var host = p.hostname.replace(/^www\./, '').replace(/^m\./, '');
+      if(host === 'youtube.com'){
+        if(p.pathname === '/watch'){
+          var id = p.searchParams.get('v') || '';
+          return /^[\w-]{6,20}$/.test(id) ? 'https://www.youtube-nocookie.com/embed/' + id : '';
+        }
+        var m = p.pathname.match(/^\/(shorts|embed|live)\/([\w-]{6,20})/);
+        return m ? 'https://www.youtube-nocookie.com/embed/' + m[2] : '';
+      }
+      if(host === 'youtu.be'){
+        var id2 = (p.pathname.split('/')[1] || '');
+        return /^[\w-]{6,20}$/.test(id2) ? 'https://www.youtube-nocookie.com/embed/' + id2 : '';
+      }
+      if(host === 'vimeo.com'){
+        var vid = (p.pathname.split('/').filter(Boolean)[0] || '');
+        return /^\d+$/.test(vid) ? 'https://player.vimeo.com/video/' + vid : '';
+      }
+      if(host === 'player.vimeo.com'){
+        return /^https:\/\/player\.vimeo\.com\/video\/\d+$/.test(u) ? u : '';
+      }
+      if(/\.(mp4|webm)(\?|$)/i.test(p.pathname)) return u;
+    }catch(e){}
+    return '';
+  }
+  function videoPlayerHtml(p){
+    var vu = p.video_url || '';
+    if(vu && vu.indexOf('youtube') >= 0) return '<iframe class="video-frame" src="' + esc(vu) + '" title="Video de YouTube" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>';
+    if(vu && vu.indexOf('vimeo') >= 0) return '<iframe class="video-frame" src="' + esc(vu) + '" title="Video de Vimeo" loading="lazy" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>';
+    if(vu) return '<video class="post-media-file" src="' + esc(vu) + '" controls playsinline preload="metadata"></video>';
+    if(p.media_url && p.media_type === 'video') return '<video class="post-media-file" src="' + esc(p.media_url) + '" controls playsinline preload="metadata"></video>';
+    return '';
+  }
+  async function loadVideos(){
+    var box = document.getElementById('rsVideos');
+    if(!box || !sb) return;
+    var all = await sb.from('social_posts').select('*').order('created_at', { ascending: false }).limit(60);
+    var rows = (all.data || []).filter(function(p){ return (p.media_type === 'video' || !!p.video_url) && (!p.is_adult || adultOk()); }).slice(0, 20);
+    if(!rows.length){
+      box.innerHTML = '<div class="empty">🎬 Todavía no hay videos aquí.<br>¡Pega el enlace de tu video de YouTube/Vimeo en el muro 🔗 o sube un MP4 📸 y sé la primera estrella! 🌟</div>';
+      return;
+    }
+    var ids = rows.map(function(p){ return p.id; });
+    var likesRes = await sb.from('social_likes').select('post_id,user_id').in('post_id', ids).limit(1000);
+    var likeMap = {}, myLikes = {};
+    (likesRes.data || []).forEach(function(l){ likeMap[l.post_id] = (likeMap[l.post_id] || 0) + 1; if(me && l.user_id === me.id) myLikes[l.post_id] = true; });
+    var folRes = await sb.from('social_follows').select('follower,followed').limit(1000);
+    var folCounts = {}, myFollows = {};
+    (folRes.data || []).forEach(function(f){ folCounts[f.followed] = (folCounts[f.followed] || 0) + 1; if(me && f.follower === me.id) myFollows[f.followed] = true; });
+    box.innerHTML = rows.map(function(p){
+      var mine = me && p.author === me.id;
+      var player = videoPlayerHtml(p);
+      return '<article class="video-card">' +
+        '<div class="video-author">' + disc(p.color, p.author_name) +
+        '<div style="flex:1;min-width:0"><div style="font-weight:950;color:#fff">' + esc(flag(p.country) + censor(p.author_name)) + esc(officialBadge(p.author_name)) + '</div>' +
+        '<div class="video-meta">' + when(p.created_at) + '<span class="followers-badge">👥 ' + (folCounts[p.author] || 0) + ' seguidores</span>' + (p.is_adult ? '<span class="age-badge">🔞 18+</span>' : '') + '</div></div>' +
+        (mine ? '<span class="tag-chip">⭐ Tú</span>' : '<button type="button" class="addbtn' + (myFollows[p.author] ? ' following' : '') + '" data-vfollow="' + p.author + '">' + (myFollows[p.author] ? '✓ Siguiendo' : '+ Seguir') + '</button>') +
+        '</div>' + player +
+        '<div class="video-title" style="margin-top:8px">' + rich(p.body || '') + '</div>' +
+        '<div class="actions" style="margin-top:8px;flex-wrap:wrap"><button type="button" class="like' + (myLikes[p.id] ? ' on' : '') + '" data-vlike="' + p.id + '">❤️ ' + (likeMap[p.id] || 0) + '</button>' +
+        '<button type="button" class="comment-btn" data-vwatch="' + p.id + '">▶️ Ver ahora</button>' +
+        '<a class="vid-share-btn" href="https://wa.me/?text=' + encodeURIComponent('🎬 Mira este video en RAYDIG Videos 👇 ' + location.href.split('#')[0] + '#videosBox') + '" target="_blank" rel="noopener">💬 WhatsApp</a>' +
+        '<a class="vid-share-btn" style="background:#1877f2;box-shadow:0 3px 0 #0d4fa3" href="https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(location.href.split('#')[0] + '#videosBox') + '" target="_blank" rel="noopener">👍 Facebook</a>' +
+        '<a class="comment-btn" href="#profileCard" style="text-decoration:none">💬 Comentar en el muro</a></div></article>';
+    }).join('');
+    box.querySelectorAll('[data-vlike]').forEach(function(b){
+      b.addEventListener('click', async function(){ await toggleLike(+b.dataset.vlike); loadVideos(); });
+    });
+    box.querySelectorAll('[data-vwatch]').forEach(function(b){
+      b.addEventListener('click', function(){
+        var card = b.closest('.video-card');
+        if(!card) return;
+        var vid = card.querySelector('video');
+        var ifr = card.querySelector('iframe');
+        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if(vid){ vid.play().catch(function(){}); }
+        else if(ifr && ifr.src.indexOf('autoplay=') < 0){ ifr.src += (ifr.src.indexOf('?') >= 0 ? '&' : '?') + 'autoplay=1&mute=1'; }
+      });
+    });
+    box.querySelectorAll('video').forEach(function(v){
+      v.addEventListener('mouseenter', function(){ v.play().catch(function(){}); });
+      v.addEventListener('mouseleave', function(){ v.pause(); });
+    });
+    box.querySelectorAll('[data-vfollow]').forEach(function(b){
+      b.addEventListener('click', async function(){
+        var target = b.dataset.vfollow;
+        if(myFollows[target]){
+          await sb.from('social_follows').delete().eq('follower', me.id).eq('followed', target);
+        }else{
+          await sb.from('social_follows').insert({ follower: me.id, followed: target });
+          xpAdd(5); missionDone('friend', 1);
+          notifyUser(b.dataset.vfollow, 'seguidor', null, '💖 Empezó a seguirte');
+        }
+        loadVideos(); loadPeople();
+      });
+    });
+  }
+  /* ===== Auspiciadores: audiencia real desde el backend ===== */
+  async function loadSponsorStats(){
+    var el = document.getElementById('sponsorStats');
+    if(!el || !sb) return;
+    try{
+      var r = await sb.rpc('raydig_stats');
+      if(!r.error && r.data){
+        el.innerHTML = '👥 <b>' + r.data.perfiles + '</b> personas · 💬 <b>' + r.data.mensajes_24h + '</b> mensajes hoy · 📰 <b>' + r.data.noticias_hoy + '</b> noticias hoy · 🎬 videos y fotos a diario';
+        return;
+      }
+    }catch(e){}
+    el.textContent = '👥 Audiencia creciente de Chile 🇨🇱, Venezuela 🇻🇪 y el mundo 🌍';
+  }
+  function renderLivePeople(chips){
+    var box = document.getElementById('livePeople');
+    if(!box) return;
+    var list = (chips || []).filter(function(m){ return !!m.id; });
+    if(!list.length){
+      box.innerHTML = '<span style="font-weight:850;color:var(--txt-2);font-size:13px">🟢 Todavía no hay personas en esta sala en vivo… ¡sé la primera! 🎥</span>';
+      return;
+    }
+    box.innerHTML = list.map(function(m){
+      return '<button type="button" class="live-person" data-liveuser="' + esc(m.id) + '" data-livename="' + esc(censor(m.name || 'Amigo/a 💖')) + '"><span class="dotlive"></span>' + disc(m.color, m.name) + esc(flag(m.country) + censor(m.name)) + '</button>';
+    }).join('');
+    box.querySelectorAll('[data-liveuser]').forEach(function(b){
+      b.addEventListener('click', function(){ openDM(b.dataset.liveuser, b.dataset.livename); });
+    });
+  }
+  /* ===== Notificaciones en vivo 🔔 ===== */
+  async function notifyUser(targetId, type, postId, body){
+    if(!me || !targetId || targetId === me.id) return;
+    try{
+      await sb.from('social_notifications').insert({
+        user_id: targetId, actor_id: me.id,
+        actor_name: (nameInp.value || '').trim() || displayName(),
+        type: type, post_id: postId || null, body: String(body || '').slice(0, 120)
+      });
+    }catch(e){}
+  }
+  async function loadNotifCount(){
+    if(!me) return;
+    var r = await sb.from('social_notifications').select('id').eq('user_id', me.id).eq('is_read', false).limit(50);
+    var n = (r.data || []).length;
+    var badge = document.getElementById('bellCount');
+    if(badge){ badge.hidden = n === 0; badge.textContent = n > 9 ? '9+' : String(n); }
+  }
+  async function loadNotifs(){
+    var box = document.getElementById('notifList');
+    if(!box || !me) return;
+    var r = await sb.from('social_notifications').select('*').eq('user_id', me.id).order('created_at', { ascending: false }).limit(20);
+    var rows = r.data || [];
+    var ICONS = { me_gusta: '❤️', comentario: '💬', seguidor: '👥', mensaje: '✉️' };
+    var LABELS = { me_gusta: 'le gustó tu publicación', comentario: 'comentó tu publicación', seguidor: 'empezó a seguirte', mensaje: 'te envió un mensaje privado' };
+    box.innerHTML = rows.length ? rows.map(function(n){
+      return '<div class="notif-item"><span class="notif-ico">' + (ICONS[n.type] || '🔔') + '</span>' +
+        '<div><b style="color:#fff">' + esc(censor(n.actor_name)) + '</b> <span style="color:var(--txt-2);font-weight:700">' + (LABELS[n.type] || 'tuvo actividad contigo') + '</span>' +
+        (n.body ? '<div style="color:var(--txt-2);font-weight:650;font-size:13px;margin-top:2px">“' + esc(censor(n.body)) + '”</div>' : '') +
+        '<div style="font-size:11.5px;color:#8aa3c2;font-weight:800;margin-top:2px">' + when(n.created_at) + '</div></div></div>';
+    }).join('') : '<div class="empty">🔔 Sin notificaciones todavía… ¡cuando alguien te dé me gusta, comente, te siga o te escriba, aparecerá aquí! 💖</div>';
+    await sb.from('social_notifications').update({ is_read: true }).eq('user_id', me.id).eq('is_read', false);
+    setTimeout(loadNotifCount, 400);
+  }
+  /* ===== Perfil de red social + comentarios ===== */
+  async function updateProfileHeader(){
+    var nmEl = document.getElementById('profileName');
+    if(!nmEl || !me) return;
+    var nm = (nameInp.value || '').trim() || displayName();
+    nmEl.textContent = nm;
+    var av = document.getElementById('profileAvatar');
+    if(av) av.textContent = ([...nm][0] || 'R').toUpperCase();
+    var meta = document.getElementById('profileMeta');
+    if(meta){
+      var cs = document.getElementById('rsCountry');
+      var ctry = cs && cs.options[cs.selectedIndex] ? cs.options[cs.selectedIndex].text : '🌍';
+      var age = myAgeRange();
+      var slug = nm.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '').slice(0, 18) || 'visita';
+      meta.textContent = ctry + (age ? ' · 🎂 ' + age : '') + ' · 🟢 En línea en la sala única · ✨ @' + slug + '.raydig.social';
+      var mn = document.getElementById('miniName'), ma = document.getElementById('miniAvatar'), mh = document.getElementById('miniHandle');
+      if(mn) mn.textContent = nm;
+      if(ma) ma.textContent = ([...nm][0] || 'R').toUpperCase();
+      if(mh) mh.textContent = '@' + slug + '.raydig.social';
+    }
+    var ints = document.getElementById('profileInterests');
+    if(ints) ints.innerHTML = myInterestsList().map(function(t){ return '<span class="tag-chip">' + (INTEREST_LABELS[t] || t) + '</span>'; }).join('');
+    try{
+      var myPosts = await sb.from('social_posts').select('id').eq('author', me.id);
+      var postIds = (myPosts.data || []).map(function(x){ return x.id; });
+      var likes = 0;
+      if(postIds.length){
+        var lr = await sb.from('social_likes').select('post_id').in('post_id', postIds);
+        likes = (lr.data || []).length;
+      }
+      var fr = await sb.from('social_follows').select('follower,followed').or('follower.eq.' + me.id + ',followed.eq.' + me.id);
+      var frSet = {};
+      (fr.data || []).forEach(function(f){ var other = f.follower === me.id ? f.followed : f.follower; frSet[other] = true; });
+      var s1 = document.getElementById('statPosts'), s2 = document.getElementById('statFriends'), s3 = document.getElementById('statLikes');
+      if(s1) s1.textContent = postIds.length;
+      if(s2) s2.textContent = Object.keys(frSet).length;
+      if(s3) s3.textContent = likes;
+    }catch(e){}
+  }
+  async function loadComments(postId){
+    var box = document.getElementById('comments-' + postId);
+    if(!box) return;
+    var res = await sb.from('social_comments').select('*').eq('post_id', postId).order('created_at', { ascending: true }).limit(100);
+    var rows = res.data || [];
+    var cnt = document.getElementById('cCount-' + postId);
+    if(cnt) cnt.textContent = rows.length;
+    box.innerHTML = (rows.length ? rows.map(function(c){
+      return '<div class="cmt">' + disc(c.author_name ? 'w' : 'w', c.author_name) +
+        '<div><div class="cmt-head">' + esc(flag('') + censor(c.author_name || 'Amigo/a 💖')) + ' <span>· ' + when(c.created_at) + '</span></div>' +
+        '<div class="cmt-body">' + rich(c.body || '') + '</div></div></div>';
+    }).join('') : '<div style="font-weight:800;color:var(--txt-2);padding:6px 0">💬 Todavía no hay comentarios. ¡Sé la primera persona! 💖</div>') +
+      '<div class="row" style="margin-top:8px"><input class="inp" id="cInput-' + postId + '" maxlength="280" placeholder="Comenta con respeto… 💬" style="flex:1"><button type="button" class="btn" data-csend="' + postId + '" style="padding:9px 14px">Publicar</button></div>' +
+      '<p class="warn" id="cWarn-' + postId + '" style="margin:6px 0 0"></p>';
+    var sendBtn = box.querySelector('[data-csend]');
+    if(sendBtn) sendBtn.addEventListener('click', function(){ sendComment(postId); });
+    var inp = document.getElementById('cInput-' + postId);
+    if(inp) inp.addEventListener('keydown', function(e){ if(e.key === 'Enter') sendComment(postId); });
+  }
+  async function sendComment(postId){
+    var inp = document.getElementById('cInput-' + postId);
+    var warn = document.getElementById('cWarn-' + postId);
+    if(!inp) return;
+    var txt = (inp.value || '').trim();
+    if(warn) warn.textContent = '';
+    if(!txt) return;
+    if(!modCheckSend(warn, txt, false)) return;
+    var nm = (nameInp.value || '').trim() || displayName();
+    var res = await sb.from('social_comments').insert({ post_id: postId, author: me.id, author_name: nm, body: txt });
+    if(res.error){ if(warn) warn.textContent = '😅 No se pudo comentar: ' + res.error.message; return; }
+    xpAdd(3, true);
+    try{ var pa2 = await sb.from('social_posts').select('author').eq('id', postId).maybeSingle(); if(pa2.data) notifyUser(pa2.data.author, 'comentario', postId, txt); }catch(e){}
+    loadComments(postId);
+  }
+  async function loadFeed(){
+    var feed = document.getElementById('rsFeed');
+    var res = await sb.from('social_posts').select('*').order('created_at', { ascending: false }).limit(30);
+    if(res.error){ feed.innerHTML = '<div class="empty">😅 No se pudieron cargar las publicaciones.</div>'; return; }
+    var likesRes = await sb.from('social_likes').select('post_id,user_id').limit(1000);
+    var likeMap = {}, myLikes = {};
+    (likesRes.data || []).forEach(function(l){
+      likeMap[l.post_id] = (likeMap[l.post_id] || 0) + 1;
+      if(l.user_id === me.id) myLikes[l.post_id] = true;
+    });
+    var cres = await sb.from('social_comments').select('post_id').limit(1000);
+    var commentMap = {};
+    (cres.data || []).forEach(function(c){ commentMap[c.post_id] = (commentMap[c.post_id] || 0) + 1; });
+    if(!res.data.length){ feed.innerHTML = '<div class="empty">🌍 Todavía no hay publicaciones.<br>¡Sé la primera persona en saludar al muro! 💖</div>'; return; }
+    feed.innerHTML = res.data.map(function(p){
+      var mine = p.author === me.id;
+      var liked = !!myLikes[p.id];
+      var mediaHtml = '';
+      if(p.is_adult && !adultOk()) mediaHtml = '<div class="adult-lock"><span class="big">🔞</span>Contenido para adultos (18+)<br>Confirma tu mayoría de edad en ⚙️ Configuración para verlo.</div>';
+      else if(p.video_url) mediaHtml = videoPlayerHtml(p);
+      else if(p.media_url && p.media_type === 'image') mediaHtml = '<img class="post-media-file" src="' + esc(p.media_url) + '" alt="Foto de ' + esc(censor(p.author_name)) + '" loading="lazy">';
+      else if(p.media_url && p.media_type === 'video') mediaHtml = '<video class="post-media-file" src="' + esc(p.media_url) + '" controls playsinline preload="metadata"></video>';
+      else mediaHtml = '<div class="post-media ' + (p.color === 'r' ? 'r' : (p.color === 'b' ? 'b' : 'w')) + '">♛</div>';
+      return '<article class="post">' + disc(p.color, p.author_name) +
+        '<div style="flex:1;min-width:0">' +
+        '<div class="post-head"><b>' + esc(flag(p.country) + censor(p.author_name)) + '</b>' + (p.is_adult ? ' <span class="age-badge">🔞 18+</span>' : '') + '<span class="when">' + when(p.created_at) + '</span></div>' +
+        mediaHtml + '<div class="post-body">' + rich(p.body) + '</div>' +
+        '<div class="actions">' +
+        '<button type="button" class="like' + (liked ? ' on' : '') + '" data-like="' + p.id + '">❤️ ' + (likeMap[p.id] || 0) + '</button>' +
+        '<button type="button" class="comment-btn" data-comments="' + p.id + '">💬 <span id="cCount-' + p.id + '">' + (commentMap[p.id] || 0) + '</span></button>' +
+        '<button type="button" class="report-btn" data-report="' + p.id + '" title="Reportar contenido">🚩 Reportar</button>' +
+        (mine ? '<button type="button" class="del" data-del="' + p.id + '">🗑 Borrar</button>' : '') +
+        '</div><div class="comments-box" id="comments-' + p.id + '" hidden></div></div></article>';
+    }).join('');
+    feed.querySelectorAll('[data-like]').forEach(function(b){
+      b.addEventListener('click', function(){ toggleLike(+b.dataset.like); });
+    });
+    feed.querySelectorAll('[data-del]').forEach(function(b){
+      b.addEventListener('click', function(){ deletePost(+b.dataset.del); });
+    });
+    feed.querySelectorAll('[data-comments]').forEach(function(b){
+      b.addEventListener('click', function(){
+        var pid = +b.dataset.comments;
+        var box = document.getElementById('comments-' + pid);
+        if(!box) return;
+        var opening = box.hidden;
+        box.hidden = !opening;
+        if(opening) loadComments(pid);
+      });
+    });
+    feed.querySelectorAll('[data-report]').forEach(function(b){
+      b.addEventListener('click', async function(){
+        var pid = +b.dataset.report;
+        var rr = await sb.from('social_reports').insert({ post_id: pid, reporter: me.id, reason: 'Contenido inapropiado' });
+        if(rr.error){ xpToast('😅 No se pudo reportar ahora.'); return; }
+        xpToast('🚩 ¡Gracias! Nuestro Moderador revisará esta publicación 🛡️');
+      });
+    });
+    updateProfileHeader();
+  }
+  async function toggleLike(postId){
+    await sb.from('social_likes').select('post_id').eq('post_id', postId).eq('user_id', me.id).then(async function(chk){
+      if(chk.data && chk.data.length){
+        await sb.from('social_likes').delete().eq('post_id', postId).eq('user_id', me.id);
+      }else{
+        await sb.from('social_likes').insert({ post_id: postId, user_id: me.id });
+        xpAdd(2, true);
+        try{ var pa = await sb.from('social_posts').select('author').eq('id', postId).maybeSingle(); if(pa.data) notifyUser(pa.data.author, 'me_gusta', postId, '❤️ Le gustó tu publicación'); }catch(e){}
+      }
+      loadFeed();
+    });
+  }
+  async function deletePost(postId){
+    if(!confirm('¿Borrar tu publicación?')) return;
+    await sb.from('social_posts').delete().eq('id', postId).eq('author', me.id);
+    loadFeed();
+  }
+  async function loadPeople(){
+    var box = document.getElementById('rsPeople');
+    var fr = await sb.from('social_follows').select('followed').eq('follower', me.id);
+    var myFollows = {};
+    (fr.data || []).forEach(function(f){ myFollows[f.followed] = true; });
+    var res = await sb.from('profiles').select('id,display_name,country,color,last_seen,interests,age_range,visibility,registered').order('last_seen', { ascending: false }).limit(40);
+    if(res.error || !res.data){ return; }
+    var list = res.data.filter(function(p){ return p.id !== me.id; });
+    list.sort(function(a, b){
+      var ao = isOnline(a.id) ? 0 : 1, bo = isOnline(b.id) ? 0 : 1;
+      if(ao !== bo) return ao - bo;
+      return String(b.last_seen || '').localeCompare(String(a.last_seen || ''));
+    });
+    if(peopleFilter){
+      list = list.filter(function(p){ return (p.interests || '').split(',').indexOf(peopleFilter) >= 0; });
+    }
+    lastPeopleList = list;
+    if(!peopleExpanded) list = list.slice(0, 6);
+    if(!list.length){ box.innerHTML = '<div class="empty">' + (peopleFilter ? '🎯 Todavía no hay personas con ese interés por aquí.<br>¡Comparte tu enlace 💌 y sé la primera conexión! 💖' : '🌍 Todavía no hay más personas conectadas.<br>¡Invita a tus amigos a RAYDIG Social! 💌') + '</div>'; return; }
+    box.innerHTML = list.map(function(p){
+      var following = !!myFollows[p.id];
+      var isPrivate = p.visibility === 'privado';
+      var ageHtml = (!isPrivate && p.age_range) ? '<span class="age-badge">🎂 ' + esc(p.age_range) + '</span>' : '';
+      var regBadge = (!isPrivate && p.registered) ? ' <span class="tag-chip" style="background:linear-gradient(90deg,#f5b301,#ec4899);color:#fff">✓ Registrado</span>' : '';
+      var tagsHtml = isPrivate ? '' : (p.interests || '').split(',').filter(function(t){ return INTEREST_LABELS[t]; }).slice(0, 3)
+        .map(function(t){ return '<span class="tag-chip">' + INTEREST_LABELS[t] + '</span>'; }).join('');
+      var shownName = isPrivate ? '🔒 Perfil privado' : esc(flag(p.country) + censor(p.display_name)) + esc(officialBadge(p.display_name));
+      return '<div class="person person-ig" data-personrow="' + p.id + '">' + disc(p.color, isPrivate ? '🔒' : p.display_name) +
+        '<div style="min-width:0"><div class="nm">' + shownName + (isPrivate ? '' : ageHtml + regBadge) + ' ' + statusPill(p) + '</div>' +
+        '<div class="sub">' + (isPrivate ? '🔒 Persona real con perfil privado' : '🧑‍🤝‍🧑 Persona real') + (isOnline(p.id) ? ' · ✨ ¡Háblale ahora!' : '') + (tagsHtml ? '<br>' + tagsHtml : '') + '</div></div>' +
+        '<button type="button" class="addbtn' + (following ? ' following' : '') + '" data-follow="' + p.id + '">' + (following ? '✓ Amigo' : '+ Agregar') + '</button>' +
+        '<button type="button" class="dmbtn" data-dm="' + p.id + '" data-dmname="' + esc(censor((isPrivate ? 'Persona privada' : p.display_name) || 'Amigo')) + '" title="Mensaje privado">💬</button></div>';
+    }).join('');
+    box.querySelectorAll('[data-follow]').forEach(function(b){
+      b.addEventListener('click', async function(){
+        var target = b.dataset.follow;
+        if(myFollows[target]){
+          await sb.from('social_follows').delete().eq('follower', me.id).eq('followed', target);
+        }else{
+          await sb.from('social_follows').insert({ follower: me.id, followed: target });
+          xpAdd(5); missionDone('friend', 1);
+          notifyUser(target, 'seguidor', null, '💖 Empezó a seguirte');
+        }
+        loadPeople(); loadFriends();
+      });
+    });
+    box.querySelectorAll('[data-dm]').forEach(function(b){
+      b.addEventListener('click', function(){ openDM(b.dataset.dm, b.dataset.dmname); });
+    });
+    await loadFriendsFrom(myFollows, res.data);
+    loadSuggested();
+  }
+  async function loadFriends(){ 
+    var fr = await sb.from('social_follows').select('followed').eq('follower', me.id);
+    var ids = (fr.data || []).map(function(f){ return f.followed; });
+    await loadFriendsFrom(Object.fromEntries(ids.map(function(i){ return [i, true]; })), null);
+  }
+  async function loadFriendsFrom(myFollows, known){
+    var box = document.getElementById('rsFriends');
+    var ids = Object.keys(myFollows).filter(function(k){ return myFollows[k]; });
+    if(!ids.length){ box.innerHTML = '<div class="empty">Todavía no agregas amigos.<br>¡Toca <b>Agregar</b> en una persona y conéctense! ♛</div>'; return; }
+    var people = known || [];
+    if(!known || !known.length){
+      var res = await sb.from('profiles').select('id,display_name,country,color,last_seen,interests,age_range,visibility,registered').in('id', ids);
+      people = res.data || [];
+    }
+    var byId = {};
+    people.forEach(function(p){ byId[p.id] = p; });
+    box.innerHTML = ids.map(function(id){
+      var p = byId[id] || { display_name: 'Amigo', country: '', color: 'w' };
+      var isPrivF = p.visibility === 'privado';
+      return '<div class="person">' + disc(p.color, isPrivF ? '🔒' : p.display_name) +
+        '<div style="min-width:0"><div class="nm">' + (isPrivF ? '🔒 Perfil privado' : esc(flag(p.country) + censor(p.display_name))) + '</div>' +
+        '<div class="sub">💖 Tu amigo en RAYDIG · ' + statusLine(p) + '</div></div>' +
+        '<button type="button" class="dmbtn" data-dm="' + id + '" data-dmname="' + esc(censor((isPrivF ? 'Persona privada' : p.display_name) || 'Amigo')) + '" title="Mensaje privado">💬 Privado</button></div>';
+    }).join('');
+    box.querySelectorAll('[data-dm]').forEach(function(b){
+      b.addEventListener('click', function(){ openDM(b.dataset.dm, b.dataset.dmname); });
+    });
+  }
+  var dmPartner = null, dmPartnerName = '';
+  async function openDM(partnerId, partnerName){
+    if(!sb || !me){ return; }
+    if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(partnerId || '')) return;
+    dmPartner = partnerId; dmPartnerName = partnerName || 'Amigo';
+    document.getElementById('dmTitle').textContent = '💬 ' + dmPartnerName;
+    document.getElementById('dmOverlay').classList.add('show');
+    await loadDM();
+    var inp = document.getElementById('dmInput');
+    if(inp) inp.focus();
+  }
+  async function loadDM(){
+    var box = document.getElementById('dmMsgs');
+    if(!dmPartner){ box.innerHTML = '<div class="empty">💬 Abre un mensaje privado con un amigo…</div>'; return; }
+    var res = await sb.from('social_dms').select('*')
+      .or('and(sender.eq.' + me.id + ',recipient.eq.' + dmPartner + '),and(sender.eq.' + dmPartner + ',recipient.eq.' + me.id + ')')
+      .order('created_at', { ascending: true }).limit(120);
+    if(res.error || !res.data || !res.data.length){
+      box.innerHTML = '<div class="empty">💬 “Somos todos extraños hasta que nos conocemos” ❤️<br>Saluda a <b>' + esc(dmPartnerName) + '</b> por primera vez en privado 🔒</div>';
+      return;
+    }
+    box.innerHTML = res.data.map(function(m){
+      var mine = m.sender === me.id;
+      var mediaDm = '';
+      if(m.media_url && m.is_adult && !adultOk()) mediaDm = '<div class="adult-lock" style="padding:16px 10px;margin-top:6px"><span class="big">🔞</span>Foto/video para adultos (18+)<br>Confirma tu edad en ⚙️ Configuración.</div>';
+      else if(m.media_url && m.media_type === 'image') mediaDm = '<img class="chat-media-img" src="' + esc(m.media_url) + '" alt="Foto compartida en privado" loading="lazy">';
+      else if(m.media_url && m.media_type === 'video') mediaDm = '<video class="chat-media-img" src="' + esc(m.media_url) + '" controls playsinline preload="metadata"></video>';
+      return '<div class="dm-bub ' + (mine ? 'mine' : 'theirs') + '">' + rich(m.body || '') + mediaDm +
+        '<div style="font-size:11px;font-weight:850;color:' + (mine ? 'rgba(255,255,255,.85)' : '#8aa3c2') + ';margin-top:3px;text-align:' + (mine ? 'right' : 'left') + '">' + (mine ? 'Tú' : esc(m.sender_name || dmPartnerName)) + ' · ' + when(m.created_at) + ' ✓✓</div></div>';
+    }).join('');
+    box.scrollTop = box.scrollHeight;
+  }
+  async function sendDM(){
+    var inp = document.getElementById('dmInput');
+    var warn = document.getElementById('dmWarn');
+    var txt = (inp.value || '').trim();
+    warn.textContent = '';
+    if(!dmPartner){ warn.textContent = '💬 Primero abre un mensaje privado con un amigo.'; return; }
+    if(!txt) return;
+    if(!modCheckSend(warn, txt, true)) return;
+    var nm = (nameInp.value || '').trim() || displayName();
+    var res = await sb.from('social_dms').insert({
+      sender: me.id, recipient: dmPartner, sender_name: nm, body: txt
+    });
+    if(res.error){ warn.textContent = '😅 No se pudo enviar: ' + res.error.message; return; }
+    inp.value = '';
+    xpAdd(3, true);
+    notifyUser(dmPartner, 'mensaje', null, '💬 Te envió un mensaje privado');
+    loadDM();
+  }
+  function setCurrentRoom(room){
+    /* La sala principal es tu casa 🏠 y eliges la comunidad que quieras 🧭 */
+    if(!ROOMS[room]) room = 'social';
+    currentRoom = room;
+    document.querySelectorAll('[data-roomdir]').forEach(function(b){
+      b.classList.toggle('on', b.dataset.roomdir === room);
+    });
+    var note = document.getElementById('roomNote');
+    if(note) note.innerHTML = ROOMS[room].note + '<br><span style="opacity:.85">🔒 Teléfonos solo por mensaje privado · Sin discriminación, con respeto 🛡️</span>';
+    var inp = document.getElementById('chatInput');
+    if(inp) inp.placeholder = 'Escribe en ' + ROOMS[room].name + '… 🌍';
+    if(sb && me) loadChat();
+  }
+  function startRealtime(){
+    var ch = sb.channel('raydig-social');
+    socialChannel = ch;
+    ch.on('presence', { event: 'sync' }, function(){
+      var st = ch.presenceState();
+      var keys = Object.keys(st);
+      var metas = [];
+      keys.forEach(function(k){ (st[k] || []).forEach(function(m){ metas.push(m); }); });
+      var seen = {}, chips = [];
+      onlineIds = {};
+      metas.forEach(function(m){
+        if(m.id) onlineIds[m.id] = m;
+        var key = ((m.name || '') + '|' + (m.country || ''));
+        if(seen[key]) return; seen[key] = 1; chips.push(m);
+      });
+      var realCount = Object.keys(onlineIds).length || keys.length;
+      var co = document.getElementById('chatOnlineCount');
+      if(co) co.textContent = realCount + ' personas reales en línea ahora';
+      var poc = document.getElementById('peopleOnlineCount');
+      if(poc) poc.textContent = '🟢 ' + realCount + ' en línea ahora';
+      var box = document.getElementById('onlineNow');
+      box.innerHTML = '<span class="tag">🟢 ' + realCount + ' en línea ahora · 24/7</span>' +
+        '<span class="who" style="background:#08203c;color:#ffe9a8;border-color:#f5b301">🛡️ Moderador RAYDIG vigilando</span>' + chips.map(function(m){
+        return '<span class="who">🟢 ' + esc(flag(m.country) + censor(m.name || displayName())) + esc(officialBadge(m.name || '')) + '</span>';
+      }).join('');
+      renderStories(chips);
+      renderLivePeople(chips);
+      clearTimeout(presenceTimer);
+      presenceTimer = setTimeout(function(){ loadPeople(); }, 900);
+    })
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'sala_messages' }, function(payload){
+      var row = (payload && payload.new) || {};
+      if(row.room === currentRoom) loadChat();
+    })
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'social_dms' }, function(payload){
+      var row = (payload && payload.new) || {};
+      if(!me || !dmPartner) return;
+      if((row.sender === me.id && row.recipient === dmPartner) || (row.sender === dmPartner && row.recipient === me.id)) loadDM();
+    })
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'social_news' }, function(){ loadNews(); })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'social_reactions' }, function(){ loadChat(); })
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'social_comments' }, function(payload){
+      var row = (payload && payload.new) || {};
+      var box = row.post_id ? document.getElementById('comments-' + row.post_id) : null;
+      if(box && !box.hidden) loadComments(row.post_id);
+      else{
+        var cnt = row.post_id ? document.getElementById('cCount-' + row.post_id) : null;
+        if(cnt) cnt.textContent = (+cnt.textContent || 0) + 1;
+      }
+    })
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'social_notifications' }, function(payload){
+      var row = (payload && payload.new) || {};
+      if(me && row.user_id === me.id) loadNotifCount();
+    })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'social_posts' }, function(){ loadFeed(); loadVideos(); })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'social_likes' }, function(){ loadFeed(); })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'social_follows' }, function(){ loadPeople(); loadVideos(); })
+    .subscribe(async function(status){
+      if(status === 'SUBSCRIBED'){
+        var nm = (nameInp.value || '').trim() || displayName();
+        await ch.track({ id: me.id, name: nm, country: document.getElementById('rsCountry').value || '', color: myColor, at: Date.now() });
+      }
+    });
+  }
+  /* ===== Fotos y videos directos en la sala unica 📸 ===== */
+  document.getElementById('chatAttachBtn').addEventListener('click', function(){
+    document.getElementById('chatMediaFile').click();
+  });
+  document.getElementById('chatMediaFile').addEventListener('change', async function(){
+    var f = this.files && this.files[0];
+    this.value = '';
+    var warn = document.getElementById('chatWarn');
+    if(warn) warn.textContent = '';
+    if(!f || !sb || !me) return;
+    var isVid = f.type.indexOf('video/') === 0;
+    var isImg = f.type.indexOf('image/') === 0;
+    if(!isImg && !isVid){ if(warn) warn.textContent = '📸 Elige una foto o un video válido.'; return; }
+    if(f.size > 25 * 1024 * 1024){ if(warn) warn.textContent = '📹 Tu archivo supera 25 MB. Prueba uno más liviano.'; return; }
+    var cap = '📸 ¡Hola! Comparto mi ' + (isVid ? 'video' : 'foto') + ' con todos 💖';
+    if(!modCheckSend(warn, cap, false)) return;
+    if(warn) warn.textContent = '⏳ Subiendo tu ' + (isVid ? 'video' : 'foto') + '…';
+    var ext = (String(f.name).split('.').pop() || (isVid ? 'mp4' : 'jpg')).toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+    var cpath = me.id + '/chat-' + Date.now() + '.' + ext;
+    var up = await sb.storage.from('social-media').upload(cpath, f, { contentType: f.type || undefined, upsert: false });
+    if(up.error){ if(warn) warn.textContent = '😅 No se pudo subir: ' + up.error.message; return; }
+    var pub = sb.storage.from('social-media').getPublicUrl(cpath).data.publicUrl;
+    var nm2 = (nameInp.value || '').trim() || displayName();
+    var res2 = await sb.from('sala_messages').insert({
+      room: 'social', sender: me.id, sender_name: nm2,
+      country: document.getElementById('rsCountry').value || '',
+      color: myColor, body: cap, media_url: pub, media_type: isVid ? 'video' : 'image'
+    });
+    if(res2.error){ if(warn) warn.textContent = '😅 No se pudo publicar: ' + res2.error.message; return; }
+    if(warn) warn.textContent = '';
+    xpAdd(10); missionDone('photo', 1);
+    loadChat(); loadHot();
+  });
+  document.getElementById('chatSend').addEventListener('click', function(){ sendChat(); });
+  document.getElementById('chatInput').addEventListener('keydown', function(e){ if(e.key === 'Enter') sendChat(); });
+  /* ===== Aviso de responsabilidad: puerta obligatoria para subir contenido 18+ ===== */
+  function confirmAdultResponsibility(){
+    return new Promise(function(resolve){
+      var modal = document.getElementById('adultWarnModal');
+      var chk = document.getElementById('awAccept');
+      var ok = document.getElementById('awOk');
+      var cancel = document.getElementById('awCancel');
+      if(!modal || !ok || !cancel){ resolve(false); return; }
+      if(chk) chk.checked = false;
+      ok.disabled = true;
+      modal.classList.add('show');
+      function done(v){
+        modal.classList.remove('show');
+        ok.onclick = null; cancel.onclick = null; modal.onclick = null;
+        if(chk) chk.onchange = null;
+        resolve(v);
+      }
+      if(chk) chk.onchange = function(){ ok.disabled = !chk.checked; };
+      ok.onclick = function(){ done(true); };
+      cancel.onclick = function(){ done(false); };
+      modal.onclick = function(e){ if(e.target === modal) done(false); };
+    });
+  }
+  document.getElementById('rsPost').addEventListener('click', async function(){
+    var warn = document.getElementById('rsWarn');
+    var body = bodyEl.value.trim();
+    var nm = (nameInp.value || '').trim();
+    warn.textContent = '';
+    if(!sb || !me){ warn.textContent = '⏳ Espera a conectar…'; return; }
+    if(nm.length < 2){ warn.textContent = '✍️ Escribe tu nombre para publicar.'; nameInp.focus(); return; }
+    var videoUrl = '';
+    var vInp = document.getElementById('rsVideoUrl');
+    var vRaw = vInp ? (vInp.value || '').trim() : '';
+    if(vRaw){
+      videoUrl = normalizeVideoUrl(vRaw);
+      if(!videoUrl){ warn.textContent = '🔗 Ese enlace de video no es válido. Usa un enlace de YouTube, Vimeo o un MP4 directo.'; return; }
+    }
+    var isAdult = false;
+    var adultChk = document.getElementById('rsAdult');
+    if(adultChk && adultChk.checked){
+      isAdult = true;
+      if(!adultOk()){ warn.textContent = '🔞 Para publicar contenido 18+ primero confirma tu mayoría de edad en ⚙️ Configuración.'; return; }
+      var respOk = await confirmAdultResponsibility();
+      if(!respOk){ warn.textContent = '⚠️ Publicación cancelada: falta tu aceptación de responsabilidad.'; return; }
+    }
+    if(!body && !rsMediaFileObj && !videoUrl){ warn.textContent = '✍️ Escribe un mensaje lindo, adjunta una foto/video 📸 o pega un enlace 🎬.'; bodyEl.focus(); return; }
+    if(!body) body = videoUrl ? '🎬 ¡Hola! Comparto este video con todos 💖' : '📸 ¡Hola, mundo! Comparto este momento con todos 💖';
+    if(!modCheckSend(warn, nm + ' ' + body, false)) return;
+    if(isReservedName(nm)){ warn.textContent = '🛡️ Ese nombre está reservado para cuentas oficiales RAYDIG. Elige otro en ⚙️ Configuración.'; return; }
+    localStorage.setItem('raydig_social_name', nm);
+    localStorage.setItem('raydig_social_country', document.getElementById('rsCountry').value || '');
+    var mediaUrl = '', mediaType = '';
+    if(rsMediaFileObj){
+      var ext = (String(rsMediaFileObj.name).split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+      var mpath = me.id + '/' + Date.now() + '.' + ext;
+      var up = await sb.storage.from('social-media').upload(mpath, rsMediaFileObj, { contentType: rsMediaFileObj.type || undefined, upsert: false });
+      if(up.error){ warn.textContent = '😅 No se pudo subir tu archivo: ' + up.error.message; return; }
+      mediaUrl = sb.storage.from('social-media').getPublicUrl(mpath).data.publicUrl;
+      mediaType = rsMediaFileObj.type.indexOf('video') === 0 ? 'video' : 'image';
+    }
+    var res = await sb.from('social_posts').insert({
+      author: me.id, author_name: nm,
+      country: document.getElementById('rsCountry').value || '',
+      color: myColor, body: body, media_url: mediaUrl, media_type: mediaType, video_url: videoUrl, is_adult: isAdult
+    });
+    if(res.error){ warn.textContent = '😅 No se pudo publicar: ' + res.error.message; return; }
+    bodyEl.value = ''; countEl.textContent = '280';
+    clearRsMedia();
+    if(vInp) vInp.value = '';
+    var adultChk2 = document.getElementById('rsAdult');
+    if(adultChk2) adultChk2.checked = false;
+    loadVideos();
+    xpAdd(mediaType || videoUrl ? 25 : 15);
+    missionDone('post', 1);
+    if(mediaType || videoUrl) missionDone('photo', 1);
+    await upsertMe(); loadFeed(); loadPeople();
+  });
+  /* ===== Agente IA RAYDIG: asistente local que mejora el chat ===== */
+  var aiLastPublish = '';
+  function aiNorm(s){ return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); }
+  function aiBub(who, html, publishText){
+    var box = document.getElementById('aiMsgs');
+    if(!box) return null;
+    var d = document.createElement('div');
+    d.className = 'ai-bub ' + who;
+    d.innerHTML = html;
+    if(publishText){
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'ai-pub'; b.textContent = '📣 Publicar esto en la sala';
+      b.addEventListener('click', function(){ aiPublish(publishText); });
+      d.appendChild(document.createElement('br'));
+      d.appendChild(b);
+    }
+    box.appendChild(d);
+    box.scrollTop = box.scrollHeight;
+    return d;
+  }
+  async function aiPublish(txt){
+    var warn = document.getElementById('aiWarn');
+    if(warn) warn.textContent = '';
+    if(!sb || !me){ if(warn) warn.textContent = '⏳ Espera a conectar…'; return; }
+    if(!modCheckSend(warn, txt, false)) return;
+    var nm = (nameInp.value || '').trim() || displayName();
+    if(isReservedName(nm)){ warn.textContent = '🛡️ Ese nombre está reservado para cuentas oficiales RAYDIG. Cámbialo en ⚙️ Configuración.'; return; }
+    var res = await sb.from('sala_messages').insert({
+      room: currentRoom, sender: me.id, sender_name: nm,
+      country: document.getElementById('rsCountry').value || '',
+      color: myColor, body: txt.slice(0,160)
+    });
+    if(res.error){ if(warn) warn.textContent = '😅 No se pudo publicar: ' + res.error.message; return; }
+    aiBub('bot', '✅ <b>¡Publicado en ' + esc(ROOMS[currentRoom].name) + '!</b> Revisa la sala 💬♛');
+    loadChat();
+  }
+  async function aiRoomSummary(){
+    if(!sb || !me) return '⏳ Todavía estoy conectando… dime en unos segundos.';
+    var res = await sb.from('sala_messages').select('sender_name,body,created_at').eq('room', currentRoom).order('created_at', { ascending: false }).limit(60);
+    var rows = (res.data || []).slice().reverse();
+    if(!rows.length) return '📊 La sala <b>' + esc(ROOMS[currentRoom].name) + '</b> está en silencio todavía. ¡Sé tú la primera persona en saludar! “Somos todos extraños hasta que nos conocemos” 💬❤️ Un saludo bonito abre todas las puertas 🚪';
+    var names = {};
+    rows.forEach(function(r){ names[r.sender_name] = (names[r.sender_name]||0)+1; });
+    var top = Object.keys(names).sort(function(a,b){ return names[b]-names[a]; }).slice(0,3)
+      .map(function(n){ return esc(n) + ' (' + names[n] + ')'; }).join(' · ');
+    var last = rows[rows.length-1];
+    return '📊 <b>Resumen de ' + esc(ROOMS[currentRoom].name) + ':</b><br>• Mensajes recientes: <b>' + rows.length + '</b><br>• Personas más activas: ' + top + '<br>• Último mensaje: <b>' + esc(last.sender_name) + '</b>: “' + esc(String(last.body||'').slice(0,90)) + '”<br>💡 <b>Mi sugerencia:</b> saluda por su nombre a alguien activo y reta una partida en ♛ Sala de juego. ¡Así nacen las amistades! 💖';
+  }
+  function aiIntent(q){
+    var t = aiNorm(q);
+    var nm = (nameInp.value || '').trim() || 'campeón';
+    var flagTxt = flag(document.getElementById('rsCountry').value || '');
+    if(/18|adulto|contenido.*menor|menores/.test(t)){
+      var sc2 = document.getElementById('settingsCard');
+      if(sc2) setTimeout(function(){ sc2.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 150);
+      return { html: '🔞 <b>Regla de oro RAYDIG:</b> el contenido para adultos (18+) va <b>bloqueado</b> hasta confirmar la mayoría de edad en ⚙️ Configuración, y el contenido íntimo <b>solo en mensajes privados entre adultos</b> 🔒 Nada de eso en público: comparte libre, pero sin abusar 🛡️ Si ves algo inapropiado, toca 🚩 Reportar.' };
+    }
+    if(/sala|cuarto|comunidad|grupo|hablar de|conversar de/.test(t)){
+      var rc = document.getElementById('roomsCard');
+      if(rc) setTimeout(function(){ rc.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 150);
+      return { html: '🧭 <b>¡Todas las salas del mundo!</b> En el directorio <b>🧭 Todas las salas</b> tienes 31 comunidades: 🎬 Videos, 📸 Foto, 🍳 Cocina, ✈️ Viajes, 💘 Amor, 😂 Humor, 🎮 Gamers, 💼 Emprendedores, 🐾 Animales, 🎤 Karaoke, 🎓 Estudiantes y más. Toca una y entra al instante 💬 Tu casa siempre es 🌍 Todos juntos' };
+    }
+    if(/registr|perfil|privado|publico|visita|configuracion|cuenta/.test(t)){
+      var sc = document.getElementById('settingsCard');
+      if(sc) setTimeout(function(){ sc.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 150);
+      return { html: '⚙️ <b>Tu configuración de perfil:</b> 👁️ puedes entrar como <b>visita</b> sin registrarte, o ⭐ <b>registrarte</b> con tu nombre para tu insignia ✓. Además elige 🌍 <b>público</b> (todos te descubren) o 🔒 <b>privado</b> (solo se ve “perfil privado”). Está justo aquí en la tarjeta de configuración 👉' };
+    }
+    if(/edad|interes|afinidad|gente.*parecid|mismo.*gusto|conocer.*joven|conocer.*mayor/.test(t)){
+      var pf = document.getElementById('peopleCard');
+      if(pf) setTimeout(function(){ pf.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 150);
+      return { html: '🎯 <b>¡Chat por edades e intereses!</b> En tu perfil elige tu <b>🎂 rango de edad</b> (18+) y tus <b>💖 intereses</b>. Luego en <b>👥 Conoce gente</b> filtra por 🎮🎵⚽💻🐾📰📚🎨 y descubre personas afines — siempre en la <b>sala única</b>, con respeto y sin discriminación 🌍' };
+    }
+    if(/animal|mascota|perro|gato|adopt|ballena|pajaro|ave|caballo/.test(t)){
+      setCurrentRoom('animales');
+      var ac = document.getElementById('animalCard');
+      if(ac) setTimeout(function(){ ac.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 150);
+      return { html: '🐾 <b>¡A Mundo Animal!</b> Bienvenido al <b>espacio animalista</b> 💖 Sube la foto de tu mascota 📸, cuenta su travesura y defendamos juntos a todos los animales 🌍 <b>Adopta, no compres</b> 🐶🐱' };
+    }
+    if(/noticia|actualidad|tiempo|clima|lluvia|temperatura|pronostico|titular/.test(t)){
+      setCurrentRoom('actualidad');
+      var ab = document.getElementById('actualidadBox');
+      if(ab) setTimeout(function(){ ab.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 150);
+      return { html: '📰 <b>¡A la actualidad!</b> Arriba tienes las <b>noticias de Chile 🇨🇱, Venezuela 🇻🇪 y el mundo 🌍</b> y el <b>tiempo en vivo 🌦️</b> de Santiago y Caracas (se actualiza solo cada 30 min 🔄). Te dejo en la sala <b>📰 Actualidad</b> para comentarlas 💬' };
+    }
+    if(/jugar|partida|rival|reto|desafio|vencer/.test(t)){
+      setCurrentRoom('juego');
+      var txt1 = '🎮 ¡Busco rival para una partida en RAYDIG! ¿Quién se anima? ⚔️';
+      return { html: '🎮 <b>¡Perfecto!</b> Te llevo directo a la <b>♛ Sala de juego</b>. Ahí retan rivales y luego juegan con el enlace de mesa privada. Si quieres, publico un reto por ti 👇', publish: txt1 };
+    }
+    if(/musica|cancion|artista|cantar|baile/.test(t)){
+      setCurrentRoom('musica');
+      return { html: '🎵 <b>¡Buen gusto!</b> Te llevo a la sala <b>🎵 Música y arte</b>. Comparte tu canción favorita y presume tu vibra 🎶' };
+    }
+    if(/deporte|futbol|fut|basquet|tenis|equipo/.test(t)){
+      setCurrentRoom('deportes');
+      return { html: '⚽ <b>¡Vamos!</b> Te llevo a <b>⚽ Deportes</b>. Cuéntanos tu equipo y tu pasión 🏆' };
+    }
+    if(/python|programa|tecnolog|comput|aprende|codigo/.test(t)){
+      setCurrentRoom('tecnologia');
+      return { html: '💻 <b>¡Manos al teclado!</b> Te llevo a <b>💻 Tecnología</b> y recuerda: en Rafamático tienes el <b>curso de Python gratis</b> con laboratorio 🐍' };
+    }
+    if(/amiga|amigo|conocer|conversar|hablar con gente/.test(t)){
+      setCurrentRoom('amigos');
+      var txt2 = '💖 ¡Hola a todos! Soy ' + nm + ' ' + flagTxt + 'y quiero conocer gente nueva 🌍 ¡Salúdenme! 💬';
+      return { html: '💖 <b>¡Me encanta!</b> Te llevo a la sala <b>💖 Amigos</b>. Mi fórmula de oro: 1) preséntate con tu nombre y país, 2) pregunta algo lindo, 3) si hay química, abre un <b>mensaje privado</b> 💬. ¡Publico tu presentación si quieres! 👇', publish: txt2 };
+    }
+    if(/saludo|escrib|redact|presenta/.test(t)){
+      var txt3 = '💬❤️ ¡Hola, mundo! Soy ' + nm + ' ' + flagTxt + '“Somos todos extraños hasta que nos conocemos” 🌍 ¡Cuéntenme de qué país son y hagamos amigos! ♛';
+      return { html: '✍️ <b>¡Con gusto!</b> Te escribí un saludo con buena onda. Toca publicar si te gusta 👇', publish: txt3 };
+    }
+    if(/invit|enlace|compartir|whatsapp|telegram/.test(t)){
+      return { html: '💌 <b>Invita a todo el mundo:</b> en la tarjeta <b>💌 Invita a tus amigos</b> de la página tienes botones de WhatsApp y Telegram con tu enlace personal. 🔒 Es <b>100% confidencial</b>: solo compartes el enlace, nadie ve tu teléfono ni tus invitaciones.' };
+    }
+    if(/regla|moderador|telefono|numero|prohibido|spam|insulto/.test(t)){
+      return { html: '🛡️ <b>Reglas de oro RAYDIG:</b><br>1) 💛 Todo con respeto: cero insultos, cero lenguaje sexual o discriminatorio.<br>2) 🔒 Teléfonos <b>solo por mensaje privado</b>, con tu confianza.<br>3) 🚫 Cero spam.<br>El <b>Moderador RAYDIG</b> vigila 24/7 (también en el servidor): 3 advertencias = silencio temporal ⏸️' };
+    }
+    if(/consejo|tip|como.*amigo|popular|mejor.*chat|mejorar/.test(t)){
+      return { html: '💡 <b>Consejos del Agente IA para hacer amigos aquí:</b><br>• 🌍 Preséntate: nombre + bandera + una frase tuya.<br>• ❓ Pregunta algo lindo (“¿de qué país eres?”).<br>• ♛ Reta una partida: jugar juntos crea amistad.<br>• 💬 Si hay buena onda, abre un <b>privado</b> 🔒.<br>• 📣 Publica en el muro algo bonito cada día.<br>¡Constancia + respeto = comunidad! 🚀' };
+    }
+    if(/gracias/.test(t)){
+      return { html: '💖 <b>¡De nada, campeón!</b> Para eso estoy: para que tu chat sea el mejor 🌍♛ ¿Seguimos? Pídeme un saludo, un reto o el resumen de la sala 📊' };
+    }
+    if(/hola|buenas|buenos dias|buenas tardes/.test(t)){
+      var txt4 = '💬 ¡Hola a todos! Soy ' + nm + ' ' + flagTxt + 'Acabo de llegar a RAYDIG Social 🌍 ¡Salúdenme y hagamos amigos! 💖';
+      return { html: '💬 <b>¡Hola, ' + esc(nm) + '!</b> “Somos todos extraños hasta que nos conocemos” ❤️ Cuéntame: ¿quieres <b>jugar</b> 🎮, conocer <b>amigos</b> 💖 o que te escriba un <b>saludo</b> ✍️? O toca <b>📣 Publicar</b> para presentarte con este saludo 👇', publish: txt4 };
+    }
+    return { html: '🤖 <b>¡Buena pregunta!</b> Puedo ayudarte a: 🎮 encontrar rival (prueba “quiero jugar”), 💖 conocer amigos, ✍️ escribir un saludo bonito, 📊 resumir la sala o 💡 darte consejos. 👉 Sobre “<i>' + esc(String(q).slice(0,80)) + '</i>”: si quieres, lo publico en <b>' + esc(ROOMS[currentRoom].name) + '</b> para que la sala te responda.', publish: String(q).slice(0,160) };
+  }
+  async function aiAsk(raw){
+    var q = (raw || '').trim();
+    if(!q) return;
+    aiBub('me', esc(q));
+    var t = aiNorm(q);
+    if(/resumen|estadistica|actividad|quien.*activo|que.*pasa.*sala/.test(t)){
+      var typing = aiBub('bot', '🤖 Analizando la sala… 📊');
+      var sum = await aiRoomSummary();
+      if(typing) typing.innerHTML = sum;
+      return;
+    }
+    var r = aiIntent(q);
+    aiBub('bot', r.html, r.publish || '');
+  }
+  function aiOpen(){
+    document.getElementById('aiPanel').classList.add('show');
+    var box = document.getElementById('aiMsgs');
+    if(box && !box.children.length){
+      aiBub('bot', '🤖 <b>¡Hola, campeón!</b> Soy el <b>Agente IA RAYDIG</b> 💬 Estoy aquí para mejorar tu chat en cada visita: te llevo a la sala correcta, te escribo saludos, resumo la actividad y te doy consejos para hacer amigos 🌍<br><br>👇 Toca una opción o escríbeme lo que necesites.');
+    }
+    var inp = document.getElementById('aiInput');
+    if(inp) inp.focus();
+  }
+  /* ===== Subir fotos y videos al muro (Instagram RAYDIG) ===== */
+  var rsMediaFileObj = null, rsMediaObjUrl = null;
+  function clearRsMedia(){
+    if(rsMediaObjUrl){ try{ URL.revokeObjectURL(rsMediaObjUrl); }catch(e){} }
+    rsMediaFileObj = null; rsMediaObjUrl = null;
+    var pv = document.getElementById('rsMediaPreview'); if(pv) pv.innerHTML = '';
+    var rm = document.getElementById('rsMediaRemove'); if(rm) rm.hidden = true;
+    var fi = document.getElementById('rsMediaFile'); if(fi) fi.value = '';
+  }
+  document.getElementById('rsMediaBtn').addEventListener('click', function(){
+    document.getElementById('rsMediaFile').click();
+  });
+  document.getElementById('rsMediaRemove').addEventListener('click', clearRsMedia);
+  document.getElementById('rsMediaFile').addEventListener('change', function(){
+    var f = this.files && this.files[0];
+    var warn = document.getElementById('rsWarn');
+    if(warn) warn.textContent = '';
+    if(!f) return;
+    var isImg = f.type.indexOf('image/') === 0, isVid = f.type.indexOf('video/') === 0;
+    if(!isImg && !isVid){ if(warn) warn.textContent = '📸 Elige una foto o un video válido.'; clearRsMedia(); return; }
+    if(f.size > 25 * 1024 * 1024){ if(warn) warn.textContent = '📹 Tu archivo supera 25 MB. Prueba uno más liviano.'; clearRsMedia(); return; }
+    if(rsMediaObjUrl){ try{ URL.revokeObjectURL(rsMediaObjUrl); }catch(e){} }
+    rsMediaFileObj = f;
+    rsMediaObjUrl = URL.createObjectURL(f);
+    var pv = document.getElementById('rsMediaPreview');
+    if(pv) pv.innerHTML = isVid
+      ? '<video class="rs-media-prev" src="' + rsMediaObjUrl + '" controls playsinline></video>'
+      : '<img class="rs-media-prev" src="' + rsMediaObjUrl + '" alt="Vista previa de tu foto">';
+    var rm = document.getElementById('rsMediaRemove'); if(rm) rm.hidden = false;
+  });
+  /* ===== Historias estilo Instagram + navegacion inferior movil ===== */
+  function renderStories(people){
+    var row = document.getElementById('storyRow');
+    if(!row) return;
+    var rooms = [['top','🌍','Todos'],['xmas','🎄','Navidad'],['news','📰','Noticias'],['musica','🎵','Música'],['animal','🐾','Animal'],['play','🎮','Juegos']];
+    var html = rooms.map(function(r){
+      return '<button type="button" class="story" data-highlight="' + r[0] + '"><span class="story-ring"><span class="disc w">' + r[1] + '</span></span><span class="lbl">' + r[2] + '</span></button>';
+    }).join('');
+    var seenU = {};
+    (people || []).slice(0, 14).forEach(function(m){
+      var uid2 = m.id || '';
+      if(!m.name || (uid2 && seenU[uid2])) return;
+      if(uid2) seenU[uid2] = 1;
+      html += '<button type="button" class="story" data-storyuser="' + esc(uid2) + '" data-storyname="' + esc(censor(m.name)) + '" title="En línea ahora — toca para mensaje privado"><span class="story-ring live">' + disc(m.color, m.name) + '<span class="dot"></span></span><span class="lbl">🟢 ' + esc(censor(m.name)) + '</span></button>';
+    });
+    row.innerHTML = html;
+    row.querySelectorAll('[data-highlight]').forEach(function(b){
+      b.addEventListener('click', function(){
+        var h = b.dataset.highlight;
+        if(h === 'top'){ window.scrollTo({ top: 0, behavior: 'smooth' }); }
+        else if(h === 'xmas'){ igScroll(document.getElementById('profileCard')); xpToast('🎄 ¡Feliz Navidad en RAYDIG! ❄️ Que la nieve traiga amigos nuevos 💖'); }
+        else if(h === 'news'){ igScroll(document.getElementById('actualidadBox')); }
+        else if(h === 'animal'){ igScroll(document.getElementById('animalCard')); }
+        else if(h === 'musica'){ setCurrentRoom('musica'); igScroll(document.getElementById('chatMsgs')); xpToast('🎵 Sala de Música y arte 🌍 ¡A conversar!'); }
+        else if(h === 'play'){ location.href = './Rafamatico.html'; }
+      });
+    });
+    row.querySelectorAll('[data-storyuser]').forEach(function(b){
+      b.addEventListener('click', function(){ if(b.dataset.storyuser) openDM(b.dataset.storyuser, b.dataset.storyname); });
+    });
+  }
+  renderStories([]);
+  function igScroll(el){ if(el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  document.getElementById('igNavHome').addEventListener('click', function(){ window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  document.getElementById('igNavRooms').addEventListener('click', function(){ igScroll(document.getElementById('chatMsgs')); });
+  document.getElementById('igNavNews').addEventListener('click', function(){ igScroll(document.getElementById('actualidadBox')); });
+  document.getElementById('igNavPeople').addEventListener('click', function(){ igScroll(document.getElementById('rsPeople')); });
+  document.getElementById('igNavAi').addEventListener('click', function(){ aiOpen(); });
+  /* ===== Espacio de juego: navegacion libre, elige tu destino 🧭 ===== */
+  document.querySelectorAll('[data-goto]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var g = b.dataset.goto;
+      if(g === 'juegos'){ location.href = './Rafamatico.html'; }
+      else if(g === 'rapidos'){ location.href = './Rafamatico.html'; }
+      else if(g === 'python'){ location.href = './Rafamatico.html'; }
+      else if(g === 'noticias'){ igScroll(document.getElementById('actualidadBox')); }
+      else if(g === 'animal'){ igScroll(document.getElementById('animalCard')); }
+      else if(g === 'ia'){ aiOpen(); }
+    });
+  });
+  document.querySelectorAll('[data-pfilter]').forEach(function(b){
+    b.addEventListener('click', function(){
+      peopleFilter = b.dataset.pfilter || '';
+      document.querySelectorAll('[data-pfilter]').forEach(function(x){ x.classList.toggle('on', x === b); });
+      loadPeople();
+    });
+  });
+  /* ===== Riel lateral + Laboratorio divertido 🧪 ===== */
+  document.querySelectorAll('[data-rail]').forEach(function(b){
+    b.addEventListener('click', function(){
+      document.querySelectorAll('[data-rail]').forEach(function(x){ x.classList.toggle('on', x === b); });
+      var r = b.dataset.rail;
+      if(r === 'home') window.scrollTo({ top: 0, behavior: 'smooth' });
+      else if(r === 'chat') igScroll(document.getElementById('chatMsgs'));
+      else if(r === 'news') igScroll(document.getElementById('actualidadBox'));
+      else if(r === 'people') igScroll(document.getElementById('rsPeople'));
+      else if(r === 'game') igScroll(document.getElementById('gameSpace'));
+      else if(r === 'ia') aiOpen();
+    });
+  });
+  var labBusy = false;
+  document.getElementById('labRuleta').addEventListener('click', function(){
+    var out = document.getElementById('labOut');
+    if(labBusy || !out) return;
+    var last = 0;
+    try{ last = parseInt(localStorage.getItem('raydig_ruleta_at') || '0', 10) || 0; }catch(e){}
+    var left = Math.ceil((60000 - (Date.now() - last)) / 1000);
+    if(last && left > 0){ out.textContent = '🎡 La ruleta descansa ' + left + ' s… ¡mientras conversa en la sala! 💬'; return; }
+    labBusy = true;
+    var ems = ['🎡','🎁','💎','⭐','🎉','🪩'];
+    var steps = 0;
+    var iv = setInterval(function(){
+      out.textContent = ems[steps % ems.length] + ' Girando la ruleta de la suerte…';
+      steps++;
+      if(steps > 14){
+        clearInterval(iv);
+        var prizes = [5, 10, 10, 15, 15, 20, 30];
+        var prize = prizes[Math.floor(Math.random() * prizes.length)];
+        try{ localStorage.setItem('raydig_ruleta_at', String(Date.now())); }catch(e){}
+        xpAdd(prize, true);
+        out.innerHTML = '🎉 <b>¡Ganaste +' + prize + ' XP!</b> La ruleta RAYDIG te premia por estar aquí 💎 · Vuelve en 1 minuto ⏰';
+        xpToast('🎡 Ruleta: +' + prize + ' XP 💎');
+        labBusy = false;
+      }
+    }, 90);
+  });
+  document.getElementById('labDado').addEventListener('click', function(){
+    icebreaker();
+    var out = document.getElementById('labOut');
+    if(out) out.innerHTML = '🎲 <b>Dado conversador:</b> te dejé un rompehielo en el cuadro del chat 👇 ¡Revísalo y envíalo! 💬';
+  });
+  document.getElementById('labAnimal').addEventListener('click', function(){
+    var out = document.getElementById('labOut');
+    var facts = (typeof ANIMAL_FACTS !== 'undefined' && ANIMAL_FACTS.length) ? ANIMAL_FACTS : ['🐾 Los animales sienten nuestro cariño: ¡son familia!'];
+    var f = facts[Math.floor(Math.random() * facts.length)];
+    if(out) out.textContent = '🐾 ' + f;
+    xpAdd(2, true);
+  });
+  var profileDebounce = null;
+  nameInp.addEventListener('input', function(){
+    clearTimeout(profileDebounce);
+    profileDebounce = setTimeout(function(){
+      ensureMyName();
+      updateProfileHeader();
+      if(sb && me) upsertMe();
+    }, 700);
+  });
+  document.getElementById('rsCountry').addEventListener('change', function(){ updateProfileHeader(); });
+  document.getElementById('goLiveBtn').addEventListener('click', async function(){
+    var msg = document.getElementById('liveMsg');
+    window.open('https://studio.youtube.com/channel/UCFx6eH6O03VdEfii8Jd7GrA/live', '_blank');
+    if(!sb || !me){ if(msg) msg.textContent = '⏳ Espera a conectar para anunciar tu directo…'; return; }
+    var txt = '🔴 ¡Estoy EN VIVO ahora en RAYDIG! 🎥 Mira mi directo: https://www.youtube.com/channel/UCFx6eH6O03VdEfii8Jd7GrA/live — comenta conmigo en la sala única 💬';
+    if(!modCheckSend(msg, txt, false)) return;
+    var nm = (nameInp.value || '').trim() || displayName();
+    var res = await sb.from('sala_messages').insert({
+      room: 'social', sender: me.id, sender_name: nm,
+      country: document.getElementById('rsCountry').value || '',
+      color: myColor, body: txt
+    });
+    if(res.error){ if(msg) msg.textContent = '😅 No se pudo anunciar: ' + res.error.message; return; }
+    if(msg) msg.innerHTML = '🔴 <b>¡Anunciado en la sala única!</b> YouTube Studio se abrió en otra pestaña 🎥 Cuando estés al aire, todos te verán aquí arriba 📺';
+    xpAdd(10); missionDone('msg', 1);
+    loadChat();
+  });
+  document.querySelectorAll('[data-roomdir]').forEach(function(b){
+    b.addEventListener('click', function(){
+      setCurrentRoom(b.dataset.roomdir);
+      igScroll(document.getElementById('chatMsgs'));
+      xpToast('🧭 Sala: ' + ROOMS[b.dataset.roomdir].name);
+    });
+  });
+  setInterval(function(){
+    var c = document.getElementById('vidLiveClock');
+    if(c) c.textContent = '● ACTUALIZANDO CADA SEGUNDO · ' + new Date().toLocaleTimeString('es-CL');
+  }, 1000);
+  setTimeout(function(){ if(sb && me) xpToast('📣 ¡Invita a tus amigos de todas las redes! 💬 Tu enlace personal está en 💌 Invita a tus amigos'); }, 45000);
+  /* ===== Aviso inteligente: frases que hipnotizan y rotan solas 🌀 ===== */
+  var SMART_PHRASES = [
+    '🌍 Esto no es otra red social. Es **tu nueva vida social**: entra, conversa, sube tu video y haz que el mundo te descubra ✨',
+    '🔴 No mires la vida pasar. Ven a vivirla **en vivo** con gente real de todo el mundo 💬',
+    '💖 Tu próximo amigo podría estar a **un solo mensaje** de distancia… escríbele ahora 👋',
+    '🎬 Sube un video hoy. Mañana, el mundo entero podría conocerte 🌍🔥',
+    '✨ Aquí no eres un número: eres una **historia que empieza ahora** ♛',
+    '🚪 Entra como visita. Quédate como familia. Vuelve porque te encanta 💖',
+    '🎲 Toca “¡Descúbreme alguien!” y deja que el destino te presente a tu próxima amistad 👥'
+  ];
+  var smartIdx = 0;
+  setInterval(function(){
+    var el = document.getElementById('smartText');
+    if(!el) return;
+    el.classList.add('fade');
+    setTimeout(function(){
+      smartIdx = (smartIdx + 1) % SMART_PHRASES.length;
+      el.innerHTML = SMART_PHRASES[smartIdx].replace(/\*\*(.+?)\*\*/g, '<span style="color:#ffd75e">$1</span>');
+      el.classList.remove('fade');
+    }, 480);
+  }, 6000);
+  document.querySelectorAll('[data-smart]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var a = b.dataset.smart;
+      if(a === 'sala') igScroll(document.getElementById('chatMsgs'));
+      else if(a === 'video') igScroll(document.getElementById('videosBox'));
+      else if(a === 'gente') igScroll(document.getElementById('peopleCard'));
+    });
+  });
+  var miniEditBtn = document.getElementById('miniEditBtn');
+  if(miniEditBtn) miniEditBtn.addEventListener('click', function(){ igScroll(document.getElementById('settingsCard')); });
+  var peopleMoreBtn = document.getElementById('peopleMoreBtn');
+  if(peopleMoreBtn) peopleMoreBtn.addEventListener('click', function(){
+    peopleExpanded = !peopleExpanded;
+    peopleMoreBtn.textContent = peopleExpanded ? '🙈 Ver menos' : '👀 Ver todas las personas';
+    loadPeople();
+  });
+  var bellBtn = document.getElementById('bellBtn');
+  if(bellBtn) bellBtn.addEventListener('click', function(){
+    var panel = document.getElementById('notifPanel');
+    if(!panel) return;
+    panel.hidden = !panel.hidden;
+    if(!panel.hidden){ loadNotifs(); panel.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  });
+  /* Enlaces de redes utiles DESDE el primer segundo (luego se personalizan al conectar) */
+  (function genericShares(){
+    var base = location.href.split('#')[0].split('?')[0];
+    var txt = '🌍💬 ¡Te invito a RAYDIG Social! “Somos todos extraños hasta que nos conocemos” 💖 Entra aquí: ' + base;
+    var map = {
+      shWa: 'https://wa.me/?text=' + encodeURIComponent(txt),
+      invWa: 'https://wa.me/?text=' + encodeURIComponent(txt),
+      invChainWa: 'https://wa.me/?text=' + encodeURIComponent(txt),
+      smartInvite: 'https://wa.me/?text=' + encodeURIComponent(txt),
+      vidInviteWa: 'https://wa.me/?text=' + encodeURIComponent(txt),
+      shFb: 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(base),
+      shX: 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(txt),
+      shTg: 'https://t.me/share/url?url=' + encodeURIComponent(base) + '&text=' + encodeURIComponent(txt),
+      shMail: 'mailto:?subject=' + encodeURIComponent('🌍 ¡Entra a RAYDIG Social! 💬') + '&body=' + encodeURIComponent(txt)
+    };
+    Object.keys(map).forEach(function(id){
+      var el = document.getElementById(id);
+      if(el && el.tagName === 'A') el.href = map[id];
+    });
+  })();
+  document.getElementById('discoverBtn').addEventListener('click', function(){
+    var list = (lastPeopleList || []).filter(function(p){ return p.id !== (me && me.id); });
+    if(!list.length){ xpToast('🌍 Todavía no hay más personas. ¡Invita a tus amigos con tu enlace 💌!'); return; }
+    var onlineList = list.filter(function(p){ return isOnline(p.id); });
+    var pool = onlineList.length ? onlineList : list;
+    var pick = pool[Math.floor(Math.random() * pool.length)];
+    var row = document.querySelector('[data-personrow="' + pick.id + '"]');
+    document.querySelectorAll('.person-ig.spotlight').forEach(function(el){ el.classList.remove('spotlight'); });
+    if(row){
+      row.classList.add('spotlight');
+      row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(function(){ row.classList.remove('spotlight'); }, 4000);
+    }
+    xpToast('🎲 ¡Te presento a ' + censor(pick.display_name || 'alguien') + '! ' + (isOnline(pick.id) ? 'Está 🟢 en línea: ¡háblale ahora! 💬' : 'Pulsa 💬 para tu primer privado 🔒'));
+  });
+  document.getElementById('wxMine').addEventListener('click', function(){
+    var box = document.getElementById('wxMineBox');
+    if(box) box.hidden = false;
+    if(!navigator.geolocation){ if(box) box.innerHTML = '<span class="city">📍 Mi ciudad</span><br><span class="cond">😅 Tu navegador no entrega ubicación. Prueba con Santiago o Caracas arriba 🌦️</span>'; return; }
+    navigator.geolocation.getCurrentPosition(function(pos){
+      loadWeatherInto('wxMineBox', pos.coords.latitude.toFixed(4), pos.coords.longitude.toFixed(4), 'auto', '📍 Mi ciudad');
+    }, function(){
+      if(box) box.innerHTML = '<span class="city">📍 Mi ciudad</span><br><span class="cond">😅 No se pudo obtener tu ubicación (puedes permitirla en el candado 🔒 del navegador).</span>';
+    }, { timeout: 8000 });
+  });
+  document.getElementById('aiFab').addEventListener('click', aiOpen);
+  document.getElementById('aiClose').addEventListener('click', function(){ document.getElementById('aiPanel').classList.remove('show'); });
+  document.getElementById('aiPanel').addEventListener('click', function(e){ if(e.target === this) this.classList.remove('show'); });
+  document.getElementById('aiSend').addEventListener('click', function(){ var i = document.getElementById('aiInput'); aiAsk(i.value); i.value=''; });
+  document.getElementById('aiInput').addEventListener('keydown', function(e){ if(e.key === 'Enter'){ aiAsk(this.value); this.value=''; } });
+  document.querySelectorAll('#aiChips button').forEach(function(b){
+    b.addEventListener('click', function(){
+      var k = b.dataset.aiq;
+      var preguntas = { jugar:'Quiero jugar y encontrar un rival', amigas:'Quiero amigas y amigos nuevos', saludo:'Escríbeme un saludo bonito para presentarme', resumen:'Hazme un resumen de la sala', consejos:'Dame consejos para hacer amigos', reglas:'¿Cuáles son las reglas del Moderador?' };
+      aiAsk(preguntas[k] || k);
+    });
+  });
+  /* ===== Espacio Animalista: dato del dia y acceso a la sala ===== */
+  var ANIMAL_FACTS = [
+    '🐶 Los perros pueden aprender más de 150 palabras y entienden tu tono de voz. ¡Tu mascota te escucha más de lo que crees!',
+    '🐱 Los gatos duermen unas 16 horas al día… y aun así siempre encuentran energía para jugar a las 3 AM 😂',
+    '🦜 Los loros pueden vivir 50 años o más y aprenden a saludar ¡como buenos anfitriones de sala! 💬',
+    '🐰 Los conejos se comunican moviendo la nariz rapidito cuando están felices 💖',
+    '🐢 Las tortugas existen desde hace más de 200 millones de años: ¡son las abuelas sabias del planeta!',
+    '🐝 Una abeja visita unas 50 flores por vuelo. Sin ellas, no tendríamos ni la mitad de nuestros alimentos 🌸',
+    '🐬 Los delfines se llaman entre sí con silbidos únicos, como si tuvieran nombre propio 💙',
+    '🦉 Los búhos no mueven los ojos, pero giran la cabeza hasta 270° para no perderse nada 👀',
+    '🐾 Adoptar salva DOS vidas: la del animal que llega a tu hogar y la del que ocupa su lugar en el refugio 💖',
+    '🐴 Los caballos reconocen rostros humanos y recuerdan cómo los trataste. ¡Sé amable siempre!'
+  ];
+  function renderAnimalFact(){
+    var el = document.getElementById('animalFact');
+    if(!el) return;
+    var now = new Date();
+    var start = new Date(now.getFullYear(), 0, 0);
+    var doy = Math.floor((now - start) / 86400000);
+    el.textContent = '🐾 Dato animalista del día: ' + ANIMAL_FACTS[doy % ANIMAL_FACTS.length];
+  }
+  renderAnimalFact();
+  var animalRoomBtn = document.getElementById('animalRoomBtn');
+  if(animalRoomBtn) animalRoomBtn.addEventListener('click', function(){
+    setCurrentRoom('animales');
+    igScroll(document.getElementById('chatMsgs'));
+  });
+  var iceBtnEl = document.getElementById('iceBtn');
+  if(iceBtnEl) iceBtnEl.addEventListener('click', icebreaker);
+  document.querySelectorAll('#roomTabs button').forEach(function(b){
+    b.addEventListener('click', function(){ setCurrentRoom(b.dataset.room); });
+  });
+  document.getElementById('dmClose').addEventListener('click', function(){
+    document.getElementById('dmOverlay').classList.remove('show');
+    dmPartner = null;
+  });
+  document.getElementById('dmOverlay').addEventListener('click', function(e){
+    if(e.target === this){ this.classList.remove('show'); dmPartner = null; }
+  });
+  document.getElementById('dmAttachBtn').addEventListener('click', function(){
+    document.getElementById('dmMediaFile').click();
+  });
+  document.getElementById('dmMediaFile').addEventListener('change', async function(){
+    var f = this.files && this.files[0];
+    this.value = '';
+    var warn = document.getElementById('dmWarn');
+    if(warn) warn.textContent = '';
+    if(!f || !sb || !me || !dmPartner){ if(warn) warn.textContent = '💬 Primero abre un mensaje privado con un amigo.'; return; }
+    var isVid = f.type.indexOf('video/') === 0;
+    var isImg = f.type.indexOf('image/') === 0;
+    if(!isImg && !isVid){ if(warn) warn.textContent = '📸 Elige una foto o un video válido.'; return; }
+    if(f.size > 25 * 1024 * 1024){ if(warn) warn.textContent = '📹 Tu archivo supera 25 MB.'; return; }
+    var adultChkDm = document.getElementById('dmAdult');
+    var dmIsAdult = !!(adultChkDm && adultChkDm.checked);
+    if(dmIsAdult && !adultOk()){ if(warn) warn.textContent = '🔞 Para contenido adulto confirma tu mayoría de edad en ⚙️ Configuración.'; return; }
+    if(dmIsAdult){
+      var respOkDm = await confirmAdultResponsibility();
+      if(!respOkDm){ if(warn) warn.textContent = '⚠️ Envío cancelado: falta tu aceptación de responsabilidad.'; return; }
+    }
+    if(warn) warn.textContent = '⏳ Subiendo en privado…';
+    var ext = (String(f.name).split('.').pop() || (isVid ? 'mp4' : 'jpg')).toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+    var dpath = me.id + '/dm-' + Date.now() + '.' + ext;
+    var up = await sb.storage.from('social-media').upload(dpath, f, { contentType: f.type || undefined, upsert: false });
+    if(up.error){ if(warn) warn.textContent = '😅 No se pudo subir: ' + up.error.message; return; }
+    var pub = sb.storage.from('social-media').getPublicUrl(dpath).data.publicUrl;
+    var capInp = document.getElementById('dmInput');
+    var cap = ((capInp && capInp.value) || '').trim() || ('📸 ' + (isVid ? 'Video' : 'Foto') + ' compartido en privado 💖');
+    if(!modCheckSend(warn, cap, true)) return;
+    var nm3 = (nameInp.value || '').trim() || displayName();
+    var res3 = await sb.from('social_dms').insert({
+      sender: me.id, recipient: dmPartner, sender_name: nm3, body: cap,
+      media_url: pub, media_type: isVid ? 'video' : 'image', is_adult: dmIsAdult
+    });
+    if(res3.error){ if(warn) warn.textContent = '😅 No se pudo enviar: ' + res3.error.message; return; }
+    if(capInp) capInp.value = '';
+    if(adultChkDm) adultChkDm.checked = false;
+    if(warn) warn.textContent = '';
+    xpAdd(5, true);
+    loadDM();
+  });
+  document.getElementById('dmSend').addEventListener('click', function(){ sendDM(); });
+  document.getElementById('dmInput').addEventListener('keydown', function(e){ if(e.key === 'Enter') sendDM(); });
+  /* ===== Fondo vivo: mes del ano + clima de tu pais 🌦️ ( Navidad -> Ano Nuevo -> y todo el ano) ===== */
+  (function seasonal(){
+    var now = new Date();
+    var mes = now.getMonth() + 1;
+    var dia = now.getDate();
+    document.body.classList.add('mes-' + mes);
+    var esAnoNuevo = (mes === 12 && dia === 31) || (mes === 1 && dia === 1);
+    if(mes === 12) document.body.classList.add('navidad');
+    if(esAnoNuevo) document.body.classList.add('ano-nuevo');
+    /* Frase de temporada al frente del aviso inteligente */
+    var FRASE_MES = {
+      1: '🎆 **Enero en RAYDIG**: año nuevo, vida nueva, amigos nuevos ✨',
+      2: '💖 **Febrero enamora**: aquí el amor y la amistad se celebran todos los días 💘',
+      3: '🍂 **Marzo cambia el aire**: temporada nueva, historias nuevas, sala abierta 🌍',
+      4: '🍁 **Abril otoñal**: hojas que caen, amigos que llegan 🍂💖',
+      5: '🌼 **Mayo florece**: tu video y tu saludo pueden ser la sorpresa del día 🎬',
+      6: '🫧 **Junio en burbujas**: ligero, fresco y lleno de gente linda 💬',
+      7: '⭐ **Julio de estrellas**: nuestras noches se llenan de personas reales ✨',
+      8: '☀️ **Agosto con sol**: energía nueva para conversar, jugar y crear 🎮',
+      9: '🌺 **Septiembre florece** (y en Chile ¡se celebra! 🇨🇱): ven a la fiesta de la sala 🎉',
+      10: '🍁 **Octubre dorado**: colores de fiesta y amigos del mundo entero 🌍',
+      11: '🎄 **Noviembre se acerca a Navidad**: ya se siente el espíritu en RAYDIG ❄️',
+      12: '🎄 **Diciembre en RAYDIG**: nieve, villancicos y amigos nuevos cada día 🎅❄️'
+    };
+    if(typeof SMART_PHRASES !== 'undefined' && FRASE_MES[mes]) SMART_PHRASES.unshift(FRASE_MES[mes]);
+    if(esAnoNuevo && typeof SMART_PHRASES !== 'undefined') SMART_PHRASES.unshift('🥂 **¡FELIZ AÑO NUEVO!** Que este año te encuentre conversando y brillando en RAYDIG 🎆✨');
+    /* Clima del pais elegido: el fondo respira con tu cielo 🌦️ */
+    var CAPITALES = {
+      CL: [-33.4489, -70.6693, 'America/Santiago'], VE: [10.4806, -66.9036, 'America/Caracas'],
+      AR: [-34.6037, -58.3816, 'America/Argentina/Buenos_Aires'], MX: [19.4326, -99.1332, 'America/Mexico_City'],
+      CO: [4.7109, -74.0721, 'America/Bogota'], PE: [-12.0464, -77.0428, 'America/Lima'],
+      ES: [40.4168, -3.7038, 'Europe/Madrid'], US: [40.7128, -74.006, 'America/New_York']
+    };
+    function applyWeather(cc){
+      var cap = CAPITALES[cc] || CAPITALES.CL;
+      fetch('https://api.open-meteo.com/v1/forecast?latitude=' + cap[0] + '&longitude=' + cap[1] + '&current=weather_code&timezone=' + encodeURIComponent(cap[2]))
+        .then(function(r){ return r.ok ? r.json() : null; })
+        .then(function(j){
+          if(!j || !j.current) return;
+          var c = j.current.weather_code;
+          var cls = 'wx-nublado';
+          if(c >= 71 && c <= 77 || c === 85 || c === 86) cls = 'wx-nieve';
+          else if((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95) cls = 'wx-lluvia';
+          else if(c <= 1) cls = 'wx-soleado';
+          document.body.classList.remove('wx-soleado', 'wx-lluvia', 'wx-nublado', 'wx-nieve');
+          document.body.classList.add(cls);
+        })
+        .catch(function(){});
+    }
+    var countrySel = document.getElementById('rsCountry');
+    var savedCc = '';
+    try{ savedCc = localStorage.getItem('raydig_social_country') || ''; }catch(e){}
+    applyWeather(countrySel && countrySel.value ? countrySel.value : (savedCc || 'CL'));
+    if(countrySel) countrySel.addEventListener('change', function(){ applyWeather(countrySel.value || 'CL'); });
+    /* Pantalla genial del mes: fecha y ano, sin movimiento molesto */
+    var scr = document.getElementById('seasonScreen');
+    if(scr){
+      var MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+      var KICKERS = { 1:'🎆 Año Nuevo', 2:'💖 Amor y amistad', 3:'🍂 Cambio de estación', 4:'🍁 Otoño', 5:'🌼 Primavera', 6:'🫧 Mitad de año', 7:'⭐ Noches de estrella', 8:'☀️ Energía pura', 9:'🌺 Primavera · ¡Fiestas en Chile! 🇨🇱', 10:'🍁 Dorado de octubre', 11:'🎄 Casi Navidad', 12:'🎄 Navidad' };
+      var SUBS = { 1:'Que este año te encuentre conversando y brillando aqui ✨', 2:'El amor y la amistad se celebran todos los dias 💘', 3:'Temporada nueva, historias nuevas, sala abierta 🌍', 4:'Hojas que caen, amigos que llegan 🍂💖', 5:'Tu video y tu saludo pueden ser la sorpresa del dia 🎬', 6:'Ligero, fresco y lleno de gente linda 💬', 7:'Nuestras noches se llenan de personas reales ✨', 8:'Energia nueva para conversar, jugar y crear 🎮', 9:'A celebrar con respeto, como en casa 🎉', 10:'Colores de fiesta y amigos del mundo entero 🌍', 11:'Ya se siente el espiritu navideno en RAYDIG ❄️', 12:'Luces, sala en vivo y amigos nuevos cada dia ❄️💖' };
+      var elM = document.getElementById('seasonMonth'), elD = document.getElementById('seasonDate'), elK = document.getElementById('seasonKicker'), elS = document.getElementById('seasonSub');
+      if(elM) elM.textContent = MESES[mes - 1] + ' ' + now.getFullYear();
+      if(elD){
+        try{ elD.textContent = new Intl.DateTimeFormat('es-CL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(now); }
+        catch(e){ elD.textContent = dia + ' de ' + MESES[mes - 1].toLowerCase() + ' de ' + now.getFullYear(); }
+      }
+      if(elK) elK.textContent = esAnoNuevo ? '🥂 Año Nuevo' : (KICKERS[mes] || '');
+      if(elS) elS.textContent = esAnoNuevo ? '¡Feliz Año Nuevo! Que la sala se llene de historias nuevas 🎆✨' : (SUBS[mes] || '');
+    }
+  })();
+  init().catch(function(e){
+    document.getElementById('rsFeed').innerHTML = '<div class="empty">😅 No se pudo conectar con la red social. Revisa tu conexión e inténtalo de nuevo.</div>';
+  });
+})();

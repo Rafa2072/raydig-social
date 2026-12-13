@@ -1,0 +1,40 @@
+﻿PROPAGANDA RAFAMÁTICO — Lista para subir a Instagram / Facebook / TikTok / Google Ads
+====================================================================================
+
+FOTOS EN ESTA CARPETA
+1_foto_juego.png ....... Captura del juego (ideal primer post / Reel portada)
+2_banner_compartir.png . Banner 1200x630 (ideal Facebook / Google Ads imagen horizontal)
+3_foto_rafael.png ...... Foto del creador (ideal post "conoce al creador")
+
+TEXTO INSTAGRAM (pegar como descripción, foto 1)
+♛ La reina voló y comió 3 piezas. Así se juega en el tablero MUNDIAL 10×10 🌍
+Damas 3D gratis + sala en vivo para jugar y chatear con personas reales de todo el mundo 💬
+Sin descargar, directo en tu teléfono 📲 Link en mi perfil.
+Reto de hoy: corona tu primera reina voladora 👑
+#damas #checkers #juegosgratis #chile #latam #aprendejugando #python #rafamatico
+
+TEXTO FACEBOOK (pegar con foto 2)
+Hola, comunidad 👋 Soy Rafael, de Chile 🇨🇱, y creé Rafamático: damas 3D internacional gratis en tu navegador.
+♛ Tablero mundial 10×10, reinas voladoras y retos diarios
+🌍 Sala en vivo con personas reales de todo el mundo
+🎓 Ruta para aprender jugando + curso gratis de Python
+Juega aquí sin descargar: https://rafamatico.pages.dev/Rafamatico.html?jugar=damas
+Si te gusta, un compartir me ayuda muchísimo 💛
+#damas #checkers #juegosgratis #chile #aprendejugando
+
+TEXTO TIKTOK/REELS (sobre el video)
+¿Quieres jugar damas con alguien de OTRO PAÍS, ahora mismo? 🌍
+En el tablero mundial la reina VUELA y come varias piezas 👑
+Es GRATIS, sin descargar. Link en mi perfil. ¡Te reto, campeón!
+#damas #checkers #juegosgratis #parati #fyp #chile
+
+GOOGLE ADS (resumen — detalle completo en google_ads_copiar_pegar.txt)
+Objetivo: Tráfico al sitio web / Vistas de página
+URL final: https://rafamatico.surge.sh/Rafamatico.html?jugar=damas
+Presupuesto de prueba: $5.000 CLP/día — Chile, español, maximizar vistas de página
+Titulares y descripciones: ver google_ads_copiar_pegar.txt
+Imagen horizontal: 2_banner_compartir.png
+
+NOTA: Ninguna plataforma permite publicar "automático" sin tu sesión iniciada.
+Al iniciar sesión TÚ en Instagram/Facebook/Google Ads (solo tú pones tu contraseña),
+la publicación/publicación del aviso toma minutos con esta carpeta.

@@ -1,0 +1,14 @@
+# Secretos y configuracion privada (nunca subir)
+supabase_token.txt
+promocion/supabase_config.json
+.env
+.env.*
+*.token
+# Caches de despliegue y sistema
+.surge/
+.wrangler/
+node_modules/
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini

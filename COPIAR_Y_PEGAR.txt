@@ -1,0 +1,43 @@
+TEXTOS LISTOS PARA COPIAR Y PEGAR — RAFAMATICO
+Link unico (el mismo de siempre): https://rafamatico.surge.sh/?ref=rafamatico
+
+============================================================
+WHATSAPP / TELEGRAM / FACEBOOK (grupos de estudio)
+============================================================
+🚀 Creé Rafamático: aprende Python (PE1 de edube.org) jugando — ruta por nodos tipo Duolingo, labs con Python REAL en el navegador, juego Snake de descanso 🐍, respiración guiada por voz 🧘 y simulacro de examen de 35 preguntas. Sin instalar nada, desde el celular:
+https://rafamatico.surge.sh/?ref=rafamatico
+¡Tú puedes, maquinón! 💪 #python #pe1 #edube #pcep #aprendeprogramacion
+
+============================================================
+TIKTOK / REELS / SHORTS — descripcion del video
+============================================================
+De cero a Python… ¡jugando! 🐍🎮 Ruta gamificada + labs con Python real + Snake de descanso + respiración con voz de maestro. Pruébala gratis: https://rafamatico.surge.sh/?ref=rafamatico #python #coding #programacion #pe1 #estudia #viral #shorts
+
+Guión del video (20 segundos):
+0-3s (gancho): "Pasé de cero a programar en Python… ¡jugando!" (muestra la ruta)
+3-8s: resuelve el CAPTCHA y acierta una lección (suena el ding)
+8-13s: ejecuta un lab de código real en el navegador
+13-17s: juega Snake / muestra la respiración con voz
+17-20s: "Pruébalo gratis, link en mi perfil. ¡Tú puedes, maquinón!"
+Muestra el QR de RAFAMATICO_QR_para_compartir.png en pantalla 2 segundos.
+
+============================================================
+ENGLISH (global) — X / LinkedIn / Product Hunt tagline
+============================================================
+🚀 I built Rafamático: learn Python (PE1) by playing — a Duolingo-style path, real Python labs in your browser, a Snake break game, guided breathing with a master voice, and a 35-question mock exam. Free, no install:
+https://rafamatico.surge.sh/?ref=rafamatico
+#python #learntocode #buildinpublic
+
+============================================================
+REDDIT / DEV / SHOW HN — titulo + historia (adaptala a tu voz)
+============================================================
+Titulo: Show HN / I built a Duolingo-style Python course (PE1) with real coding labs, a Snake break game and guided breathing voice
+
+Texto: Hola, soy un creador independiente. Construí Rafamático para estudiar para el examen PE1 de Python Institute sin aburrirme: ruta por nodos con XP y corazones, labs que ejecutan Python real en el navegador, un descanso con Snake, respiración guiada por voz neuronal y un simulacro de 35 preguntas con cronómetro. Todo gratis y sin registros, desde el celular.
+URL: https://rafamatico.surge.sh/?ref=rafamatico
+Busco feedback: ¿qué nivel te enganchó más y qué mejorarías? ¡Gracias!
+
+============================================================
+HASHTAGS
+============================================================
+#python #pe1 #edube #pcep #pythoninstitute #aprendeprogramacion #programacion #coding #learntocode #student #estudiante #viral #shorts #tiktok #reels

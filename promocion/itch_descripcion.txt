@@ -1,0 +1,27 @@
+TITULO: Rafamatico Damas 3D Internacional (10x10 Mundial) — GRATIS
+ETIQUETAS (max 10): damas, checkers, board-game, strategy, multiplayer, spanish, 10x10, puzzle, retro, free
+
+DESCRIPCION CORTA:
+Juega damas gratis en el tablero internacional 10x10 de los campeonatos mundiales: reinas voladoras, retos diarios, chat del duelo y partidas contra amigos por link.
+
+DESCRIPCION LARGA:
+♛ DAMAS 3D INTERNACIONAL — by Rafamatico
+
+El tablero 10x10 oficial (reglas FMJD mundiales) en tu navegador, sin descargar nada:
+👑 Reinas voladoras que comen varias piezas cambiando de direccion
+🏆 Captura obligatoria de MAXIMA cantidad, como en los torneos
+🎓 Aprende jugando estilo Duolingo: ruta de 5 lecciones interactivas + ejemplo automatico
+🎯 Reto del dia y racha diaria 🔥
+💬 Chat del duelo con tu ficha animada (tiene gestos y sentimientos)
+🌍 Perfil con tu bandera, rating y rivales guardados
+🎵 Musica medieval en vivo (sintetizada, sin archivos)
+🍾 Fichas con diseno de tapas de botella clasicas de gaseosa — nunca viste damas asi
+
+MODOS DE JUEGO
+🤖 Contra la CPU (facil, medio y dificil)
+👥 2 jugadores en el mismo telefono
+🌐 Duelos por link contra cualquier persona del mundo (WhatsApp/Telegram)
+
+CONTROLES: toca una ficha y luego el cuadro brillante. Nada mas que saber.
+
+Tambien incluye el curso interactivo de Python (PE1) de Rafamatico para seguir aprendiendo.

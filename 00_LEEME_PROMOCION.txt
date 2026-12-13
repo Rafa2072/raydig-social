@@ -1,0 +1,28 @@
+RAFAMATICO — KIT DE PROMOCION MUNDIAL
+© 2026 Rafamático — Todos los derechos reservados. Protegido bajo todas las normas internacionales.
+
+ESTO QUEDO LISTO SIN WIFI (en revision local):
+- App Rafamático actualizada (Snake estoico futurista, respiracion con voz de maestro, idiomas PRO, CAPTCHA, jazz... sin musica de fondo).
+- Pagina de bienvenida + QR unico (mismo link de siempre: https://rafamatico.surge.sh).
+- Carpeta sitio_para_publicar/ con TODO el sitio listo para subir.
+- Textos COPIAR_Y_PEGAR.txt listos para redes.
+
+CUANDO VUELVA EL WIFI (2 minutos):
+OPCION A (recomendada): dile a tu asistente en el chat: "publica"
+OPCION B (manual): clic derecho en PUBLICAR_AL_VOLVER.ps1 > Ejecutar con PowerShell.
+  Requiere haber iniciado sesion en Surge antes (npx surge login).
+OPCION C: abre PowerShell y ejecuta:
+  npx --yes surge .\sitio_para_publicar rafamatico.surge.sh
+
+DESPUES DE PUBLICAR (promocion real, 12 min/dia):
+1. TikTok/Reels/Shorts: 1 video de 15-20s al dia (hook: "De cero a Python... jugando!"),
+   link en bio: https://rafamatico.surge.sh/?ref=rafamatico
+2. WhatsApp/Telegram/Facebook: pega los textos de COPIAR_Y_PEGAR.txt (con tu QR o el link).
+3. Comunidades: r/SideProject, r/learnpython, grupos de Facebook PE1, DEV (#showdev),
+   Product Hunt (dia elegido) y Show HN — siempre como persona que construyo algo,
+   contando la historia y pidiendo feedback, nunca como spam.
+4. Ads opcionales: Meta Ads USD 5/dia x 3 dias, objetivo Trafico al link,
+   audiencia estudiantes 18-34 interesados en programacion (LatAm + Espana).
+
+REGLA DE ORO: constancia diaria > un solo lanzamiento. Responde cada comentario.
+¡Tu puedes, maquinon!

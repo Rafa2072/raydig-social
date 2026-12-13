@@ -1,0 +1,39 @@
+RAFAMATICO — Curso Python PI (PE1) · ¡Tu puedes, maquinon!
+© 2026 Rafamático — Todos los derechos reservados. Protegido bajo todas las normas internacionales.
+
+============================================================
+LINK PARA INSTALARLO EN IPHONE Y ANDROID (recomendado)
+============================================================
+https://rafamatico.surge.sh
+
+ANDROID (Chrome):
+1. Abre el link en Chrome.
+2. Menu ⋮ → "Instalar app" o "Agregar a pantalla de inicio".
+3. Aparecera "Rafamático" con el icono de Python. Abrelo como una app.
+
+IPHONE (Safari):
+1. Abre el link en Safari.
+2. Boton Compartir → "Agregar a pantalla de inicio".
+3. Aparecera "Rafamático" con el icono de Python.
+
+============================================================
+SIN INTERNET (descargable)
+============================================================
+ANDROID:
+1. Descomprime RAFAMATICO.zip en tu telefono.
+2. Abre Rafamatico.html con Chrome.
+3. Menu ⋮ → "Agregar a pantalla de inicio".
+
+IPHONE (un solo archivo):
+- Enviate Rafamatico_1Archivo.html (AirDrop, correo o WhatsApp como documento)
+  y abrelos desde Archivos en el navegador.
+
+============================================================
+NOTAS
+============================================================
+- La primera vez que pulses "Ejecutar" en un lab necesitas internet
+  (descarga el interprete Python). Despues, la app instalada funciona offline.
+- Tu progreso (lecciones, XP, racha, simulacro) se guarda en el navegador.
+- Contenido: 4 modulos PE1 de edube.org, 22 lecciones interactivas,
+  10 labs, simulacro de 35 preguntas, tarjetas, frases estoicas
+  y manual completo en el PDF incluido.
