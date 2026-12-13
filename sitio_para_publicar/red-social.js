@@ -1459,6 +1459,31 @@ function xpToast(msg){
     });
     roomPrevIds = cur;
   }
+  function renderLiveNowBar(chips){
+    var bar = document.getElementById('liveNowBar');
+    var listEl = document.getElementById('liveNowList');
+    var cnt = document.getElementById('liveNowCount');
+    if(!bar || !listEl) return;
+    var byId = {};
+    (chips || []).forEach(function(m){ if(m && m.id) byId[m.id] = m; });
+    try{ Object.keys(onlineIds || {}).forEach(function(id){ byId[id] = onlineIds[id]; }); }catch(e){}
+    var list = Object.values(byId);
+    if(cnt) cnt.textContent = list.length + (list.length === 1 ? ' persona' : ' personas');
+    if(!list.length){
+      listEl.innerHTML = '<span class="live-now-empty">🟢 Eres el primero conectado 💖 ¡Saluda en la sala!</span>';
+      return;
+    }
+    listEl.innerHTML = list.map(function(m){
+      var mine = me && m.id === me.id;
+      return '<button type="button" class="live-now-chip" data-livenow="' + esc(m.id) + '" data-livenowname="' + esc(censor(m.name || 'Alguien')) + '" title="' + (mine ? 'Tú' : 'Conversar en privado') + '">' + disc(m.color, m.name, m.avatar_emoji, m.avatar_url) + '<span>🟢 ' + esc(flag(m.country) + censor(m.name || 'Alguien')) + (mine ? ' (tú)' : '') + '</span></button>';
+    }).join('');
+    listEl.querySelectorAll('[data-livenow]').forEach(function(b){
+      b.addEventListener('click', function(){
+        if(me && b.dataset.livenow === me.id){ igScroll(document.getElementById('chatMsgs')); xpToast('💬 ¡Esa eres tú! Así te ven los demás cuando te conectas ✨'); return; }
+        openDM(b.dataset.livenow, b.dataset.livenowname);
+      });
+    });
+  }
   function renderRoomViewers(chips){
     var box = document.getElementById('roomViewers');
     var cnt = document.getElementById('roomViewersCount');
@@ -2077,6 +2102,7 @@ function xpToast(msg){
       renderLivePeople(chips);
       roomDetectPresence(chips);
       renderRoomViewers(chips);
+      renderLiveNowBar(chips);
       clearTimeout(presenceTimer);
       presenceTimer = setTimeout(function(){ loadPeople(); }, 900);
     })
