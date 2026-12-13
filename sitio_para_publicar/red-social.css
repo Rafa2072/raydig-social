@@ -603,3 +603,6 @@
   .room-viewer{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.07);border:1.5px solid var(--line);border-radius:999px;padding:4px 12px 4px 5px;color:#fff;font-family:inherit;font-weight:900;font-size:12.5px;cursor:pointer}
   .room-viewer .disc{width:28px;height:28px;font-size:12px}
   .room-viewer:hover{border-color:#f5b301}
+
+  /* ===== Auditoria v96: la barra de grabacion se oculta de verdad ===== */
+  .dm-recbar[hidden]{display:none!important}

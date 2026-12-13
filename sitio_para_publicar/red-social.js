@@ -1537,7 +1537,7 @@ function xpToast(msg){
   async function dmStartRec(target){
     target = target || 'dm'; dmRecTarget = target;
     var warn = document.getElementById(target === 'chat' ? 'chatWarn' : 'dmWarn');
-    if(!dmPartner){ if(warn) warn.textContent = '💬 Primero abre un mensaje privado con un amigo.'; return; }
+    if(target === 'dm' && !dmPartner){ if(warn) warn.textContent = '💬 Primero abre un mensaje privado con un amigo.'; return; }
     if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined'){ if(warn) warn.textContent = '🎙️ Tu navegador no permite grabar voz aquí. Prueba en Chrome o Edge actualizado.'; return; }
     try{ dmRecStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } }); }
     catch(e){ if(warn) warn.textContent = '🎙️ Permiso de micrófono denegado. Toca el candado 🔒 de la barra de direcciones y permite el micrófono.'; return; }
@@ -1576,7 +1576,7 @@ function xpToast(msg){
   }
   function dmStopRec(discard){
     dmRecDiscard = !!discard;
-    try{ if(dmRecorder && dmRecorder.state !== 'inactive') dmRecorder.stop(); else dmRecHandleStop(); }catch(e){ dmRecCleanupUI(); }
+    try{ if(dmRecorder && dmRecorder.state !== 'inactive'){ dmRecorder.stop(); } else if(dmRecorder){ dmRecHandleStop(); } }catch(e){ dmRecCleanupUI(); }
   }
   async function dmRecHandleStop(){
     var wasDiscard = dmRecDiscard;
@@ -1585,7 +1585,7 @@ function xpToast(msg){
     var warn = document.getElementById('dmWarn');
     var type = (dmRecorder && dmRecorder.mimeType) || 'audio/webm';
     var blob = new Blob(dmRecChunks, { type: type }); dmRecChunks = []; dmRecorder = null;
-    if(!blob.size || !sb || !me || !dmPartner) return;
+    if(!blob.size || !sb || !me || (dmRecTarget === 'dm' && !dmPartner)) return;
     var ext = type.indexOf('mp4') >= 0 ? 'm4a' : (type.indexOf('ogg') >= 0 ? 'ogg' : 'webm');
     var isChatVoice = dmRecTarget === 'chat';
     var warnUse = isChatVoice ? (document.getElementById('chatWarn') || warn) : warn;
