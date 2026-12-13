@@ -11,7 +11,7 @@
 <meta property="og:title" content="🌍 RAYDIG Social — Conecta con el mundo entero">
 <meta property="og:description" content="Publica fotos y videos, haz amigos y chatea en vivo con personas reales de Chile, Venezuela y el mundo. Tu nueva vida social está aquí ✨">
 <meta property="og:type" content="website">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.supabase.co; media-src 'self' blob: https://*.supabase.co; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net https://*.supabase.co wss://*.supabase.co https://api.open-meteo.com; worker-src 'self' blob:; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com https://www.facebook.com https://www.instagram.com https://www.tiktok.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.supabase.co https://i.ytimg.com; media-src 'self' blob: https://*.supabase.co; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net https://*.supabase.co wss://*.supabase.co https://api.open-meteo.com https://api.piped.private.coffee https://pipedapi.ducks.party https://pipedapi.kavin.rocks; worker-src 'self' blob:; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com https://www.facebook.com https://www.instagram.com https://www.tiktok.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <link rel="stylesheet" href="./red-social.css">
 </head>
@@ -183,7 +183,8 @@
         </div>
         <div class="row" style="margin-bottom:8px">
           <input class="inp" id="ytSearchBox" maxlength="120" placeholder="🔍 Buscar videos en todo YouTube… (ej: baile en Chile)" style="flex:1">
-          <button type="button" class="btn azul" id="ytSearchBtn" style="padding:11px 16px">Buscar en YouTube ↗</button>
+          <button type="button" class="btn azul" id="ytSearchBtn" style="padding:11px 16px">Buscar aquí 🔍</button>
+          <a class="btn ghost" id="ytOpenBtn" href="#" target="_blank" rel="noopener" style="text-decoration:none;padding:11px 14px;font-size:13.5px">Abrir en YouTube ↗</a>
         </div>
         <div class="row" style="margin-bottom:12px" aria-label="Categorías populares en YouTube">
           <span style="font-weight:950;color:var(--txt-2);font-size:13px">🔥 Tendencias:</span>
@@ -195,6 +196,22 @@
           <button type="button" class="int-chip" data-ytq="comedia videos graciosos">😂 Comedia</button>
           <button type="button" class="int-chip" data-ytq="baile trending">💃 Baile</button>
         </div>
+        <p id="ytStatus" style="font-size:13px;font-weight:850;color:var(--txt-2);margin:0 0 4px" aria-live="polite"></p>
+        <div id="ytResults" class="yt-grid" hidden></div>
+        <article class="video-card" id="funnyCard">
+          <div class="video-author">
+            <span class="disc b">😂</span>
+            <div style="flex:1;min-width:0">
+              <div style="font-weight:950;color:#fff">😂 Video divertido del día</div>
+              <div class="video-meta" id="funnyTitle">🎬 Cargando la sorpresa de hoy…</div>
+            </div>
+            <span class="age-badge" style="margin-left:auto">🔥 Hoy</span>
+          </div>
+          <button type="button" class="yt-thumb" id="funnyBtn" aria-label="Reproducir video divertido del día">
+            <img class="yt-thumb" id="funnyThumb" alt="Video divertido del día" loading="lazy">
+          </button>
+          <div class="video-title" style="margin-top:8px">▶️ Toca la miniatura: ¡se reproduce aquí mismo, sin salir de tu red! 🎬💖</div>
+        </article>
         <div id="rsVideos"><div class="empty">🎬 Cargando los videos de la comunidad…</div></div>
       </section>
       <section class="card">
@@ -472,6 +489,16 @@
       <button type="button" class="btn ghost" id="awCancel">Cancelar</button>
       <button type="button" class="btn" id="awOk" disabled style="background:#e11d48;color:#fff;box-shadow:0 4px 0 #881337">Acepto bajo mi responsabilidad</button>
     </div>
+  </div>
+</div>
+<div class="dm-overlay" id="playerModal" role="dialog" aria-label="Reproductor de video en la misma página">
+  <div class="dm-box" style="width:min(880px,95vw)">
+    <div class="dm-head">
+      <button type="button" class="dm-close" id="playerClose">✕ Cerrar</button>
+      <b>🎬 RAYDIG Videos — aquí mismo, sin salir 📺</b>
+      <div style="font-size:12.5px;font-weight:800;opacity:.92;margin-top:3px">El video suena dentro de tu red 💖 · Cerrar vuelve a la sala</div>
+    </div>
+    <div id="playerBox" style="padding:12px;background:#000"></div>
   </div>
 </div>
 <div id="xpToast" role="status"></div>

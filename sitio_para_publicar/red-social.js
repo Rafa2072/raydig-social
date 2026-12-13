@@ -614,6 +614,7 @@
     await loadChat();
     await loadFeed();
     loadVideos();
+    initFunny();
     loadNotifCount();
     await loadPeople();
     startRealtime();
@@ -848,9 +849,10 @@
         if(!card) return;
         var vid = card.querySelector('video');
         var ifr = card.querySelector('iframe');
-        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        if(vid){ vid.play().catch(function(){}); }
-        else if(ifr && ifr.src.indexOf('autoplay=') < 0){ ifr.src += (ifr.src.indexOf('?') >= 0 ? '&' : '?') + 'autoplay=1&mute=1'; }
+        var src = vid ? (vid.currentSrc || vid.src) : (ifr ? ifr.src : '');
+        if(!src) return;
+        var isFile = /\.mp4(\?|$)/i.test(src) || /\.webm(\?|$)/i.test(src);
+        openPlayer(src, isFile);
       });
     });
     box.querySelectorAll('video').forEach(function(v){
@@ -1815,19 +1817,145 @@
     onlineOnlyBtn.classList.toggle('on', onlyOnline);
     loadPeople();
   });
-  function abrirBusquedaYT(q){
-    var query = String(q || '').trim() || 'videos virales';
-    window.open('https://www.youtube.com/results?search_query=' + encodeURIComponent(query), '_blank', 'noopener');
+  /* Buscador en vivo: escribes la palabra y el video aparece AQUI 🎬 */
+  var PIPE_API = ['https://api.piped.private.coffee', 'https://pipedapi.ducks.party', 'https://pipedapi.kavin.rocks'];
+  function ytSetStatus(t){ var s = document.getElementById('ytStatus'); if(s) s.textContent = t; }
+  function ytFetchTimeout(url, ms){
+    var ctrl = new AbortController();
+    var tm = setTimeout(function(){ ctrl.abort(); }, ms);
+    return fetch(url, { signal: ctrl.signal }).then(function(r){
+      clearTimeout(tm);
+      if(!r.ok) throw new Error('http ' + r.status);
+      return r.json();
+    }).catch(function(err){ clearTimeout(tm); throw err; });
   }
+  /* Cine interno: el video suena AQUI MISMO, sin salir de la pagina 🎬 */
+  function openPlayer(src, isFile){
+    var modal = document.getElementById('playerModal');
+    var box = document.getElementById('playerBox');
+    if(!modal || !box || !src) return;
+    box.innerHTML = '';
+    var media;
+    if(isFile){
+      media = document.createElement('video');
+      media.controls = true;
+      media.autoplay = true;
+      media.playsInline = true;
+      media.src = src;
+    } else {
+      media = document.createElement('iframe');
+      media.src = src;
+      media.title = 'Video en RAYDIG';
+      media.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+      media.allowFullscreen = true;
+    }
+    media.className = 'video-frame';
+    box.appendChild(media);
+    modal.classList.add('show');
+  }
+  function closePlayer(){
+    var modal = document.getElementById('playerModal');
+    if(modal) modal.classList.remove('show');
+    var box = document.getElementById('playerBox');
+    if(box) box.innerHTML = '';
+  }
+  var playerCloseBtn = document.getElementById('playerClose');
+  if(playerCloseBtn) playerCloseBtn.addEventListener('click', closePlayer);
+  var playerModalEl = document.getElementById('playerModal');
+  if(playerModalEl) playerModalEl.addEventListener('click', function(e){ if(e.target === playerModalEl) closePlayer(); });
+  /* Siempre un video divertido en pantalla 😂 (rota solo cada dia) */
+  var FUNNY_POOL = [
+    { id: 'a1Femq4NPxs', title: 'BAD BUNNY - BAILE INoLVIDABLE (Video Oficial) 🎤💃' },
+    { id: 'kYvOHAWzLWs', title: 'El baile viral que conquistó internet 🔥🎬' }
+  ];
+  function initFunny(){
+    var thumb = document.getElementById('funnyThumb');
+    var btn = document.getElementById('funnyBtn');
+    var titleEl = document.getElementById('funnyTitle');
+    if(!thumb || !btn) return;
+    var now = new Date();
+    var start = new Date(now.getFullYear(), 0, 0);
+    var doy = Math.floor((now - start) / 86400000);
+    var pick = FUNNY_POOL[doy % FUNNY_POOL.length];
+    thumb.src = 'https://i.ytimg.com/vi/' + pick.id + '/hqdefault.jpg';
+    if(titleEl) titleEl.textContent = '🎬 ' + pick.title;
+    btn.addEventListener('click', function(){
+      openPlayer('https://www.youtube-nocookie.com/embed/' + pick.id + '?autoplay=1', false);
+    });
+  }
+  async function buscarVideosInternet(qRaw){
+    var q = String(qRaw || '').trim() || 'videos virales';
+    var grid = document.getElementById('ytResults');
+    var openBtn = document.getElementById('ytOpenBtn');
+    if(openBtn) openBtn.href = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q);
+    if(!grid) return;
+    grid.hidden = false;
+    grid.innerHTML = '';
+    ytSetStatus('🔍 Buscando “' + q + '” en todo internet…');
+    var items = null;
+    for(var i = 0; i < PIPE_API.length && !items; i++){
+      try {
+        var data = await ytFetchTimeout(PIPE_API[i] + '/search?q=' + encodeURIComponent(q) + '&filter=videos', 7000);
+        if(data && Array.isArray(data.items) && data.items.length) items = data.items;
+      } catch(e) {}
+    }
+    if(!items){
+      ytSetStatus('😅 No pudimos buscar en vivo ahora mismo. Toca “Abrir en YouTube ↗” para ver los resultados 👉');
+      grid.innerHTML = '';
+      return;
+    }
+    var shown = 0;
+    items.forEach(function(it){
+      if(shown >= 12) return;
+      var m = String(it.url || '').match(/watch\?v=([\w-]{6,20})/);
+      if(!m) return;
+      var vid = m[1];
+      if(it.type && it.type !== 'stream') return;
+      shown++;
+      var card = document.createElement('article');
+      card.className = 'yt-card';
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'yt-thumb';
+      btn.setAttribute('aria-label', 'Reproducir video aqui');
+      var img = document.createElement('img');
+      img.className = 'yt-thumb';
+      img.loading = 'lazy';
+      img.alt = '';
+      img.src = it.thumbnail && String(it.thumbnail).indexOf('https://') === 0 ? it.thumbnail : ('https://i.ytimg.com/vi/' + vid + '/hqdefault.jpg');
+      btn.appendChild(img);
+      btn.addEventListener('click', function(){
+        openPlayer('https://www.youtube-nocookie.com/embed/' + vid + '?autoplay=1', false);
+      });
+      var titleEl = document.createElement('div');
+      titleEl.className = 'yt-title';
+      titleEl.textContent = String(it.title || 'Video').slice(0, 120);
+      var authorEl = document.createElement('div');
+      authorEl.className = 'yt-author';
+      authorEl.textContent = '▶️ ' + String(it.uploaderName || 'YouTube');
+      card.appendChild(btn);
+      card.appendChild(titleEl);
+      card.appendChild(authorEl);
+      grid.appendChild(card);
+    });
+    ytSetStatus(shown ? ('✅ ' + shown + ' videos para “' + q + '” — toca uno para verlo aquí mismo 🎬') : '😅 Sin resultados para esa palabra. Prueba con otra 🔍');
+    if(!shown) grid.hidden = true;
+  }
+  var ytOpenInit = document.getElementById('ytOpenBtn');
+  if(ytOpenInit) ytOpenInit.href = 'https://www.youtube.com/results?search_query=' + encodeURIComponent('videos virales');
   var ytBtn = document.getElementById('ytSearchBtn');
   if(ytBtn) ytBtn.addEventListener('click', function(){
     var inp = document.getElementById('ytSearchBox');
-    abrirBusquedaYT(inp ? inp.value : '');
+    buscarVideosInternet(inp ? inp.value : '');
   });
   var ytBox = document.getElementById('ytSearchBox');
-  if(ytBox) ytBox.addEventListener('keydown', function(e){ if(e.key === 'Enter') abrirBusquedaYT(ytBox.value); });
+  if(ytBox) ytBox.addEventListener('keydown', function(e){ if(e.key === 'Enter') buscarVideosInternet(ytBox.value); });
   document.querySelectorAll('[data-ytq]').forEach(function(b){
-    b.addEventListener('click', function(){ abrirBusquedaYT(b.dataset.ytq); });
+    b.addEventListener('click', function(){
+      var box2 = document.getElementById('ytSearchBox');
+      if(box2) box2.value = b.dataset.ytq;
+      buscarVideosInternet(b.dataset.ytq);
+    });
   });
   document.getElementById('discoverBtn').addEventListener('click', function(){
     var list = (lastPeopleList || []).filter(function(p){ return p.id !== (me && me.id); });
