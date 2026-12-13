@@ -782,8 +782,8 @@
   }
   function videoPlayerHtml(p){
     var vu = p.video_url || '';
-    if(vu && vu.indexOf('youtube') >= 0) return '<iframe class="video-frame" src="' + esc(vu) + '" title="Video de YouTube" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>';
-    if(vu && vu.indexOf('vimeo') >= 0) return '<iframe class="video-frame" src="' + esc(vu) + '" title="Video de Vimeo" loading="lazy" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>';
+    if(vu && (vu.indexOf('https://www.youtube-nocookie.com/embed/') === 0 || vu.indexOf('https://www.youtube.com/embed/') === 0)) return '<iframe class="video-frame" src="' + esc(vu) + '" title="Video de YouTube" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>';
+    if(vu && vu.indexOf('https://player.vimeo.com/video/') === 0) return '<iframe class="video-frame" src="' + esc(vu) + '" title="Video de Vimeo" loading="lazy" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>';
     if(vu) return '<video class="post-media-file" src="' + esc(vu) + '" controls playsinline preload="metadata"></video>';
     if(p.media_url && p.media_type === 'video') return '<video class="post-media-file" src="' + esc(p.media_url) + '" controls playsinline preload="metadata"></video>';
     return '';

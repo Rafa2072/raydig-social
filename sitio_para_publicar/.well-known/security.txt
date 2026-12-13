@@ -1,0 +1,5 @@
+Contact: https://rafamatico.pages.dev/red-social#legalBox
+Expires: 2027-12-13T00:00:00Z
+Preferred-Languages: es, en
+Policy: https://rafamatico.pages.dev/red-social#legalBox
+Canonical: https://rafamatico.pages.dev/.well-known/security.txt
