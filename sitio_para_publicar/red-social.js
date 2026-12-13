@@ -827,18 +827,21 @@
     box.innerHTML = rows.map(function(p){
       var mine = me && p.author === me.id;
       var player = videoPlayerHtml(p);
-      return '<article class="video-card">' +
-        '<div class="video-author">' + disc(p.color, p.author_name) +
-        '<div style="flex:1;min-width:0"><div style="font-weight:950;color:#fff">' + esc(flag(p.country) + censor(p.author_name)) + esc(officialBadge(p.author_name)) + '</div>' +
-        '<div class="video-meta">' + when(p.created_at) + '<span class="followers-badge">👥 ' + (folCounts[p.author] || 0) + ' seguidores</span>' + (p.is_adult ? '<span class="age-badge">🔞 18+</span>' : '') + '</div></div>' +
-        (mine ? '<span class="tag-chip">⭐ Tú</span>' : '<button type="button" class="addbtn' + (myFollows[p.author] ? ' following' : '') + '" data-vfollow="' + p.author + '">' + (myFollows[p.author] ? '✓ Siguiendo' : '+ Seguir') + '</button>') +
-        '</div>' + player +
-        '<div class="video-title" style="margin-top:8px">' + rich(p.body || '') + '</div>' +
-        '<div class="actions" style="margin-top:8px;flex-wrap:wrap"><button type="button" class="like' + (myLikes[p.id] ? ' on' : '') + '" data-vlike="' + p.id + '">❤️ ' + (likeMap[p.id] || 0) + '</button>' +
-        '<button type="button" class="comment-btn" data-vwatch="' + p.id + '">▶️ Ver ahora</button>' +
-        '<a class="vid-share-btn" href="https://wa.me/?text=' + encodeURIComponent('🎬 Mira este video en RAYDIG Videos 👇 ' + location.href.split('#')[0] + '#videosBox') + '" target="_blank" rel="noopener">💬 WhatsApp</a>' +
-        '<a class="vid-share-btn" style="background:#1877f2;box-shadow:0 3px 0 #0d4fa3" href="https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(location.href.split('#')[0] + '#videosBox') + '" target="_blank" rel="noopener">👍 Facebook</a>' +
-        '<a class="comment-btn" href="#profileCard" style="text-decoration:none">💬 Comentar en el muro</a></div></article>';
+      var kind = (p.media_type === 'video' && p.media_url) ? 'upload' : 'embed';
+      return '<article class="video-card tk-snap" data-authorid="' + p.author + '" data-followed="' + (myFollows[p.author] || mine ? '1' : '0') + '" data-kind="' + kind + '">' +
+        '<div class="tk-stage">' + player + '</div>' +
+        '<div class="tk-rail">' +
+          '<span class="tk-avatar-wrap">' + disc(p.color, p.author_name) + (mine ? '' : '<button type="button" class="tk-follow" data-vfollow="' + p.author + '" aria-label="Seguir a este creador">+</button>') + '</span>' +
+          '<button type="button" class="tk-action like' + (myLikes[p.id] ? ' on' : '') + '" data-vlike="' + p.id + '" aria-label="Me gusta"><span>❤️</span><small>' + (likeMap[p.id] || 0) + '</small></button>' +
+          '<a class="tk-action" href="#muroBox" aria-label="Comentar en el muro"><span>💬</span><small>Muro</small></a>' +
+          '<a class="tk-action" href="https://wa.me/?text=' + encodeURIComponent('🎬 Mira este video en RAYDIG Videos 👇 ' + location.href.split('#')[0] + '#videosBox') + '" target="_blank" rel="noopener" aria-label="Compartir en WhatsApp"><span>📤</span><small>Compartir</small></a>' +
+        '</div>' +
+        '<div class="tk-info">' +
+          '<div class="tk-author">' + esc(flag(p.country) + censor(p.author_name)) + esc(officialBadge(p.author_name)) + '<span class="followers-badge">👥 ' + (folCounts[p.author] || 0) + '</span>' + (p.is_adult ? '<span class="age-badge">🔞 18+</span>' : '') + (mine ? '<span class="tag-chip">⭐ Tú</span>' : '') + '</div>' +
+          '<div class="tk-title">' + rich(p.body || '') + '</div>' +
+          '<div class="tk-meta">' + when(p.created_at) + ' · 🎬 se reproduce en tu pantalla, sin salir</div>' +
+          '<button type="button" class="tk-watch" data-vwatch="' + p.id + '">▶️ Ver ahora en grande</button>' +
+        '</div></article>';
     }).join('');
     box.querySelectorAll('[data-vlike]').forEach(function(b){
       b.addEventListener('click', async function(){ await toggleLike(+b.dataset.vlike); loadVideos(); });
@@ -872,6 +875,7 @@
         loadVideos(); loadPeople();
       });
     });
+    aplicarTabTK();
   }
   /* ===== Auspiciadores: audiencia real desde el backend ===== */
   async function loadSponsorStats(){
@@ -1955,6 +1959,22 @@
       var box2 = document.getElementById('ytSearchBox');
       if(box2) box2.value = b.dataset.ytq;
       buscarVideosInternet(b.dataset.ytq);
+    });
+  });
+  var tkTabActual = 'para';
+  function aplicarTabTK(){
+    document.querySelectorAll('#rsVideos .tk-snap').forEach(function(card){
+      var show = true;
+      if(tkTabActual === 'siguiendo') show = card.dataset.followed === '1';
+      else if(tkTabActual === 'comunidad') show = card.dataset.kind === 'upload';
+      card.style.display = show ? '' : 'none';
+    });
+  }
+  document.querySelectorAll('[data-tktab]').forEach(function(b){
+    b.addEventListener('click', function(){
+      tkTabActual = b.dataset.tktab;
+      document.querySelectorAll('[data-tktab]').forEach(function(x){ x.classList.toggle('on', x === b); });
+      aplicarTabTK();
     });
   });
   document.getElementById('discoverBtn').addEventListener('click', function(){

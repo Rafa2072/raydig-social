@@ -365,6 +365,28 @@
   .yt-card iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:12px;display:block;background:#000}
   .yt-title{font-weight:850;font-size:13.5px;line-height:1.4;margin-top:8px;color:#fff}
   .yt-author{font-size:12px;color:var(--txt-2);font-weight:800;margin-top:2px}
+  /* ===== Feed tipo TikTok (pero mejor): Para ti + snap vertical ===== */
+  .tk-tabs{display:flex;gap:6px;justify-content:center;margin:4px 0 14px}
+  .tk-tab{background:none;border:0;color:var(--txt-2);font-family:inherit;font-weight:950;font-size:16px;padding:9px 14px;cursor:pointer;border-bottom:3px solid transparent;min-height:44px}
+  .tk-tab.on{color:#fff;border-bottom-color:#fff}
+  .tk-feed{display:flex;flex-direction:column;gap:18px;scroll-snap-type:y proximity}
+  .tk-snap{scroll-snap-align:start;position:relative;border-radius:22px;overflow:hidden;background:#000;min-height:520px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line)}
+  .tk-stage{width:100%;height:100%;min-height:520px;display:flex;align-items:center;justify-content:center}
+  .tk-stage iframe,.tk-stage video{width:100%;height:100%;min-height:520px;border:0;object-fit:cover;display:block;background:#000}
+  .tk-info{position:absolute;left:0;right:66px;bottom:0;padding:52px 14px 14px;background:linear-gradient(transparent,rgba(0,0,0,.82));z-index:2}
+  .tk-author{font-weight:950;color:#fff;font-size:15.5px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .tk-title{font-weight:700;line-height:1.5;color:#fff;font-size:14px;margin-top:5px;word-break:break-word}
+  .tk-meta{font-size:12px;font-weight:800;color:rgba(255,255,255,.75);margin-top:4px}
+  .tk-watch{margin-top:10px;background:#fff;color:#111;border:0;border-radius:999px;padding:10px 18px;font-weight:950;font-size:13.5px;cursor:pointer;font-family:inherit;min-height:44px}
+  .tk-rail{position:absolute;right:10px;bottom:76px;display:flex;flex-direction:column;gap:15px;align-items:center;z-index:3}
+  .tk-avatar-wrap{position:relative;display:inline-block}
+  .tk-avatar-wrap .disc{width:48px;height:48px;font-size:19px}
+  .tk-follow{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);width:22px;height:22px;border-radius:50%;border:2px solid #000;background:#fe2c55;color:#fff;font-weight:950;font-size:15px;line-height:1;cursor:pointer;padding:0}
+  .tk-action{display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;color:#fff;font-family:inherit;font-size:24px;cursor:pointer;text-decoration:none;text-shadow:0 2px 8px rgba(0,0,0,.65);min-width:48px;min-height:48px;justify-content:center}
+  .tk-action small{font-size:11px;font-weight:950}
+  .tk-action.like.on{color:#fe2c55}
+  @media(max-width:640px){.tk-snap,.tk-stage,.tk-stage iframe,.tk-stage video{min-height:68vh}}
+  @media (prefers-reduced-motion: reduce){.tk-tab{transition:none!important}}
   .vid-copy-btn{display:inline-flex;align-items:center;background:rgba(255,255,255,.08);border:2px solid var(--line);color:var(--txt);border-radius:999px;padding:7px 13px;font-weight:900;cursor:pointer;font-family:inherit;font-size:13px}
   .video-card:hover{border-color:rgba(245,179,1,.65)}
   /* ===== En directo + TV + auspiciadores ===== */

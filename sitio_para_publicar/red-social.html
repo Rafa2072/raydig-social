@@ -93,44 +93,52 @@
 
   <div class="layout">
     <main>
-      <section class="card" id="actualidadBox">
-        <h2>📰 Actualidad RAYDIG <span style="color:#b8860b;font-size:14px">· Chile 🇨🇱 · Venezuela 🇻🇪 · Mundo 🌍</span></h2>
-        <div class="wx-row">
-          <div class="wx-chip" id="wxSantiago"><span class="city">🇨🇱 Santiago de Chile</span><br><span class="cond">🌦️ Cargando el tiempo en vivo…</span></div>
-          <div class="wx-chip" id="wxCaracas"><span class="city">🇻🇪 Caracas</span><br><span class="cond">🌦️ Cargando el tiempo en vivo…</span></div>
+<section class="card" id="videosBox">
+        <h2>🎬 RAYDIG Videos <span style="color:#b8860b;font-size:14px">· de todas las redes 🌍</span></h2>
+        <p style="font-size:13px;font-weight:800;color:var(--txt-2);margin:0 0 12px;line-height:1.55">📺 Mira videos compartidos por la comunidad desde YouTube, Vimeo y archivos MP4. 🎥 **Sube el tuyo** con el botón 📸 del muro o pegando su enlace 🔗… ¡y gana seguidores! 👥🔥</p>
+        <div class="row" style="justify-content:space-between;margin-bottom:10px">
+          <span id="vidLiveClock" class="live-badge">● ACTUALIZANDO CADA SEGUNDO</span>
+          <a class="btn" id="vidInviteWa" href="#" target="_blank" rel="noopener" style="text-decoration:none;padding:9px 15px;font-size:14px">📣 Invitar a todo el mundo</a>
+        </div>
+        <div class="tk-tabs" role="tablist" aria-label="Feed de videos">
+          <button type="button" class="tk-tab on" data-tktab="para">Para ti</button>
+          <button type="button" class="tk-tab" data-tktab="siguiendo">Siguiendo</button>
+          <button type="button" class="tk-tab" data-tktab="comunidad">Comunidad</button>
         </div>
         <div class="row" style="margin-bottom:8px">
-          <button type="button" class="btn azul" id="wxMine" style="padding:8px 14px;font-size:14px">📍 El tiempo en mi ciudad</button>
-          <span id="wxUpdated" style="font-size:12.5px;font-weight:850;color:#5b7aa0">🔄 Se actualiza solo, en vivo</span>
+          <input class="inp" id="ytSearchBox" maxlength="120" placeholder="🔍 Buscar videos en todo YouTube… (ej: baile en Chile)" style="flex:1">
+          <button type="button" class="btn azul" id="ytSearchBtn" style="padding:11px 16px">Buscar aquí 🔍</button>
+          <a class="btn ghost" id="ytOpenBtn" href="#" target="_blank" rel="noopener" style="text-decoration:none;padding:11px 14px;font-size:13.5px">Abrir en YouTube ↗</a>
         </div>
-        <div id="wxMineBox" class="wx-chip" style="margin-bottom:12px" hidden><span class="city">📍 Mi ciudad</span><br><span class="cond">Toca el botón y permite tu ubicación…</span></div>
-        <h2 style="font-size:18px">🔥 Últimas noticias <span id="newsWhen" style="color:#b8860b;font-size:13px"></span></h2>
-        <div id="rsNews"><div class="empty">📰 Cargando las noticias del día…</div></div>
-        <p style="font-size:12.5px;font-weight:800;color:#5b7aa0;line-height:1.6;margin:12px 0 0">📌 Nuestra redacción RAYDIG publica titulares reales con su fuente cada día. ¿Quieres conversar una noticia? Entra a la sala <b>📰 Actualidad</b> del chat 💬<br>Fuentes para seguir leyendo: <a href="https://www.bbc.com/mundo" target="_blank" rel="noopener">BBC Mundo</a> · <a href="https://www.24horas.cl/" target="_blank" rel="noopener">24 Horas Chile</a> · <a href="https://www.elnacional.com/" target="_blank" rel="noopener">El Nacional Venezuela</a> · <a href="https://cnnespanol.cnn.com/" target="_blank" rel="noopener">CNN Español</a></p>
+        <div class="row" style="margin-bottom:12px" aria-label="Categorías populares en YouTube">
+          <span style="font-weight:950;color:var(--txt-2);font-size:13px">🔥 Tendencias:</span>
+          <button type="button" class="int-chip" data-ytq="videos virales hoy">🔥 Virales</button>
+          <button type="button" class="int-chip" data-ytq="noticias Chile hoy">📰 Noticias Chile</button>
+          <button type="button" class="int-chip" data-ytq="noticias Venezuela hoy">📰 Venezuela</button>
+          <button type="button" class="int-chip" data-ytq="música popular 2026">🎵 Música</button>
+          <button type="button" class="int-chip" data-ytq="deportes goles hoy">⚽ Deportes</button>
+          <button type="button" class="int-chip" data-ytq="comedia videos graciosos">😂 Comedia</button>
+          <button type="button" class="int-chip" data-ytq="baile trending">💃 Baile</button>
+        </div>
+        <p id="ytStatus" style="font-size:13px;font-weight:850;color:var(--txt-2);margin:0 0 4px" aria-live="polite"></p>
+        <div id="ytResults" class="yt-grid" hidden></div>
+        <article class="video-card" id="funnyCard">
+          <div class="video-author">
+            <span class="disc b">😂</span>
+            <div style="flex:1;min-width:0">
+              <div style="font-weight:950;color:#fff">😂 Video divertido del día</div>
+              <div class="video-meta" id="funnyTitle">🎬 Cargando la sorpresa de hoy…</div>
+            </div>
+            <span class="age-badge" style="margin-left:auto">🔥 Hoy</span>
+          </div>
+          <button type="button" class="yt-thumb" id="funnyBtn" aria-label="Reproducir video divertido del día">
+            <img class="yt-thumb" id="funnyThumb" alt="Video divertido del día" loading="lazy">
+          </button>
+          <div class="video-title" style="margin-top:8px">▶️ Toca la miniatura: ¡se reproduce aquí mismo, sin salir de tu red! 🎬💖</div>
+        </article>
+        <div id="rsVideos" class="tk-feed"><div class="empty">🎬 Cargando los videos de la comunidad…</div></div>
       </section>
-      <section class="card" id="liveBox">
-        <h2>🔴 En directo <span class="live-badge">● EN VIVO</span> <span style="color:#b8860b;font-size:14px">· Salas en directo 24/7</span></h2>
-        <p style="font-size:13px;font-weight:800;color:var(--txt-2);margin:0 0 12px;line-height:1.55">📺 El canal oficial de RAYDIG en vivo, las personas conectadas ahora mismo 🟢 y la TV de Chile y el mundo en un solo lugar. Si vas a transmitir, anúncialo en la sala única 💬</p>
-        <div class="live-frame-wrap">
-          <iframe class="video-frame" src="https://www.youtube-nocookie.com/embed/live_stream?channel=UCFx6eH6O03VdEfii8Jd7GrA" title="RAYDIG en vivo en YouTube" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
-        </div>
-        <div id="livePeople" style="display:flex;flex-wrap:wrap;gap:7px;margin:12px 0"></div>
-        <div class="row">
-          <button type="button" class="btn" id="goLiveBtn" style="background:#e11d48;color:#fff;box-shadow:0 4px 0 #881337">🎥 ¡Transmitir en vivo!</button>
-          <a class="btn azul" href="https://studio.youtube.com/channel/UCFx6eH6O03VdEfii8Jd7GrA/live" target="_blank" rel="noopener" style="text-decoration:none">▶️ Abrir YouTube Studio</a>
-        </div>
-        <p class="warn" id="liveMsg" style="margin:8px 0 0"></p>
-        <h3 style="margin:16px 0 8px;color:#fff">📺 TV en vivo · Señales oficiales de Chile y el mundo</h3>
-        <div class="tv-grid">
-          <a class="tv-tile" href="https://www.tvn.cl/" target="_blank" rel="noopener"><b>TVN</b><small>Chile 🇨🇱</small></a>
-          <a class="tv-tile" href="https://www.13.cl/" target="_blank" rel="noopener"><b>Canal 13</b><small>Chile 🇨🇱</small></a>
-          <a class="tv-tile" href="https://www.chilevision.cl/" target="_blank" rel="noopener"><b>Chilevisión</b><small>Chile 🇨🇱</small></a>
-          <a class="tv-tile" href="https://www.mega.cl/" target="_blank" rel="noopener"><b>Mega</b><small>Chile 🇨🇱</small></a>
-          <a class="tv-tile" href="https://www.bbc.com/mundo" target="_blank" rel="noopener"><b>BBC Mundo</b><small>Mundo 🌍</small></a>
-          <a class="tv-tile" href="https://cnnespanol.cnn.com/" target="_blank" rel="noopener"><b>CNN Español</b><small>Mundo 🌍</small></a>
-        </div>
-      </section>
-      <section class="card">
+<section class="card">
         <h2>✍️ Publica algo lindo</h2>
         <div class="row" style="margin-bottom:8px">
           <input class="inp" id="rsName" maxlength="24" placeholder="Tu nombre (ej. Rafael)">
@@ -170,51 +178,11 @@
         </div>
         <p style="font-size:12px;font-weight:800;color:#8aa3c2;margin:6px 0 0">📸 Fotos y 🎥 videos hasta 25 MB · Se publican en tu muro para todo RAYDIG 🌍 · Moderador activo 🛡️</p>
       </section>
-      <section class="card">
+<section class="card" id="muroBox">
         <h2>🏠 Tu muro</h2>
         <div id="rsFeed"><div class="empty">🌍 Cargando publicaciones del mundo…</div></div>
       </section>
-<section class="card" id="videosBox">
-        <h2>🎬 RAYDIG Videos <span style="color:#b8860b;font-size:14px">· de todas las redes 🌍</span></h2>
-        <p style="font-size:13px;font-weight:800;color:var(--txt-2);margin:0 0 12px;line-height:1.55">📺 Mira videos compartidos por la comunidad desde YouTube, Vimeo y archivos MP4. 🎥 **Sube el tuyo** con el botón 📸 del muro o pegando su enlace 🔗… ¡y gana seguidores! 👥🔥</p>
-        <div class="row" style="justify-content:space-between;margin-bottom:10px">
-          <span id="vidLiveClock" class="live-badge">● ACTUALIZANDO CADA SEGUNDO</span>
-          <a class="btn" id="vidInviteWa" href="#" target="_blank" rel="noopener" style="text-decoration:none;padding:9px 15px;font-size:14px">📣 Invitar a todo el mundo</a>
-        </div>
-        <div class="row" style="margin-bottom:8px">
-          <input class="inp" id="ytSearchBox" maxlength="120" placeholder="🔍 Buscar videos en todo YouTube… (ej: baile en Chile)" style="flex:1">
-          <button type="button" class="btn azul" id="ytSearchBtn" style="padding:11px 16px">Buscar aquí 🔍</button>
-          <a class="btn ghost" id="ytOpenBtn" href="#" target="_blank" rel="noopener" style="text-decoration:none;padding:11px 14px;font-size:13.5px">Abrir en YouTube ↗</a>
-        </div>
-        <div class="row" style="margin-bottom:12px" aria-label="Categorías populares en YouTube">
-          <span style="font-weight:950;color:var(--txt-2);font-size:13px">🔥 Tendencias:</span>
-          <button type="button" class="int-chip" data-ytq="videos virales hoy">🔥 Virales</button>
-          <button type="button" class="int-chip" data-ytq="noticias Chile hoy">📰 Noticias Chile</button>
-          <button type="button" class="int-chip" data-ytq="noticias Venezuela hoy">📰 Venezuela</button>
-          <button type="button" class="int-chip" data-ytq="música popular 2026">🎵 Música</button>
-          <button type="button" class="int-chip" data-ytq="deportes goles hoy">⚽ Deportes</button>
-          <button type="button" class="int-chip" data-ytq="comedia videos graciosos">😂 Comedia</button>
-          <button type="button" class="int-chip" data-ytq="baile trending">💃 Baile</button>
-        </div>
-        <p id="ytStatus" style="font-size:13px;font-weight:850;color:var(--txt-2);margin:0 0 4px" aria-live="polite"></p>
-        <div id="ytResults" class="yt-grid" hidden></div>
-        <article class="video-card" id="funnyCard">
-          <div class="video-author">
-            <span class="disc b">😂</span>
-            <div style="flex:1;min-width:0">
-              <div style="font-weight:950;color:#fff">😂 Video divertido del día</div>
-              <div class="video-meta" id="funnyTitle">🎬 Cargando la sorpresa de hoy…</div>
-            </div>
-            <span class="age-badge" style="margin-left:auto">🔥 Hoy</span>
-          </div>
-          <button type="button" class="yt-thumb" id="funnyBtn" aria-label="Reproducir video divertido del día">
-            <img class="yt-thumb" id="funnyThumb" alt="Video divertido del día" loading="lazy">
-          </button>
-          <div class="video-title" style="margin-top:8px">▶️ Toca la miniatura: ¡se reproduce aquí mismo, sin salir de tu red! 🎬💖</div>
-        </article>
-        <div id="rsVideos"><div class="empty">🎬 Cargando los videos de la comunidad…</div></div>
-      </section>
-      <section class="card">
+<section class="card">
         <div style="background:linear-gradient(135deg,#0b2e52,#1263b3);border-radius:16px;padding:16px 18px;margin:-6px -6px 12px;color:#fff">
           <h2 style="color:#ffd75e;margin:0">💬 Sala en vivo única <span id="chatCount" style="color:#fff;font-size:14px;opacity:.9"></span></h2>
           <div style="font-weight:850;font-style:italic;color:#ffe9a8;margin-top:4px">“Somos todos extraños hasta que nos conocemos” 🌍❤️</div>
@@ -236,7 +204,44 @@
         <p class="warn" id="chatWarn" style="margin:6px 0 0"></p>
         <p style="font-size:12.5px;font-weight:800;color:#5b7aa0;margin:6px 0 0;line-height:1.55">🔒 Por tu seguridad: en las salas públicas no se publican teléfonos. Si quieres compartir tu número, hazlo solo por <b>mensaje privado</b> con una persona de tu confianza (toca 💬 en su perfil). 🔞 Nada de contenido íntimo en público: solo en <b>privado entre adultos</b>, con respeto y sin abusar 🛡️</p>
       </section>
-      <section class="card" id="settingsCard">
+<section class="card" id="actualidadBox">
+        <h2>📰 Actualidad RAYDIG <span style="color:#b8860b;font-size:14px">· Chile 🇨🇱 · Venezuela 🇻🇪 · Mundo 🌍</span></h2>
+        <div class="wx-row">
+          <div class="wx-chip" id="wxSantiago"><span class="city">🇨🇱 Santiago de Chile</span><br><span class="cond">🌦️ Cargando el tiempo en vivo…</span></div>
+          <div class="wx-chip" id="wxCaracas"><span class="city">🇻🇪 Caracas</span><br><span class="cond">🌦️ Cargando el tiempo en vivo…</span></div>
+        </div>
+        <div class="row" style="margin-bottom:8px">
+          <button type="button" class="btn azul" id="wxMine" style="padding:8px 14px;font-size:14px">📍 El tiempo en mi ciudad</button>
+          <span id="wxUpdated" style="font-size:12.5px;font-weight:850;color:#5b7aa0">🔄 Se actualiza solo, en vivo</span>
+        </div>
+        <div id="wxMineBox" class="wx-chip" style="margin-bottom:12px" hidden><span class="city">📍 Mi ciudad</span><br><span class="cond">Toca el botón y permite tu ubicación…</span></div>
+        <h2 style="font-size:18px">🔥 Últimas noticias <span id="newsWhen" style="color:#b8860b;font-size:13px"></span></h2>
+        <div id="rsNews"><div class="empty">📰 Cargando las noticias del día…</div></div>
+        <p style="font-size:12.5px;font-weight:800;color:#5b7aa0;line-height:1.6;margin:12px 0 0">📌 Nuestra redacción RAYDIG publica titulares reales con su fuente cada día. ¿Quieres conversar una noticia? Entra a la sala <b>📰 Actualidad</b> del chat 💬<br>Fuentes para seguir leyendo: <a href="https://www.bbc.com/mundo" target="_blank" rel="noopener">BBC Mundo</a> · <a href="https://www.24horas.cl/" target="_blank" rel="noopener">24 Horas Chile</a> · <a href="https://www.elnacional.com/" target="_blank" rel="noopener">El Nacional Venezuela</a> · <a href="https://cnnespanol.cnn.com/" target="_blank" rel="noopener">CNN Español</a></p>
+      </section>
+<section class="card" id="liveBox">
+        <h2>🔴 En directo <span class="live-badge">● EN VIVO</span> <span style="color:#b8860b;font-size:14px">· Salas en directo 24/7</span></h2>
+        <p style="font-size:13px;font-weight:800;color:var(--txt-2);margin:0 0 12px;line-height:1.55">📺 El canal oficial de RAYDIG en vivo, las personas conectadas ahora mismo 🟢 y la TV de Chile y el mundo en un solo lugar. Si vas a transmitir, anúncialo en la sala única 💬</p>
+        <div class="live-frame-wrap">
+          <iframe class="video-frame" src="https://www.youtube-nocookie.com/embed/live_stream?channel=UCFx6eH6O03VdEfii8Jd7GrA" title="RAYDIG en vivo en YouTube" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        </div>
+        <div id="livePeople" style="display:flex;flex-wrap:wrap;gap:7px;margin:12px 0"></div>
+        <div class="row">
+          <button type="button" class="btn" id="goLiveBtn" style="background:#e11d48;color:#fff;box-shadow:0 4px 0 #881337">🎥 ¡Transmitir en vivo!</button>
+          <a class="btn azul" href="https://studio.youtube.com/channel/UCFx6eH6O03VdEfii8Jd7GrA/live" target="_blank" rel="noopener" style="text-decoration:none">▶️ Abrir YouTube Studio</a>
+        </div>
+        <p class="warn" id="liveMsg" style="margin:8px 0 0"></p>
+        <h3 style="margin:16px 0 8px;color:#fff">📺 TV en vivo · Señales oficiales de Chile y el mundo</h3>
+        <div class="tv-grid">
+          <a class="tv-tile" href="https://www.tvn.cl/" target="_blank" rel="noopener"><b>TVN</b><small>Chile 🇨🇱</small></a>
+          <a class="tv-tile" href="https://www.13.cl/" target="_blank" rel="noopener"><b>Canal 13</b><small>Chile 🇨🇱</small></a>
+          <a class="tv-tile" href="https://www.chilevision.cl/" target="_blank" rel="noopener"><b>Chilevisión</b><small>Chile 🇨🇱</small></a>
+          <a class="tv-tile" href="https://www.mega.cl/" target="_blank" rel="noopener"><b>Mega</b><small>Chile 🇨🇱</small></a>
+          <a class="tv-tile" href="https://www.bbc.com/mundo" target="_blank" rel="noopener"><b>BBC Mundo</b><small>Mundo 🌍</small></a>
+          <a class="tv-tile" href="https://cnnespanol.cnn.com/" target="_blank" rel="noopener"><b>CNN Español</b><small>Mundo 🌍</small></a>
+        </div>
+      </section>
+<section class="card" id="settingsCard">
         <h2>⚙️ Configuración de tu perfil</h2>
         <p style="font-size:13px;font-weight:800;color:var(--txt-2);margin:0 0 10px;line-height:1.55">Elige cómo quieres estar en RAYDIG Social 🎛️</p>
         <div class="row" style="margin-bottom:10px" role="group" aria-label="Modo de entrada">
@@ -363,7 +368,7 @@
         <button type="button" class="discover-btn" id="dailyBtn2" style="margin-top:10px">🎁 Recompensa diaria +50 XP</button>
         <p id="xpMsg2" style="font-size:12.5px;font-weight:850;color:#6d28d9;margin:7px 0 0;min-height:16px"></p>
       </section>
-    </main>
+</main>
     <aside>
 <section class="card mini-profile" id="miniProfile">
         <span class="disc w" id="miniAvatar">R</span>
