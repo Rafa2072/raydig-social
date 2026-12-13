@@ -503,6 +503,8 @@
   var onlineIds = {};
   var lastPeopleList = [];
   var peopleExpanded = false;
+  var peopleSearchText = '';
+  var onlyOnline = false;
   var socialChannel = null;
   var presenceTimer = null;
   function isOnline(id){ return !!onlineIds[id]; }
@@ -1080,9 +1082,18 @@
     if(peopleFilter){
       list = list.filter(function(p){ return (p.interests || '').split(',').indexOf(peopleFilter) >= 0; });
     }
+    if(onlyOnline){
+      list = list.filter(function(p){ return isOnline(p.id); });
+    }
+    if(peopleSearchText){
+      var qNorm = peopleSearchText.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      list = list.filter(function(p){
+        return (p.display_name || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').indexOf(qNorm) >= 0;
+      });
+    }
     lastPeopleList = list;
     if(!peopleExpanded) list = list.slice(0, 6);
-    if(!list.length){ box.innerHTML = '<div class="empty">' + (peopleFilter ? '🎯 Todavía no hay personas con ese interés por aquí.<br>¡Comparte tu enlace 💌 y sé la primera conexión! 💖' : '🌍 Todavía no hay más personas conectadas.<br>¡Invita a tus amigos a RAYDIG Social! 💌') + '</div>'; return; }
+    if(!list.length){ box.innerHTML = '<div class="empty">' + ((peopleFilter || onlyOnline || peopleSearchText) ? '🎯 Sin resultados con esa búsqueda/filtro por ahora.<br>Prueba con otro nombre o desactiva “Solo en línea” 🟢' : '🌍 Todavía no hay más personas conectadas.<br>¡Invita a tus amigos a RAYDIG Social! 💌') + '</div>'; return; }
     box.innerHTML = list.map(function(p){
       var following = !!myFollows[p.id];
       var isPrivate = p.visibility === 'privado';
@@ -1775,6 +1786,18 @@
       if(el && el.tagName === 'A') el.href = map[id];
     });
   })();
+  var pSearchTimer = null;
+  var peopleSearchEl = document.getElementById('peopleSearch');
+  if(peopleSearchEl) peopleSearchEl.addEventListener('input', function(){
+    clearTimeout(pSearchTimer);
+    pSearchTimer = setTimeout(function(){ peopleSearchText = peopleSearchEl.value.trim(); loadPeople(); }, 450);
+  });
+  var onlineOnlyBtn = document.getElementById('onlineOnlyBtn');
+  if(onlineOnlyBtn) onlineOnlyBtn.addEventListener('click', function(){
+    onlyOnline = !onlyOnline;
+    onlineOnlyBtn.classList.toggle('on', onlyOnline);
+    loadPeople();
+  });
   document.getElementById('discoverBtn').addEventListener('click', function(){
     var list = (lastPeopleList || []).filter(function(p){ return p.id !== (me && me.id); });
     if(!list.length){ xpToast('🌍 Todavía no hay más personas. ¡Invita a tus amigos con tu enlace 💌!'); return; }

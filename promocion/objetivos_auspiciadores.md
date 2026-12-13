@@ -27,6 +27,9 @@ Orden sugerido: primero pymes locales y academias (deciden rápido), luego tiend
 | 2026-12-13 | Teachme | 1 Academias | contacto@teachme.cl | ENVIADA (verificado en Enviados de Gmail) | |
 | 2026-12-13 | Weplay | 3 Gaming | servicioalcliente@weplay.cl | ENVIADA (verificado en Enviados de Gmail) | |
 | 2026-12-13 | Lazzy Coffee | 2 Cafés | lazzycoffeechile@gmail.com | ENVIADA (verificado en Enviados de Gmail) | |
+| 2026-12-13 | Teachme | Invitación RAYDIG Social (lanzamiento) | contacto@teachme.cl | ENVIADA 15:14 (verificado en Enviados) | |
+| 2026-12-13 | Weplay | Invitación RAYDIG Social (lanzamiento) | servicioalcliente@weplay.cl | ENVIADA 15:14 (verificado en Enviados) | |
+| 2026-12-13 | Lazzy Coffee | Invitación RAYDIG Social (lanzamiento) | lazzycoffeechile@gmail.com | ENVIADA 15:14 (verificado en Enviados) | |
 | | Café Altura | 2 Cafés | web cafealtura.cl | | |
 | | Desafío Latam | 1 Academias | form B2B | | |
 
