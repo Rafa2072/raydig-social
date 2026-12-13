@@ -1058,20 +1058,26 @@ function xpToast(msg){
   /* ===== Reels estilo Instagram: todos los videos en vertical 🎬 ===== */
   var reelsObserver = null; var reelsOpenState = false;
   async function reelItemsBuild(){
-    var comm = []; var yt = [];
-    try{
-      var cres = sb ? await sb.from('social_posts').select('*').order('created_at', { ascending: false }).limit(60) : { data: [] };
-      (cres.data || []).filter(function(p){ return (p.media_type === 'video' || !!p.video_url) && (!p.is_adult || adultOk()); }).slice(0, 12).forEach(function(p){
-        var src = (p.media_type === 'video' && p.media_url) ? p.media_url : (p.video_url || '');
-        if(!src) return;
-        var isFile = /\.mp4(\?|$)/i.test(src) || /\.webm(\?|$)/i.test(src) || (p.media_type === 'video' && !!p.media_url);
-        comm.push({ kind: isFile ? 'file' : 'embed', src: src, postId: p.id, authorId: p.author, title: String(p.body || 'Video de la comunidad').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 130), author: p.author_name || 'Comunidad', country: p.country || '', color: p.color || 'w', avatar_emoji: (typeof avatarMap !== 'undefined' && avatarMap[p.author]) || '', avatar_url: (typeof avatarUrlMap !== 'undefined' && avatarUrlMap[p.author]) || '' });
-      });
-    }catch(e){}
-    try{
-      var mix = await algoMixItems();
-      (mix || []).slice(0, 8).forEach(function(it){ yt.push({ kind: 'embed', src: 'https://www.youtube-nocookie.com/embed/' + it.vid + '?autoplay=1', vid: it.vid, title: it.title, author: it.author || 'YouTube', country: '', color: 'w', avatar_emoji: '', avatar_url: '' }); });
-    }catch(e){}
+    var parts = { comm: [], yt: [] };
+    var pComm = (async function(){
+      try{
+        var cres = sb ? await sb.from('social_posts').select('*').order('created_at', { ascending: false }).limit(60) : { data: [] };
+        parts.comm = (cres.data || []).filter(function(p){ return (p.media_type === 'video' || !!p.video_url) && (!p.is_adult || adultOk()); }).slice(0, 12).map(function(p){
+          var src = (p.media_type === 'video' && p.media_url) ? p.media_url : (p.video_url || '');
+          if(!src) return null;
+          var isFile = /\.mp4(\?|$)/i.test(src) || /\.webm(\?|$)/i.test(src) || (p.media_type === 'video' && !!p.media_url);
+          return { kind: isFile ? 'file' : 'embed', src: src, postId: p.id, authorId: p.author, title: String(p.body || 'Video de la comunidad').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 130), author: p.author_name || 'Comunidad', country: p.country || '', color: p.color || 'w', avatar_emoji: (typeof avatarMap !== 'undefined' && avatarMap[p.author]) || '', avatar_url: (typeof avatarUrlMap !== 'undefined' && avatarUrlMap[p.author]) || '' };
+        }).filter(function(x){ return !!x; });
+      }catch(e){}
+    })();
+    var pYt = (async function(){
+      try{
+        var mix = await algoMixItems();
+        parts.yt = (mix || []).slice(0, 8).map(function(it){ return { kind: 'embed', src: 'https://www.youtube-nocookie.com/embed/' + it.vid + '?autoplay=1', vid: it.vid, title: it.title, author: it.author || 'YouTube', country: '', color: 'w', avatar_emoji: '', avatar_url: '' }; });
+      }catch(e){}
+    })();
+    try{ await Promise.race([Promise.allSettled([pComm, pYt]), new Promise(function(r){ setTimeout(r, 9000); })]); }catch(e){}
+    var comm = parts.comm; var yt = parts.yt;
     var mixed = []; var ci = 0; var yi = 0;
     while(ci < comm.length || yi < yt.length){
       if(yi < yt.length) mixed.push(yt[yi++]);
@@ -1167,7 +1173,7 @@ function xpToast(msg){
     if(!reelsOpenState) return;
     feed.innerHTML = '';
     if(!items.length){ feed.innerHTML = '<div class="reels-empty">🎬 Todavía no hay videos para tus Reels.<br>¡Sube el tuyo desde 📷 y sé la primera estrella! 🌟</div>'; return; }
-    items.forEach(function(it){ feed.appendChild(reelEl(it)); });
+    items.forEach(function(it){ try{ feed.appendChild(reelEl(it)); }catch(e){} });
     if(reelsObserver) reelsObserver.disconnect();
     reelsObserver = new IntersectionObserver(function(entries){
       entries.forEach(function(en){
@@ -1488,8 +1494,10 @@ function xpToast(msg){
         try{ document.getElementById('rsCount').textContent = 280 - body.value.length; }catch(e){}
         body.dispatchEvent(new Event('input', { bubbles: true }));
       }
-      body.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      body.scrollIntoView({ behavior: 'auto', block: 'center' });
+      body.focus();
       setTimeout(function(){ body.focus(); }, 450);
+      setTimeout(function(){ body.focus(); }, 950);
     }
   }
   async function loadComments(postId){
@@ -2982,7 +2990,7 @@ function xpToast(msg){
   async function algoFetchQuery(q){
     for(var i = 0; i < PIPE_API.length; i++){
       try{
-        var data = await ytFetchTimeout(PIPE_API[i] + '/search?q=' + encodeURIComponent(q) + '&filter=videos', 7000);
+        var data = await ytFetchTimeout(PIPE_API[i] + '/search?q=' + encodeURIComponent(q) + '&filter=videos', 4000);
         if(data && Array.isArray(data.items) && data.items.length){
           var out = [];
           data.items.forEach(function(it){
@@ -3315,7 +3323,7 @@ function xpToast(msg){
     var items = null;
     for(var i = 0; i < PIPE_API.length && !items; i++){
       try {
-        var data = await ytFetchTimeout(PIPE_API[i] + '/search?q=' + encodeURIComponent(q) + '&filter=videos', 7000);
+        var data = await ytFetchTimeout(PIPE_API[i] + '/search?q=' + encodeURIComponent(q) + '&filter=videos', 4000);
         if(data && Array.isArray(data.items) && data.items.length) items = data.items;
       } catch(e) {}
     }

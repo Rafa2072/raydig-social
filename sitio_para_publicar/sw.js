@@ -1,5 +1,5 @@
 ﻿/* Rafamatico â€” Service Worker: la app funciona offline tras la primera visita */
-const CACHE = 'rafamatico-v103';
+const CACHE = 'rafamatico-v108';
 const ARCHIVOS = [
   './',
   './Rafamatico.html',
@@ -30,6 +30,9 @@ const ARCHIVOS = [
   './audio/sesion-tension-es.mp3', './audio/sesion-tension-en.mp3'
 ];
 self.addEventListener('install', (e) => {
+  /* Actualizacion inmediata: los botones nuevos funcionan al instante.
+     Las partidas abiertas siguen con su codigo en memoria, sin recargar. */
+  self.skipWaiting();
   e.waitUntil(
     /* Sin skipWaiting: la version nueva espera en segundo plano y jamas interrumpe partidas en curso. */
     caches.open(CACHE).then((c) => c.addAll(ARCHIVOS))
@@ -47,6 +50,11 @@ self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || url.origin !== self.location.origin) return;
   /* Las paginas (navigate) cargan SIEMPRE directo de la red: el SW jamas puede romper la apertura en el celular. */
   if (e.request.mode === 'navigate') return;
+  /* JS/CSS/manifests: red primero para que cada arreglo se vea al instante */
+  if (/\.(js|css|webmanifest)$/.test(url.pathname)) {
+    e.respondWith(fetch(e.request).then((resp) => { const copy = resp.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy)).catch(() => {}); return resp; }).catch(() => caches.match(e.request, { ignoreSearch: true })));
+    return;
+  }
   e.respondWith(
     caches.match(e.request, { ignoreSearch: true }).then((cached) => {
       const fetched = fetch(e.request).then((resp) => {
