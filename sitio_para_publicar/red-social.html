@@ -252,14 +252,26 @@
           <button type="button" class="btn azul" id="iceBtn" style="padding:9px 15px;font-size:14px">🤖 Rompehielo IA</button>
           <span id="iceTxt" style="font-size:13.5px;font-weight:850;color:#5b7aa0">¿Sin qué decir? Toca y te lo escribo yo ✨</span>
         </div>
+        <div class="express-bar">
+          <span id="expressAvatar"></span>
+          <button type="button" class="composer-pill" id="expressPill">¿Qué quieres expresar al mundo? 💖</button>
+        </div>
+        <div class="express-moods" aria-label="Ánimo para tu mensaje">
+          <button type="button" data-mood="😊 Feliz — ">😊 Feliz</button>
+          <button type="button" data-mood="🙏 Agradecido/a — ">🙏 Agradecido</button>
+          <button type="button" data-mood="💡 Idea — ">💡 Idea</button>
+          <button type="button" data-mood="🎉 Celebrando — ">🎉 Celebrando</button>
+          <button type="button" data-mood="🌍 Saludos desde mi tierra — ">🌍 Desde mi tierra</button>
+        </div>
         <div id="chatMsgs" style="height:340px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:4px 2px"></div>
-        <div class="row wa-inputbar" style="margin-top:10px">
+          <div id="chatReplyBar" class="reply-bar" hidden><span id="chatReplyText" style="flex:1"></span><button type="button" class="wa-iconbtn" id="chatReplyCancel" aria-label="Cancelar respuesta">✕</button></div>
+      <div class="row wa-inputbar" style="margin-top:10px">
           <input type="file" id="chatMediaFile" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/heif,image/heic,video/mp4,video/webm,video/quicktime" hidden>
           <button type="button" class="wa-iconbtn" id="chatEmojiBtn" aria-label="Emojis">😊</button>
         <button type="button" class="wa-iconbtn" id="chatGifBtn" aria-label="GIFs y stickers">🎞️</button>
         <button type="button" class="btn ghost" id="chatAttachBtn" title="Subir foto o video" style="padding:11px 14px">📸</button>
         <button type="button" class="btn ghost" id="chatMicBtn" title="Mantén presionado para hablar" aria-label="Grabar nota de voz en la sala" style="padding:11px 13px">🎙️</button>
-          <input class="inp" id="chatInput" maxlength="160" placeholder="Saluda al mundo… (usa tu nombre de arriba) 🌍" style="flex:1">
+          <input class="inp" id="chatInput" maxlength="500" placeholder="Saluda al mundo… (usa tu nombre de arriba) 🌍" style="flex:1">
           <button class="btn" id="chatSend" type="button" style="display:none">Enviar 💬</button>
         </div>
                     <div id="chatEmojiBar" class="wa-emojibar" hidden></div>

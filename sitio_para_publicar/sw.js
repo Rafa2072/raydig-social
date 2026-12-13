@@ -1,5 +1,5 @@
 ﻿/* Rafamatico â€” Service Worker: la app funciona offline tras la primera visita */
-const CACHE = 'rafamatico-v109';
+const CACHE = 'rafamatico-v110';
 const ARCHIVOS = [
   './',
   './Rafamatico.html',

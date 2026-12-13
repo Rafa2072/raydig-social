@@ -24,7 +24,7 @@
     return m.some(function(x){ return x.replace(/\D/g,'').length >= 8; });
   }
   function rich(s){
-    return esc(censor(s)).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer" style="color:#1263b3;font-weight:900;text-decoration:underline">$1</a>');
+    return esc(censor(s)).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer" style="color:#1263b3;font-weight:900;text-decoration:underline">$1</a>').replace(/(^|\s)#([\wÁÉÍÓÚñáéíóú]+)/g, '$1<span class="hashtag">#$2</span>');
   }
   var ROOMS = {
     social: { name: '🌍 Todos juntos', note: '🌍 <b>Todos juntos</b>: un chat para todos y para toda la vida 💖 Conoce gente del mundo entero. 🔒 Teléfonos solo por <b>mensaje privado</b>.' },
@@ -555,6 +555,8 @@ function xpToast(msg){
     var res = await sb.from('sala_messages').select('*').eq('room', currentRoom).order('created_at', { ascending: false }).limit(60);
     if(res.error || !res.data){ box.innerHTML = '<div class="empty">💬 “Todos somos desconocidos, hasta que nace una bonita amistad” ❤️<br>¡Saluda tú primero y haz tu primer amigo! 🌍</div>'; return; }
     var rows = res.data.slice().reverse();
+    var msgById = {}; rows.forEach(function(r){ msgById[r.id] = r; });
+    var replyCounts = {}; rows.forEach(function(r){ if(r.reply_to) replyCounts[r.reply_to] = (replyCounts[r.reply_to] || 0) + 1; });
     if(!rows.length){ box.innerHTML = '<div class="empty">💬 “Todos somos desconocidos, hasta que nace una bonita amistad” ❤️<br>¡Saluda tú primero y haz tu primer amigo! 🌍</div>'; return; }
     var REACT_EMOJIS = ['❤️','🔥','👏','😮','🎉'];
     var reactCounts = {}, reactMine = {};
@@ -577,13 +579,23 @@ function xpToast(msg){
         var k = m.id + '|' + e;
         return '<button type="button" class="react-btn' + (reactMine[k] ? ' on' : '') + '" data-reactmsg="' + m.id + '" data-reactemoji="' + e + '">' + e + (reactCounts[k] ? ' ' + reactCounts[k] : '') + '</button>';
       }).join('') + '</div>';
-      return '<div class="chat-msg" style="display:flex;gap:8px;align-self:' + (mine ? 'flex-end' : 'flex-start') + ';max-width:88%">' +
+      var quoteHtml = '';
+      if(m.reply_to && msgById[m.reply_to]){
+        var pm = msgById[m.reply_to];
+        var pTxt = String(pm.body || (pm.media_type === 'video' ? '🎬 Video' : '📸 Foto')).replace(/\s+/g, ' ').trim().slice(0, 90);
+        quoteHtml = '<div class="reply-quote" data-quoteTo="' + m.reply_to + '" title="Ver mensaje original"><span class="rq-author">' + esc(flag(pm.country) + censor(pm.sender_name || 'Alguien')) + '</span><br>' + esc(pTxt) + '</div>';
+      } else if(m.reply_to){
+        quoteHtml = '<div class="reply-quote"><span class="rq-author">💬 Respuesta</span><br><span style="opacity:.85">a un mensaje anterior</span></div>';
+      }
+      var myActs = mine ? '<button type="button" class="chat-act" data-editmsg="' + m.id + '">✏️ Editar</button><button type="button" class="chat-act" data-delmsg="' + m.id + '">🗑️ Borrar</button>' : '';
+      var actsHtml = '<div class="chat-actions"><button type="button" class="chat-act" data-replymsg="' + m.id + '" data-replyname="' + esc(censor(m.sender_name || 'Alguien')) + '">💬 Responder' + (replyCounts[m.id] ? ' · ' + replyCounts[m.id] : '') + '</button>' + myActs + '</div>';
+      return '<div class="chat-msg" id="msg-' + m.id + '" style="display:flex;gap:8px;align-self:' + (mine ? 'flex-end' : 'flex-start') + ';max-width:88%">' +
         (mine ? '' : disc(m.color, m.sender_name, avatarMap[m.sender], avatarUrlMap[m.sender])) +
         '<div style="border-radius:16px;padding:9px 13px;' + bg + (mine ? '' : ';color:#f5f0ff') + '">' +
         (mine
           ? '<div style="font-size:11px;font-weight:850;color:rgba(255,255,255,.85);text-align:right">' + when(m.created_at) + ' ✓✓</div>'
           : '<div style="font-size:12px;font-weight:950;color:#c4b5fd">' + esc(flag(m.country) + censor(m.sender_name)) + ' · 🌍 · <span style="color:#8aa3c2;font-weight:800">' + when(m.created_at) + '</span></div>') +
-        '<div style="font-weight:650;line-height:1.45;word-break:break-word">' + rich(m.body || '') + '</div>' + mediaHtml2 + reacts +
+        quoteHtml + '<div class="msg-body" style="font-weight:650;line-height:1.45;word-break:break-word">' + rich(m.body || '') + '</div>' + mediaHtml2 + actsHtml + reacts +
         '</div></div>';
     }).join('');
     box.querySelectorAll('[data-reactmsg]').forEach(function(b){
@@ -600,6 +612,59 @@ function xpToast(msg){
       });
     });
     renderRoomEvents();
+    box.querySelectorAll('[data-replymsg]').forEach(function(b){
+      b.addEventListener('click', function(){
+        salaReplyTo = +b.dataset.replymsg;
+        var rt = document.getElementById('chatReplyText');
+        if(rt) rt.innerHTML = '💬 Respondiendo a <b>' + esc(b.dataset.replyname || 'la sala') + '</b> — escribe tu respuesta abajo';
+        var rb = document.getElementById('chatReplyBar'); if(rb) rb.hidden = false;
+        var ci = document.getElementById('chatInput'); if(ci){ ci.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(function(){ ci.focus(); }, 350); }
+      });
+    });
+    box.querySelectorAll('[data-quoteTo]').forEach(function(q){
+      q.addEventListener('click', function(){
+        var t = document.getElementById('msg-' + q.dataset.quoteTo);
+        if(t){ t.scrollIntoView({ behavior: 'smooth', block: 'center' }); t.classList.add('flash'); setTimeout(function(){ t.classList.remove('flash'); }, 2200); }
+      });
+    });
+    box.querySelectorAll('[data-delmsg]').forEach(function(b){
+      b.addEventListener('click', async function(){
+        if(!confirm('🗑️ ¿Borrar este mensaje? Desaparecerá para toda la sala.')) return;
+        var rDel = await sb.from('sala_messages').delete().eq('id', +b.dataset.delmsg).eq('sender', me.id);
+        if(rDel.error){ xpToast('😅 ' + rDel.error.message); return; }
+        xpToast('🗑️ Mensaje borrado');
+        loadChat();
+      });
+    });
+    box.querySelectorAll('[data-editmsg]').forEach(function(b){
+      b.addEventListener('click', function(){
+        var wrapMsg = b.closest('.chat-msg');
+        var bodyElx = wrapMsg ? wrapMsg.querySelector('.msg-body') : null;
+        if(!bodyElx || wrapMsg.querySelector('.msg-edit-area')) return;
+        var original = bodyElx.textContent || '';
+        bodyElx.innerHTML = '';
+        var ta = document.createElement('textarea');
+        ta.className = 'msg-edit-area'; ta.maxLength = 500; ta.rows = 3; ta.value = original;
+        var rowB = document.createElement('div'); rowB.style.cssText = 'display:flex;gap:7px;margin-top:7px;flex-wrap:wrap';
+        var saveB = document.createElement('button'); saveB.type = 'button'; saveB.className = 'happy-btn'; saveB.textContent = '💾 Guardar';
+        var cancelB = document.createElement('button'); cancelB.type = 'button'; cancelB.className = 'happy-btn alt'; cancelB.textContent = 'Cancelar';
+        rowB.appendChild(saveB); rowB.appendChild(cancelB);
+        bodyElx.appendChild(ta); bodyElx.appendChild(rowB);
+        ta.focus();
+        cancelB.addEventListener('click', function(){ loadChat(); });
+        saveB.addEventListener('click', async function(){
+          var nt = ta.value.trim();
+          if(!nt){ xpToast('✍️ Escribe algo o cancela.'); return; }
+          var warnTmp = document.getElementById('chatWarn');
+          if(!modCheckSend(warnTmp, nt, false)) return;
+          saveB.disabled = true;
+          var rEd = await sb.from('sala_messages').update({ body: nt }).eq('id', +b.dataset.editmsg).eq('sender', me.id);
+          if(rEd.error){ saveB.disabled = false; xpToast('😅 No se pudo editar: ' + rEd.error.message); return; }
+          xpToast('✏️ Mensaje actualizado 💖');
+          loadChat();
+        });
+      });
+    });
     box.scrollTop = box.scrollHeight;
     var cc = document.getElementById('chatCount');
     if(cc) cc.textContent = '· ' + rows.length + ' mensajes';
@@ -612,6 +677,7 @@ function xpToast(msg){
     'Comparte tu momento, una idea o una risa 💬'
   ];
   var salaPhraseIdx = 0;
+  var salaReplyTo = null;
   function salaPlaceholderText(){
     var nm = '';
     try{ nm = ((nameInp && nameInp.value) || localStorage.getItem('raydig_social_name') || '').trim(); }catch(e){}
@@ -630,6 +696,8 @@ function xpToast(msg){
   }, 5200);
   salaRotatePlaceholder();
   if(nameInp) nameInp.addEventListener('input', function(){ salaPhraseIdx = 0; salaRotatePlaceholder(); });
+  var chatReplyCancelEl = document.getElementById('chatReplyCancel');
+  if(chatReplyCancelEl) chatReplyCancelEl.addEventListener('click', function(){ salaReplyTo = null; var rb3 = document.getElementById('chatReplyBar'); if(rb3) rb3.hidden = true; });
   async function sendChat(){
     var inp = document.getElementById('chatInput');
     var warn = document.getElementById('chatWarn');
@@ -643,12 +711,13 @@ function xpToast(msg){
     var res = await sb.from('sala_messages').insert({
       room: currentRoom, sender: me.id, sender_name: nm,
       country: document.getElementById('rsCountry').value || '',
-      color: myColor, body: txt
+      color: myColor, body: txt, reply_to: salaReplyTo || null
     });
     if(res.error){ warn.textContent = '😅 No se pudo enviar: ' + res.error.message; return; }
     inp.value = '';
     var sbR = document.getElementById('chatSend'); if(sbR) sbR.style.display = 'none';
     var mbR = document.getElementById('chatMicBtn'); if(mbR) mbR.style.display = '';
+    salaReplyTo = null; var rb2 = document.getElementById('chatReplyBar'); if(rb2) rb2.hidden = true;
     xpAdd(5); missionDone('msg', 1);
     loadChat(); loadHot();
   }
@@ -1316,6 +1385,22 @@ function xpToast(msg){
     });
   });
   updateComposerPrompt();
+  var expressPillEl = document.getElementById('expressPill');
+  if(expressPillEl) expressPillEl.addEventListener('click', function(){
+    var ci = document.getElementById('chatInput');
+    if(ci){ ci.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(function(){ ci.focus(); }, 400); }
+  });
+  document.querySelectorAll('[data-mood]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var ci = document.getElementById('chatInput');
+      if(!ci) return;
+      var mood = b.dataset.mood || '';
+      if(ci.value.indexOf(mood) !== 0) ci.value = mood + ci.value;
+      ci.dispatchEvent(new Event('input', { bubbles: true }));
+      ci.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(function(){ ci.focus(); }, 400);
+    });
+  });
   /* ===== Auspiciadores: audiencia real desde el backend ===== */
   async function loadSponsorStats(){
     var el = document.getElementById('sponsorStats');
@@ -1489,6 +1574,16 @@ function xpToast(msg){
     var first = nm ? nm.split(/\s+/)[0] : '';
     if(pill) pill.textContent = (first ? '¿En qué piensas hoy, ' + first + '? ' : '¿En qué piensas hoy? ') + 'Cuéntale algo lindo a tu familia de RAYDIG 💖';
     if(av) av.innerHTML = disc((typeof myColor !== 'undefined' ? myColor : 'w'), nm || 'Tú', myAvatarEmoji(), myAvatarUrl());
+    updateExpressBar();
+  }
+  function updateExpressBar(){
+    var av = document.getElementById('expressAvatar');
+    var pill = document.getElementById('expressPill');
+    var nm = '';
+    try{ nm = ((nameInp && nameInp.value) || localStorage.getItem('raydig_social_name') || '').trim(); }catch(e){}
+    var first = nm ? nm.split(/\s+/)[0] : '';
+    if(av) av.innerHTML = disc((typeof myColor !== 'undefined' ? myColor : 'w'), nm || 'Tú', myAvatarEmoji(), myAvatarUrl());
+    if(pill) pill.textContent = (first ? '¿Qué quieres expresar al mundo, ' + first + '? ' : '¿Qué quieres expresar al mundo? ') + '💖';
   }
   function composerFocus(prefijo){
     var body = document.getElementById('rsBody');
@@ -1941,6 +2036,7 @@ function xpToast(msg){
     /* La sala principal es tu casa 🏠 y eliges la comunidad que quieras 🧭 */
     if(!ROOMS[room]) room = 'social';
     currentRoom = room;
+    salaReplyTo = null; var rbRoom = document.getElementById('chatReplyBar'); if(rbRoom) rbRoom.hidden = true;
     document.querySelectorAll('[data-roomdir]').forEach(function(b){
       b.classList.toggle('on', b.dataset.roomdir === room);
     });
@@ -4054,3 +4150,4 @@ function xpToast(msg){
     document.getElementById('rsFeed').innerHTML = '<div class="empty">😅 No se pudo conectar con la red social. Revisa tu conexión e inténtalo de nuevo.</div>';
   });
 })();
+
