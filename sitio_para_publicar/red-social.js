@@ -2218,6 +2218,21 @@ function xpToast(msg){
       modal.onclick = function(e){ if(e.target === modal) done(false); };
     });
   }
+  async function downscaleImage(file, maxSide){
+    maxSide = maxSide || 1600;
+    var bitmap = null;
+    try{ bitmap = await createImageBitmap(file); }catch(e){ return file; }
+    var w = bitmap.width; var h = bitmap.height;
+    var scale = Math.min(1, maxSide / Math.max(w, h));
+    if(scale >= 1){ try{ bitmap.close(); }catch(e){} return file; }
+    var cv = document.createElement('canvas');
+    cv.width = Math.max(1, Math.round(w * scale)); cv.height = Math.max(1, Math.round(h * scale));
+    cv.getContext('2d').drawImage(bitmap, 0, 0, cv.width, cv.height);
+    try{ bitmap.close(); }catch(e){}
+    var blob = await new Promise(function(res){ cv.toBlob(res, 'image/jpeg', 0.85); });
+    if(!blob) return file;
+    try{ return new File([blob], 'foto.jpg', { type: 'image/jpeg' }); }catch(e){ return blob; }
+  }
   document.getElementById('rsPost').addEventListener('click', async function(){
     var warn = document.getElementById('rsWarn');
     var body = bodyEl.value.trim();
@@ -2251,6 +2266,9 @@ function xpToast(msg){
     if(rsMediaFileObj){
       var ext = (String(rsMediaFileObj.name).split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
       var mpath = me.id + '/' + Date.now() + '.' + ext;
+      if(rsMediaFileObj && rsMediaFileObj.type.indexOf('image/') === 0 && rsMediaFileObj.type !== 'image/gif'){
+        try{ rsMediaFileObj = await downscaleImage(rsMediaFileObj, 1600); }catch(e){}
+      }
       var up = await sb.storage.from('social-media').upload(mpath, rsMediaFileObj, { contentType: rsMediaFileObj.type || undefined, upsert: false });
       if(up.error){ warn.textContent = '😅 No se pudo subir tu archivo: ' + up.error.message; return; }
       mediaUrl = sb.storage.from('social-media').getPublicUrl(mpath).data.publicUrl;
@@ -2587,6 +2605,9 @@ function xpToast(msg){
     var isImg = f.type.indexOf('image/') === 0;
     if(!isVid && !isImg){ if(warn) warn.textContent = '📸 Elige una foto o un video válido.'; return; }
     if(f.size > 25 * 1024 * 1024){ if(warn) warn.textContent = '📸 Tu archivo supera 25 MB.'; return; }
+    if(f && !isVid && f.type.indexOf('image/') === 0 && f.type !== 'image/gif'){
+      try{ f = await downscaleImage(f, 1280); }catch(e){}
+    }
     if(warn) warn.textContent = '📸 Subiendo tu historia…';
     var ext = (String(f.name).split('.').pop() || (isVid ? 'mp4' : 'jpg')).toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
     var spath = me.id + '/story-' + Date.now() + '.' + ext;
