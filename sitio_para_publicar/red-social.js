@@ -548,6 +548,7 @@
   var peopleExpanded = false;
   var peopleSearchText = '';
   var onlyOnline = false;
+  var realOnly = false;
   var socialChannel = null;
   var presenceTimer = null;
   function isOnline(id){ return !!onlineIds[id]; }
@@ -1272,6 +1273,9 @@
     if(onlyOnline){
       list = list.filter(function(p){ return isOnline(p.id); });
     }
+    if(realOnly){
+      list = list.filter(function(p){ return p.registered && isOnline(p.id); });
+    }
     if(peopleSearchText){
       var qNorm = peopleSearchText.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
       list = list.filter(function(p){
@@ -1280,7 +1284,7 @@
     }
     lastPeopleList = list;
     if(!peopleExpanded) list = list.slice(0, 6);
-    if(!list.length){ box.innerHTML = '<div class="empty">' + ((peopleFilter || onlyOnline || peopleSearchText) ? '🎯 Sin resultados con esa búsqueda/filtro por ahora.<br>Prueba con otro nombre o desactiva “Solo en línea” 🟢' : '🌍 Todavía no hay más personas conectadas.<br>¡Invita a tus amigos a RAYDIG Social! 💌') + '</div>'; return; }
+    if(!list.length){ box.innerHTML = '<div class="empty">' + ((peopleFilter || onlyOnline || realOnly || peopleSearchText) ? '🎯 Sin resultados con esa búsqueda/filtro por ahora.<br>Prueba con otro nombre o desactiva “Solo en línea” 🟢' : '🌍 Todavía no hay más personas conectadas.<br>¡Invita a tus amigos a RAYDIG Social! 💌') + '</div>'; return; }
     box.innerHTML = list.map(function(p){
       var following = !!myFollows[p.id];
       var isPrivate = p.visibility === 'privado';
@@ -1427,7 +1431,7 @@
       if(poc) poc.textContent = '🟢 ' + realCount + ' en línea ahora';
       var box = document.getElementById('onlineNow');
       box.innerHTML = '<span class="tag">🟢 ' + realCount + ' en línea ahora · 24/7</span>' +
-        '<span class="who" style="background:#08203c;color:#ffe9a8;border-color:#f5b301">🛡️ Moderador RAYDIG vigilando</span>' + chips.map(function(m){
+        chips.map(function(m){
         return '<span class="who">🟢 ' + esc(flag(m.country) + censor(m.name || displayName())) + esc(officialBadge(m.name || '')) + '</span>';
       }).join('');
       renderStories(chips);
@@ -1980,6 +1984,14 @@
     onlyOnline = !onlyOnline;
     onlineOnlyBtn.classList.toggle('on', onlyOnline);
     loadPeople();
+  });
+  var realOnlyBtn = document.getElementById('realOnlyBtn');
+  if(realOnlyBtn) realOnlyBtn.addEventListener('click', function(){
+    realOnly = !realOnly;
+    realOnlyBtn.classList.toggle('on', realOnly);
+    if(realOnly && !onlyOnline){ onlyOnline = true; if(onlineOnlyBtn) onlineOnlyBtn.classList.toggle('on', true); }
+    loadPeople();
+    xpToast(realOnly ? '✓ Solo gente real conectada: cuentas registradas y en línea ahora 🟢' : '👥 Mostrando a todas las personas otra vez');
   });
   /* Buscador en vivo: escribes la palabra y el video aparece AQUI 🎬 */
   var PIPE_API = ['https://api.piped.private.coffee', 'https://pipedapi.ducks.party', 'https://pipedapi.kavin.rocks'];
