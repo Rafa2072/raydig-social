@@ -2391,7 +2391,7 @@ function xpToast(msg){
     aiBub('bot', r.html, r.publish || '');
   }
   function aiOpen(){
-    document.getElementById('aiPanel').classList.add('show');
+    var aiPanelNow = document.getElementById('aiPanel'); if(!aiPanelNow) return; aiPanelNow.classList.add('show');
     var box = document.getElementById('aiMsgs');
     if(box && !box.children.length){
       aiBub('bot', '🤖 <b>¡Hola, campeón!</b> Soy el <b>Agente IA RAYDIG</b> 💬 Estoy aquí para mejorar tu chat en cada visita: te llevo a la sala correcta, te escribo saludos, resumo la actividad y te doy consejos para hacer amigos 🌍<br><br>👇 Toca una opción o escríbeme lo que necesites.');
@@ -2732,7 +2732,7 @@ function xpToast(msg){
   document.getElementById('igNavRooms').addEventListener('click', function(){ igScroll(document.getElementById('chatMsgs')); });
   document.getElementById('igNavNews').addEventListener('click', function(){ igScroll(document.getElementById('actualidadBox')); });
   document.getElementById('igNavPeople').addEventListener('click', function(){ igScroll(document.getElementById('rsPeople')); });
-  document.getElementById('igNavAi').addEventListener('click', function(){ aiOpen(); });
+  var igNavAiEl = document.getElementById('igNavAi'); if(igNavAiEl) igNavAiEl.addEventListener('click', function(){ aiOpen(); });
   var igReelsBtnEl = document.getElementById('igReelsBtn');
   if(igReelsBtnEl) igReelsBtnEl.addEventListener('click', openReels);
   var topReelsBtnEl = document.getElementById('topReelsBtn');
@@ -3742,11 +3742,11 @@ function xpToast(msg){
       if(box) box.innerHTML = '<span class="city">📍 Mi ciudad</span><br><span class="cond">😅 No se pudo obtener tu ubicación (puedes permitirla en el candado 🔒 del navegador).</span>';
     }, { timeout: 8000 });
   });
-  document.getElementById('aiFab').addEventListener('click', aiOpen);
-  document.getElementById('aiClose').addEventListener('click', function(){ document.getElementById('aiPanel').classList.remove('show'); });
-  document.getElementById('aiPanel').addEventListener('click', function(e){ if(e.target === this) this.classList.remove('show'); });
-  document.getElementById('aiSend').addEventListener('click', function(){ var i = document.getElementById('aiInput'); aiAsk(i.value); i.value=''; });
-  document.getElementById('aiInput').addEventListener('keydown', function(e){ if(e.key === 'Enter'){ aiAsk(this.value); this.value=''; } });
+  var aiFabEl = document.getElementById('aiFab'); if(aiFabEl) aiFabEl.addEventListener('click', aiOpen);
+  var aiCloseEl = document.getElementById('aiClose'); if(aiCloseEl) aiCloseEl.addEventListener('click', function(){ var pA = document.getElementById('aiPanel'); if(pA) pA.classList.remove('show'); });
+  var aiPanelEl = document.getElementById('aiPanel'); if(aiPanelEl) aiPanelEl.addEventListener('click', function(e){ if(e.target === this) this.classList.remove('show'); });
+  var aiSendEl = document.getElementById('aiSend'); if(aiSendEl) aiSendEl.addEventListener('click', function(){ var i = document.getElementById('aiInput'); if(i){ aiAsk(i.value); i.value=''; } });
+  var aiInputEl = document.getElementById('aiInput'); if(aiInputEl) aiInputEl.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ aiAsk(this.value); this.value=''; } });
   document.querySelectorAll('#aiChips button').forEach(function(b){
     b.addEventListener('click', function(){
       var k = b.dataset.aiq;

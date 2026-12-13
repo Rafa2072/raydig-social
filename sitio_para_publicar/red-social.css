@@ -720,3 +720,10 @@
   body:has(.dm-overlay.show) .ai-fab{display:none!important}
   body:has(.reels-overlay.show) .ai-fab{display:none!important}
   body:has(.ai-panel.show) .ai-fab{display:none!important}
+
+  /* ===== Aviso legal legible (v118): tarjeta clara, tinta fuerte ===== */
+  #legalBox{background:#ffffff!important;color:#1f2937!important}
+  #legalBox h2{color:#111827!important}
+  #legalBox p,#legalBox li{color:#374151!important;font-size:15.5px;line-height:1.8!important}
+  #legalBox a{color:#1d4ed8!important;text-decoration:underline;font-weight:800}
+  #legalBox .legal-foot,#legalBox [style*="fcd34d"]{color:#374151!important}
