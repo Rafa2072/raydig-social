@@ -524,3 +524,12 @@
   .welcome-love b{color:#ffd75e}
   .welcome-love span{font-weight:750}
   .welcome-sign{color:#ffd75e;font-weight:950!important}
+
+  /* ===== Messenger pro: voz, escribiendo y sesiones ===== */
+  .dm-bub audio{width:min(260px,68vw);margin-top:6px;display:block}
+  .dm-recbar{display:flex;align-items:center;gap:9px;margin-top:9px;background:rgba(254,44,85,.14);border:1.5px solid rgba(254,44,85,.55);border-radius:14px;padding:8px 10px;font-weight:900;font-size:13px;color:#fff;flex-wrap:wrap}
+  .dm-recdot{width:12px;height:12px;border-radius:50%;background:#fe2c55;flex:0 0 auto}
+  @media (prefers-reduced-motion: no-preference){.dm-recdot{animation:dmPulse 1s ease-in-out infinite}}
+  @keyframes dmPulse{0%,100%{opacity:1}50%{opacity:.3}}
+  .who.clickable{cursor:pointer}
+  .person-ig{cursor:pointer}
