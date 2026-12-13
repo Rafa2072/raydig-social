@@ -586,3 +586,13 @@
   .wa-attach button:hover{border-color:#25d366}
   .dm-bub.dm-match,.chat-msg.dm-match{outline:3px solid #f5b301;outline-offset:2px}
   @media(max-width:640px){.wa-contact-txt b{max-width:104px}.wa-attach{grid-template-columns:repeat(3,1fr)}}
+
+  /* ===== Audio profesional + GIFs (v94) ===== */
+  .voice-wrap{display:inline-flex;align-items:center;gap:7px;margin-top:6px;max-width:100%}
+  .voice-wrap audio{margin-top:0!important}
+  .voice-speed{background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:6px 10px;font-weight:950;font-size:12px;cursor:pointer;font-family:inherit;min-height:34px;flex:0 0 auto}
+  .wa-gifbar{display:flex;gap:8px;flex-wrap:wrap;padding:10px 4px 2px}
+  .wa-gifbar[hidden]{display:none}
+  .wa-gifbar button{background:rgba(255,255,255,.06);border:1.5px solid var(--line);border-radius:16px;padding:6px;cursor:pointer}
+  .wa-gifbar button img{width:64px;height:64px;display:block}
+  .wa-gifbar button:hover{border-color:#25d366}

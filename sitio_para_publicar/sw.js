@@ -1,5 +1,5 @@
 ﻿/* Rafamatico â€” Service Worker: la app funciona offline tras la primera visita */
-const CACHE = 'rafamatico-v93';
+const CACHE = 'rafamatico-v94';
 const ARCHIVOS = [
   './',
   './Rafamatico.html',
@@ -9,7 +9,7 @@ const ARCHIVOS = [
   './red-social.css',
   './red-social.js',
   './perfil-profesional.html',
-  './manifest.webmanifest',
+  './manifest.webmanifest', './manifest-social.webmanifest', './gifs/corazon.svg', './gifs/aplauso.svg', './gifs/risa.svg', './gifs/estrella.svg', './gifs/fuego.svg', './gifs/fiesta.svg',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-180.png',

@@ -1,0 +1,16 @@
+{
+  "name": "RAYDIG Social — Conecta con el mundo entero",
+  "short_name": "RAYDIG",
+  "description": "RAYDIG Social: sala en vivo 24/7, videos, notas de voz, emojis y GIFs con amigos del mundo entero. Gratis, sin anuncios.",
+  "start_url": "red-social.html",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#160b36",
+  "theme_color": "#160b36",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

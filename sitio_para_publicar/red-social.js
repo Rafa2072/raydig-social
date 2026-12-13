@@ -72,7 +72,21 @@
   ];
   function xpDayKey(){ return 'raydig_xpday_' + new Date().toISOString().slice(0,10); }
   function xpGet(){ try{ return parseInt(localStorage.getItem('raydig_xp') || '0', 10) || 0; }catch(e){ return 0; } }
-  function xpToast(msg){
+    var deferredInstallPWA = null;
+  window.addEventListener('beforeinstallprompt', function(e){
+    e.preventDefault(); deferredInstallPWA = e;
+    var bInst = document.getElementById('installAppBtn'); if(bInst) bInst.textContent = '📲 Instalar app RAYDIG';
+  });
+  function installRaydigApp(){
+    if(deferredInstallPWA){ try{ deferredInstallPWA.prompt(); }catch(e){} try{ deferredInstallPWA.userChoice.then(function(){}); }catch(e){} deferredInstallPWA = null; return; }
+    if(/iphone|ipad|ipod/i.test(navigator.userAgent || '')) xpToast('🍎 iPhone: toca Compartir ⬆️ → "Agregar a pantalla de inicio" 📱');
+    else xpToast('🤖 Android: abre Chrome ⋮ → "Instalar app" y queda como WhatsApp 📱');
+  }
+  var installAppBtnEl = document.getElementById('installAppBtn');
+  if(installAppBtnEl) installAppBtnEl.addEventListener('click', installRaydigApp);
+  var installIosBtnEl = document.getElementById('installIosBtn2');
+  if(installIosBtnEl) installIosBtnEl.addEventListener('click', function(){ xpToast('🍎 iPhone: Compartir ⬆️ → "Agregar a pantalla de inicio" 📱 ¡Queda como app!'); });
+function xpToast(msg){
     var t = document.getElementById('xpToast');
     if(!t) return;
     t.textContent = msg;
@@ -374,7 +388,7 @@
     '📢 Recordatorio: los números de teléfono solo se comparten por mensaje privado 🔒 ¡Por tu seguridad!',
     '💌 Invita a tus amigos con tu enlace personal (100% confidencial) y hagan crecer la sala 🌍',
     '🎮 ¿Buscas rival? Anda a la Sala de juego y reta una partida en los juegos de RAYDIG ⚔️',
-    '💬 “Somos todos extraños hasta que nos conocemos” — saluda, preséntate y haz un amigo nuevo hoy ❤️',
+    '💬 “Todos somos desconocidos, hasta que nace una bonita amistad” — saluda, preséntate y haz un amigo nuevo hoy ❤️',
     '🚫 Cero insultos, cero spam: el Moderador vigila 24/7 para una comunidad con buena onda 💛'
   ];
   var modIdx = 0;
@@ -537,9 +551,9 @@
       (avRes.data || []).forEach(function(p){ if(p.avatar_emoji) avatarMap[p.id] = p.avatar_emoji; if(p.avatar_url) avatarUrlMap[p.id] = p.avatar_url; });
     } catch(e) {}
     var res = await sb.from('sala_messages').select('*').eq('room', currentRoom).order('created_at', { ascending: false }).limit(60);
-    if(res.error || !res.data){ box.innerHTML = '<div class="empty">💬 “Somos todos extraños hasta que nos conocemos” ❤️<br>¡Saluda tú primero y haz tu primer amigo! 🌍</div>'; return; }
+    if(res.error || !res.data){ box.innerHTML = '<div class="empty">💬 “Todos somos desconocidos, hasta que nace una bonita amistad” ❤️<br>¡Saluda tú primero y haz tu primer amigo! 🌍</div>'; return; }
     var rows = res.data.slice().reverse();
-    if(!rows.length){ box.innerHTML = '<div class="empty">💬 “Somos todos extraños hasta que nos conocemos” ❤️<br>¡Saluda tú primero y haz tu primer amigo! 🌍</div>'; return; }
+    if(!rows.length){ box.innerHTML = '<div class="empty">💬 “Todos somos desconocidos, hasta que nace una bonita amistad” ❤️<br>¡Saluda tú primero y haz tu primer amigo! 🌍</div>'; return; }
     var REACT_EMOJIS = ['❤️','🔥','👏','😮','🎉'];
     var reactCounts = {}, reactMine = {};
     try{
@@ -556,7 +570,7 @@
       var mediaHtml2 = '';
       if(m.media_url && m.media_type === 'image') mediaHtml2 = '<img class="chat-media-img" src="' + esc(m.media_url) + '" alt="Foto compartida en la sala" loading="lazy">';
       else if(m.media_url && m.media_type === 'video') mediaHtml2 = '<video class="chat-media-img" src="' + esc(m.media_url) + '" controls playsinline preload="metadata"></video>';
-      else if(m.media_url && m.media_type === 'audio') mediaHtml2 = '<audio controls preload="metadata" src="' + esc(m.media_url) + '" style="max-width:250px;width:100%;margin-top:6px"></audio>';
+      else if(m.media_url && m.media_type === 'audio') mediaHtml2 = '<span class="voice-wrap"><audio controls preload="metadata" src="' + esc(m.media_url) + '" style="max-width:230px;width:100%"></audio><button type="button" class="voice-speed" data-vs="1" aria-label="Velocidad de la nota de voz">1×</button></span>';
       var reacts = '<div class="react-row">' + REACT_EMOJIS.map(function(e){
         var k = m.id + '|' + e;
         return '<button type="button" class="react-btn' + (reactMine[k] ? ' on' : '') + '" data-reactmsg="' + m.id + '" data-reactemoji="' + e + '">' + e + (reactCounts[k] ? ' ' + reactCounts[k] : '') + '</button>';
@@ -742,19 +756,19 @@
     if(!me) return;
     var base = location.href.split('?')[0].split('#')[0];
     var url = base + '?invite=' + me.id.slice(0, 8);
-    var texto = '🌍💬 ¡Te invito a RAYDIG Social! “Somos todos extraños hasta que nos conocemos” ❤️ Entra a la sala de chat, haz amigos y mira videos, noticias y juegos gratis 🎬🎮';
+    var texto = '🌍💬 ¡Te invito a RAYDIG Social! “Todos somos desconocidos, hasta que nace una bonita amistad” ❤️ Entra a la sala de chat, haz amigos y mira videos, noticias y juegos gratis 🎬🎮';
     var wa = document.getElementById('invWa'), tg = document.getElementById('invTg');
     if(wa) wa.href = 'https://wa.me/?text=' + encodeURIComponent(texto + ' ' + url);
     if(tg) tg.href = 'https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(texto);
     var chw = document.getElementById('invChainWa');
-    if(chw) chw.href = 'https://wa.me/?text=' + encodeURIComponent('📣💬 ¡Te invito a RAYDIG Social, el chat para todos y para toda la vida! 🌍💖 “Somos todos extraños hasta que nos conocemos” ❤️ Salas en vivo 24/7, noticias 📰, el tiempo 🌦️, juegos ♛ y amigos reales 🧑‍🤝‍🧑 ¡Reenvía este mensaje a TODOS tus amigos y que ellos inviten a los suyos! La cadena nunca se detiene 🚀 Entra aquí: ' + url);
+    if(chw) chw.href = 'https://wa.me/?text=' + encodeURIComponent('📣💬 ¡Te invito a RAYDIG Social, el chat para todos y para toda la vida! 🌍💖 “Todos somos desconocidos, hasta que nace una bonita amistad” ❤️ Salas en vivo 24/7, noticias 📰, el tiempo 🌦️, juegos ♛ y amigos reales 🧑‍🤝‍🧑 ¡Reenvía este mensaje a TODOS tus amigos y que ellos inviten a los suyos! La cadena nunca se detiene 🚀 Entra aquí: ' + url);
     var smInv = document.getElementById('smartInvite');
     if(smInv) smInv.href = 'https://wa.me/?text=' + encodeURIComponent('📣💬 ¡Te invito a RAYDIG Social! 🌍 Esto no es otra red social: es tu nueva vida social ✨ Sala 24/7, videos 🎬, noticias 📰, juegos 🎮 y amigos reales 💖 Entra aquí: ' + url);
     var vwa = document.getElementById('vidInviteWa');
     if(vwa) vwa.href = 'https://wa.me/?text=' + encodeURIComponent('🎬📺 ¡Entra a RAYDIG Videos y a RAYDIG Social! 🔴 Videos en vivo, noticias 📰, el tiempo 🌦️, juegos 🎮 y amigos reales de Chile 🇨🇱, Venezuela 🇻🇪 y el mundo 🌍 ¡Tú también sube tu video y gana seguidores! 👥🔥 Entra aquí: ' + url);
     var hwa = document.getElementById('heroInviteWa'); if(hwa) hwa.href = vwa ? vwa.href : '#';
     /* Compartir en TODAS las redes con tu enlace personal 🌍 */
-    var shareText = '🌍💬 ¡Te invito a RAYDIG Social (RAYDIG™ de Rafael + Dignora 👑)! “Somos todos extraños hasta que nos conocemos” 💖 Sala en vivo 24/7, videos 🎬, noticias 📰, el tiempo 🌦️, juegos 🎮 y amigos reales del mundo entero 🧑‍🤝‍🧑';
+    var shareText = '🌍💬 ¡Te invito a RAYDIG Social (RAYDIG™ de Rafael + Dignora 👑)! “Todos somos desconocidos, hasta que nace una bonita amistad” 💖 Sala en vivo 24/7, videos 🎬, noticias 📰, el tiempo 🌦️, juegos 🎮 y amigos reales del mundo entero 🧑‍🤝‍🧑';
     var shWa = document.getElementById('shWa'), shFb = document.getElementById('shFb'), shX = document.getElementById('shX'), shTg = document.getElementById('shTg'), shMail = document.getElementById('shMail');
     if(shWa) shWa.href = 'https://wa.me/?text=' + encodeURIComponent(shareText + ' ' + url);
     if(shFb) shFb.href = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(url);
@@ -794,7 +808,7 @@
     try{
       if(localStorage.getItem('raydig_invited_by') && !sessionStorage.getItem('raydig_inv_welcome')){
         sessionStorage.setItem('raydig_inv_welcome','1');
-        if(msg) msg.textContent = '💖 ¡Bienvenido/a! Te invitaron a RAYDIG Social. “Somos todos extraños hasta que nos conocemos” 🌍';
+        if(msg) msg.textContent = '💖 ¡Bienvenido/a! Te invitaron a RAYDIG Social. “Todos somos desconocidos, hasta que nace una bonita amistad” 🌍';
       }
     }catch(e){}
   }
@@ -1464,11 +1478,11 @@
     var warn = document.getElementById(target === 'chat' ? 'chatWarn' : 'dmWarn');
     if(!dmPartner){ if(warn) warn.textContent = '💬 Primero abre un mensaje privado con un amigo.'; return; }
     if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined'){ if(warn) warn.textContent = '🎙️ Tu navegador no permite grabar voz aquí. Prueba en Chrome o Edge actualizado.'; return; }
-    try{ dmRecStream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+    try{ dmRecStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } }); }
     catch(e){ if(warn) warn.textContent = '🎙️ Permiso de micrófono denegado. Toca el candado 🔒 de la barra de direcciones y permite el micrófono.'; return; }
     var mime = '';
     ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/mp4'].forEach(function(mm){ if(!mime && MediaRecorder.isTypeSupported(mm)) mime = mm; });
-    try{ dmRecorder = new MediaRecorder(dmRecStream, mime ? { mimeType: mime } : undefined); }
+    try{ dmRecorder = new MediaRecorder(dmRecStream, mime ? { mimeType: mime, audioBitsPerSecond: 128000 } : { audioBitsPerSecond: 128000 }); }
     catch(e){ dmRecCleanupUI(); if(warn) warn.textContent = '🎙️ No pude iniciar la grabadora en este navegador.'; return; }
     dmRecChunks = []; dmRecDiscard = false;
     dmRecorder.ondataavailable = function(ev){ if(ev.data && ev.data.size) dmRecChunks.push(ev.data); };
@@ -1596,7 +1610,7 @@
       .or('and(sender.eq.' + me.id + ',recipient.eq.' + dmPartner + '),and(sender.eq.' + dmPartner + ',recipient.eq.' + me.id + ')')
       .order('created_at', { ascending: true }).limit(120);
     if(res.error || !res.data || !res.data.length){
-      box.innerHTML = '<div class="empty">💬 “Somos todos extraños hasta que nos conocemos” ❤️<br>Saluda a <b>' + esc(dmPartnerName) + '</b> por primera vez en privado 🔒</div>';
+      box.innerHTML = '<div class="empty">💬 “Todos somos desconocidos, hasta que nace una bonita amistad” ❤️<br>Saluda a <b>' + esc(dmPartnerName) + '</b> por primera vez en privado 🔒</div>';
       return;
     }
     var hayNoVistos = res.data.some(function(m){ return m.sender === dmPartner && m.recipient === me.id && !m.seen_at; });
@@ -1608,7 +1622,7 @@
       if(m.media_url && m.is_adult && !adultOk()) mediaDm = '<div class="adult-lock" style="padding:16px 10px;margin-top:6px"><span class="big">🔞</span>Foto/video para adultos (18+)<br>Confirma tu edad en ⚙️ Configuración.</div>';
       else if(m.media_url && m.media_type === 'image') mediaDm = '<img class="chat-media-img" src="' + esc(m.media_url) + '" alt="Foto compartida en privado" loading="lazy">';
       else if(m.media_url && m.media_type === 'video') mediaDm = '<video class="chat-media-img" src="' + esc(m.media_url) + '" controls playsinline preload="metadata"></video>';
-      else if(m.media_url && m.media_type === 'audio') mediaDm = '<audio controls preload="metadata" src="' + esc(m.media_url) + '"></audio>';
+      else if(m.media_url && m.media_type === 'audio') mediaDm = '<span class="voice-wrap"><audio controls preload="metadata" src="' + esc(m.media_url) + '"></audio><button type="button" class="voice-speed" data-vs="1" aria-label="Velocidad de la nota de voz">1×</button></span>';
       return '<div class="dm-bub ' + (mine ? 'mine' : 'theirs') + '">' + rich(m.body || '') + mediaDm +
         '<div style="font-size:11px;font-weight:850;color:' + (mine ? 'rgba(255,255,255,.85)' : '#8aa3c2') + ';margin-top:3px;text-align:' + (mine ? 'right' : 'left') + '">' + (mine ? 'Tú' : esc(m.sender_name || dmPartnerName)) + ' · ' + when(m.created_at) + (mine ? (m.seen_at ? ' <span style="color:#7dd3fc;font-weight:950">✓✓</span>' : ' ✓') : '') + '</div></div>';
     }).join('');
@@ -1887,7 +1901,7 @@
     if(!sb || !me) return '⏳ Todavía estoy conectando… dime en unos segundos.';
     var res = await sb.from('sala_messages').select('sender_name,body,created_at').eq('room', currentRoom).order('created_at', { ascending: false }).limit(60);
     var rows = (res.data || []).slice().reverse();
-    if(!rows.length) return '📊 La sala <b>' + esc(ROOMS[currentRoom].name) + '</b> está en silencio todavía. ¡Sé tú la primera persona en saludar! “Somos todos extraños hasta que nos conocemos” 💬❤️ Un saludo bonito abre todas las puertas 🚪';
+    if(!rows.length) return '📊 La sala <b>' + esc(ROOMS[currentRoom].name) + '</b> está en silencio todavía. ¡Sé tú la primera persona en saludar! “Todos somos desconocidos, hasta que nace una bonita amistad” 💬❤️ Un saludo bonito abre todas las puertas 🚪';
     var names = {};
     rows.forEach(function(r){ names[r.sender_name] = (names[r.sender_name]||0)+1; });
     var top = Object.keys(names).sort(function(a,b){ return names[b]-names[a]; }).slice(0,3)
@@ -1954,7 +1968,7 @@
       return { html: '💖 <b>¡Me encanta!</b> Te llevo a la sala <b>💖 Amigos</b>. Mi fórmula de oro: 1) preséntate con tu nombre y país, 2) pregunta algo lindo, 3) si hay química, abre un <b>mensaje privado</b> 💬. ¡Publico tu presentación si quieres! 👇', publish: txt2 };
     }
     if(/saludo|escrib|redact|presenta/.test(t)){
-      var txt3 = '💬❤️ ¡Hola, mundo! Soy ' + nm + ' ' + flagTxt + '“Somos todos extraños hasta que nos conocemos” 🌍 ¡Cuéntenme de qué país son y hagamos amigos! ♛';
+      var txt3 = '💬❤️ ¡Hola, mundo! Soy ' + nm + ' ' + flagTxt + '“Todos somos desconocidos, hasta que nace una bonita amistad” 🌍 ¡Cuéntenme de qué país son y hagamos amigos! ♛';
       return { html: '✍️ <b>¡Con gusto!</b> Te escribí un saludo con buena onda. Toca publicar si te gusta 👇', publish: txt3 };
     }
     if(/invit|enlace|compartir|whatsapp|telegram/.test(t)){
@@ -1971,7 +1985,7 @@
     }
     if(/hola|buenas|buenos dias|buenas tardes/.test(t)){
       var txt4 = '💬 ¡Hola a todos! Soy ' + nm + ' ' + flagTxt + 'Acabo de llegar a RAYDIG Social 🌍 ¡Salúdenme y hagamos amigos! 💖';
-      return { html: '💬 <b>¡Hola, ' + esc(nm) + '!</b> “Somos todos extraños hasta que nos conocemos” ❤️ Cuéntame: ¿quieres <b>jugar</b> 🎮, conocer <b>amigos</b> 💖 o que te escriba un <b>saludo</b> ✍️? O toca <b>📣 Publicar</b> para presentarte con este saludo 👇', publish: txt4 };
+      return { html: '💬 <b>¡Hola, ' + esc(nm) + '!</b> “Todos somos desconocidos, hasta que nace una bonita amistad” ❤️ Cuéntame: ¿quieres <b>jugar</b> 🎮, conocer <b>amigos</b> 💖 o que te escriba un <b>saludo</b> ✍️? O toca <b>📣 Publicar</b> para presentarte con este saludo 👇', publish: txt4 };
     }
     return { html: '🤖 <b>¡Buena pregunta!</b> Puedo ayudarte a: 🎮 encontrar rival (prueba “quiero jugar”), 💖 conocer amigos, ✍️ escribir un saludo bonito, 📊 resumir la sala o 💡 darte consejos. 👉 Sobre “<i>' + esc(String(q).slice(0,80)) + '</i>”: si quieres, lo publico en <b>' + esc(ROOMS[currentRoom].name) + '</b> para que la sala te responda.', publish: String(q).slice(0,160) };
   }
@@ -2107,7 +2121,7 @@
     var left = Math.ceil((60000 - (Date.now() - last)) / 1000);
     if(last && left > 0){ out.textContent = '🎡 La ruleta descansa ' + left + ' s… ¡mientras conversa en la sala! 💬'; return; }
     labBusy = true;
-    var ems = ['🎡','🎁','💎','⭐','🎉','🪩'];
+    var ems = ['😀','😂','😍','🥰','😎','🤩','😊','🙂','😉','😋','😴','🤔','🤨','😐','🙄','😢','😭','🥺','😡','🥵','🥶','😱','🤯','🥳','🥸','🤠','👍','👎','👏','🙏','💪','🤝','👋','✌️','🤞','❤️','🧡','💛','💚','💙','💜','🖤','💔','💯','🔥','✨','⭐','🌟','💖','🎉','🎂','🍻','⚽','🎮','🎵','🌹','☕','🍕'];
     var steps = 0;
     var iv = setInterval(function(){
       out.textContent = ems[steps % ems.length] + ' Girando la ruleta de la suerte…';
@@ -2218,7 +2232,7 @@
   /* Enlaces de redes utiles DESDE el primer segundo (luego se personalizan al conectar) */
   (function genericShares(){
     var base = location.href.split('#')[0].split('?')[0];
-    var txt = '🌍💬 ¡Te invito a RAYDIG Social! “Somos todos extraños hasta que nos conocemos” 💖 Entra aquí: ' + base;
+    var txt = '🌍💬 ¡Te invito a RAYDIG Social! “Todos somos desconocidos, hasta que nace una bonita amistad” 💖 Entra aquí: ' + base;
     var map = {
       shWa: 'https://wa.me/?text=' + encodeURIComponent(txt),
       invWa: 'https://wa.me/?text=' + encodeURIComponent(txt),
@@ -2586,7 +2600,7 @@
         { label: tr.b, alt: true, fn: function(){ answer(false); } }
       ]);
     } else if(kind === 2){
-      happyShow('💬', 'Reto amable de hoy', 'Di “hola” a una persona nueva en la sala 🌍 — en RAYDIG todos somos extraños hasta que nos conocemos 💖 +5 XP al aceptar.', [
+      happyShow('💬', 'Reto amable de hoy', 'Di “hola” a una persona nueva en la sala 🌍 — en RAYDIG todos somos desconocidos, hasta que nace una bonita amistad 💖 +5 XP al aceptar.', [
         { label: '💬 Ir a la sala', fn: function(){ try{ xpAdd(5); }catch(e){} var cm = document.getElementById('chatMsgs'); if(cm) cm.scrollIntoView({ behavior: 'smooth', block: 'center' }); xpToast('💬 ¡Reto aceptado! Un hola tuyo puede ser el día feliz de alguien 😊'); } },
         { label: '👥 Conocer gente', alt: true, fn: function(){ var pp = document.getElementById('rsPeople'); if(pp) pp.scrollIntoView({ behavior: 'smooth', block: 'center' }); } }
       ]);
@@ -2614,7 +2628,7 @@
       try{ nm = (localStorage.getItem('raydig_social_name') || '').trim(); }catch(e){}
       var titulo = nm ? ('💖 ¡Hola, ' + nm + '!') : '💖 ¡Bienvenida y bienvenido!';
       happyShow('💖', titulo + ' A RAYDIG Social',
-        'Te recibimos con todo nuestro amor 💑 Todas y todos son bienvenidos aquí, vengan de donde vengan 🌍 “Somos todos extraños hasta que nos conocemos” — entra a la sala, mira un video, juega y haz amigos para toda la vida ✨',
+        'Te recibimos con todo nuestro amor 💑 Todas y todos son bienvenidos aquí, vengan de donde vengan 🌍 “Todos somos desconocidos, hasta que nace una bonita amistad” — entra a la sala, mira un video, juega y haz amigos para toda la vida ✨',
         [
           { label: '💬 Entrar a la sala', fn: function(){ var cm = document.getElementById('chatMsgs'); if(cm) cm.scrollIntoView({ behavior: 'smooth', block: 'center' }); } },
           { label: '🎬 Ver videos felices', alt: true, fn: function(){ var vb = document.getElementById('videosBox'); if(vb) vb.scrollIntoView({ behavior: 'smooth' }); } }
@@ -2897,7 +2911,7 @@
       var aE = document.createElement('a'); aE.href = URL.createObjectURL(blobE); aE.download = 'chat-' + String(dmPartnerName).replace(/[^a-z0-9]+/gi, '-').toLowerCase() + '.txt'; document.body.appendChild(aE); aE.click(); aE.remove();
       xpToast('📤 Conversación exportada 💬');
     }
-    else if(act === 'invite'){ dmInsertText('💖 ¡Te invito a RAYDIG Social! "Somos todos extraños hasta que nos conocemos" ✨ Entra aquí: ' + location.href.split('#')[0]); }
+    else if(act === 'invite'){ dmInsertText('💖 ¡Te invito a RAYDIG Social! "Todos somos desconocidos, hasta que nace una bonita amistad" ✨ Entra aquí: ' + location.href.split('#')[0]); }
     else if(act === 'report'){
       if(!dmPartner) return;
       if(confirm('🚩 ¿Reportar a ' + dmPartnerName + ' a la moderación de RAYDIG?\n\nRevisaremos este chat para protegerte 🛡️')){
@@ -2939,7 +2953,8 @@
       if(wL) wL.textContent = '📍 Obteniendo tu ubicación…';
       navigator.geolocation.getCurrentPosition(function(pos){ if(wL) wL.textContent = ''; dmInsertText('📍 Mi ubicación: https://maps.google.com/?q=' + pos.coords.latitude.toFixed(6) + ',' + pos.coords.longitude.toFixed(6)); }, function(){ if(wL) wL.textContent = '📍 No se pudo obtener tu ubicación. Permítela en el candado 🔒 del navegador.'; }, { timeout: 9000 });
     }
-    else if(k === 'invite'){ dmInsertText('💖 ¡Te invito a RAYDIG Social! "Somos todos extraños hasta que nos conocemos" ✨ Sala 24/7, videos 🎬, notas de voz 🎙️ y amigos reales 🌍 Entra aquí: ' + location.href.split('#')[0]); }
+    else if(k === 'gif'){ var gb4 = document.getElementById('dmGifBar'); if(gb4){ gb4.hidden = false; buildGifBar('dmGifBar', 'dm'); } }
+    else if(k === 'invite'){ dmInsertText('💖 ¡Te invito a RAYDIG Social! "Todos somos desconocidos, hasta que nace una bonita amistad" ✨ Sala 24/7, videos 🎬, notas de voz 🎙️ y amigos reales 🌍 Entra aquí: ' + location.href.split('#')[0]); }
   });
   function buildEmojiBar(barId, inputId){
     var bar = document.getElementById(barId); var inp = document.getElementById(inputId);
@@ -2961,6 +2976,55 @@
   }
   buildEmojiBar('dmEmojiBar', 'dmInput');
   buildEmojiBar('chatEmojiBar', 'chatInput');
+  document.addEventListener('click', function(e){
+    var vsB = e.target.closest ? e.target.closest('[data-vs]') : null;
+    if(!vsB) return;
+    var wrapV = vsB.closest('.voice-wrap');
+    var auV = wrapV ? wrapV.querySelector('audio') : null;
+    if(!auV) return;
+    var speedsV = [1, 1.5, 2];
+    var curV = parseFloat(vsB.dataset.vs || '1');
+    var nxtV = speedsV[(speedsV.indexOf(curV) + 1) % speedsV.length] || 1;
+    auV.playbackRate = nxtV;
+    vsB.dataset.vs = String(nxtV);
+    vsB.textContent = nxtV + '×';
+  });
+  var RAYDIG_STICKERS = [['gifs/corazon.svg', '💖 Corazón'], ['gifs/aplauso.svg', '👏 Aplauso'], ['gifs/risa.svg', '😂 Risa'], ['gifs/estrella.svg', '🤩 ¡Wow!'], ['gifs/fuego.svg', '🔥 Fuego'], ['gifs/fiesta.svg', '🎉 Fiesta']];
+  async function sendSticker(urlRel, target){
+    var url = new URL(urlRel, location.href).href;
+    if(!sb || !me) return;
+    var nmS = (nameInp.value || '').trim() || displayName();
+    if(target === 'dm'){
+      if(!dmPartner) return;
+      var rS = await sb.from('social_dms').insert({ sender: me.id, recipient: dmPartner, sender_name: nmS, body: '🎞️ Sticker RAYDIG', media_url: url, media_type: 'image', is_adult: false });
+      if(rS.error){ var wS = document.getElementById('dmWarn'); if(wS) wS.textContent = '😅 ' + rS.error.message; return; }
+      notifyUser(dmPartner, 'mensaje', null, '🎞️ Te envió un sticker');
+      loadDM();
+    } else {
+      var rS2 = await sb.from('sala_messages').insert({ room: currentRoom, sender: me.id, sender_name: nmS, country: document.getElementById('rsCountry').value || '', color: myColor, body: '🎞️ Sticker RAYDIG', media_url: url, media_type: 'image' });
+      if(rS2.error){ var wS2 = document.getElementById('chatWarn'); if(wS2) wS2.textContent = '😅 ' + rS2.error.message; return; }
+      loadChat();
+    }
+  }
+  function buildGifBar(barId, target){
+    var bar = document.getElementById(barId);
+    if(!bar || bar.dataset.ready) return;
+    bar.dataset.ready = '1';
+    bar.innerHTML = RAYDIG_STICKERS.map(function(st){ return '<button type="button" data-sticker="' + st[0] + '" title="' + st[1] + '" aria-label="Enviar sticker ' + st[1] + '"><img src="' + st[0] + '" alt="' + st[1] + '" loading="lazy"></button>'; }).join('');
+    bar.addEventListener('click', function(e){
+      var b = e.target.closest ? e.target.closest('[data-sticker]') : null;
+      if(!b) return;
+      bar.hidden = true;
+      sendSticker(b.dataset.sticker, target);
+    });
+  }
+  buildGifBar('dmGifBar', 'dm');
+  buildGifBar('chatGifBar', 'chat');
+  var dmGifBtnEl = document.getElementById('dmGifBtn');
+  if(dmGifBtnEl) dmGifBtnEl.addEventListener('click', function(){ var gb = document.getElementById('dmGifBar'); if(gb) gb.hidden = !gb.hidden; var eb2 = document.getElementById('dmEmojiBar'); if(eb2) eb2.hidden = true; var as3 = document.getElementById('dmAttachSheet'); if(as3) as3.hidden = true; });
+  var chatGifBtnEl = document.getElementById('chatGifBtn');
+  if(chatGifBtnEl) chatGifBtnEl.addEventListener('click', function(){ var gb2 = document.getElementById('chatGifBar'); if(gb2) gb2.hidden = !gb2.hidden; var eb3 = document.getElementById('chatEmojiBar'); if(eb3) eb3.hidden = true; });
+
   var dmEmojiBtn2 = document.getElementById('dmEmojiBtn');
   if(dmEmojiBtn2) dmEmojiBtn2.addEventListener('click', function(){ var bb = document.getElementById('dmEmojiBar'); if(bb) bb.hidden = !bb.hidden; var as2 = document.getElementById('dmAttachSheet'); if(as2) as2.hidden = true; });
   var chatEmojiBtnEl = document.getElementById('chatEmojiBtn');
@@ -2987,7 +3051,7 @@
     chatMenuEl.hidden = true;
     if(act === 'info'){ var rn = document.getElementById('roomNote'); if(rn) rn.scrollIntoView({ behavior: 'smooth', block: 'center' }); xpToast('ℹ️ Sala única 24/7 para todo el mundo 🌍 Sin discriminación, con respeto 💖'); }
     else if(act === 'search'){ var bb3 = document.getElementById('chatSearchBar'); if(bb3){ bb3.hidden = false; var si4 = document.getElementById('chatSearchInput'); if(si4) si4.focus(); } }
-    else if(act === 'invite'){ window.open('https://wa.me/?text=' + encodeURIComponent('💖 ¡Te invito a RAYDIG Social! "Somos todos extraños hasta que nos conocemos" ✨ Entra aquí: ' + location.href.split('#')[0]), '_blank'); }
+    else if(act === 'invite'){ window.open('https://wa.me/?text=' + encodeURIComponent('💖 ¡Te invito a RAYDIG Social! "Todos somos desconocidos, hasta que nace una bonita amistad" ✨ Entra aquí: ' + location.href.split('#')[0]), '_blank'); }
     else if(act === 'theme'){ var sc4 = document.getElementById('settingsCard'); if(sc4) sc4.scrollIntoView({ behavior: 'smooth', block: 'center' }); xpToast('🎨 Elige el color de tu sala en ⚙️ Configuración'); }
   });
   var chatSearchCloseEl = document.getElementById('chatSearchClose');

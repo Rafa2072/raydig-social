@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b2e52">
+<link rel="manifest" href="manifest-social.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="RAYDIG">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
 <title>RAYDIG Social — Conecta con el mundo entero 🌍 | Rafamático</title>
 <meta name="description" content="RAYDIG Social: la red social de Rafael + Dignora. Publica, haz amigos y conéctate en vivo con jugadores reales de todo el mundo. Sin anuncios, con buena onda, jugando y aprendiendo.">
 <meta name="robots" content="index,follow">
@@ -54,7 +59,7 @@
   <header class="hero">
     <h1>Conecta con el <span class="oro">mundo entero</span> 🌍🎄✨</h1>
     <p>La red social de <b>RAYDIG</b> (Rafael + Dignora) — hecha con nuestros colores de nueva era 🌌 Una sola sala en vivo para todos: publica fotos y videos 📸, conversa, haz amigos y juega con personas reales de Chile, Venezuela y el mundo. Sin anuncios que interrumpan: buena onda, siempre.</p>
-    <p style="font-size:clamp(18px,3.4vw,26px);font-weight:950;color:#ffd75e;margin-top:12px">“Somos todos extraños hasta que nos conocemos” 💬❤️</p>
+    <p style="font-size:clamp(18px,3.4vw,26px);font-weight:950;color:#ffd75e;margin-top:12px">“Todos somos desconocidos, hasta que nace una bonita amistad” 💬❤️</p>
     <p style="font-weight:900;color:#fff;opacity:.95;margin-top:4px">💖 Un chat para todos y para toda la vida ♛</p>
     <p class="welcome-love">💖 <b>Bienvenidas y bienvenidos a RAYDIG Social</b> 💖<br><span>Les abrimos las puertas con todo nuestro amor: a <b>todas y a todos</b>, de todos los países y rincones del mundo 🌍 Aquí nadie es extraño por mucho tiempo — llega, saluda y haz amigos para toda la vida ✨</span><br><span class="welcome-sign">— Rafael y Dignora, fundadores de RAYDIG 👑💑</span></p>
     <div class="online" id="onlineNow"><span class="tag">🌍 Conectando con el mundo…</span></div>
@@ -212,7 +217,7 @@
 <section class="card">
         <div style="background:linear-gradient(135deg,var(--chat1,#0b2e52),var(--chat2,#1263b3));border-radius:16px;padding:16px 18px;margin:-6px -6px 12px;color:#fff">
           <h2 style="color:#ffd75e;margin:0">💬 Sala en vivo única <span id="chatCount" style="color:#fff;font-size:14px;opacity:.9"></span></h2>
-          <div style="font-weight:850;font-style:italic;color:#ffe9a8;margin-top:4px">“Somos todos extraños hasta que nos conocemos” 🌍❤️</div>
+          <div style="font-weight:850;font-style:italic;color:#ffe9a8;margin-top:4px">“Todos somos desconocidos, hasta que nace una bonita amistad” 🌍❤️</div>
           <div style="font-size:13px;font-weight:800;opacity:.92;margin-top:2px">🟢 <span id="chatOnlineCount">conectando…</span> · <b>24/7</b> ⏰ siempre hay alguien · Una sola sala para todos 💖 · Saluda, haz amigos y reta a una partida ♛</div>
         </div>
         <div style="font-size:13.5px;font-weight:850;color:#ffe9a8;margin:0 0 8px">💖 Bienvenida y bienvenido a la sala: esta es tu casa, entra con amor y siéntete en familia 🏠💖</div>
@@ -243,12 +248,14 @@
         <div class="row" style="margin-top:10px">
           <input type="file" id="chatMediaFile" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/heif,image/heic,video/mp4,video/webm,video/quicktime" hidden>
           <button type="button" class="wa-iconbtn" id="chatEmojiBtn" aria-label="Emojis">😊</button>
+        <button type="button" class="wa-iconbtn" id="chatGifBtn" aria-label="GIFs y stickers">🎞️</button>
         <button type="button" class="btn ghost" id="chatAttachBtn" title="Subir foto o video" style="padding:11px 14px">📸</button>
         <button type="button" class="btn ghost" id="chatMicBtn" title="Mantén presionado para hablar" aria-label="Grabar nota de voz en la sala" style="padding:11px 13px">🎙️</button>
           <input class="inp" id="chatInput" maxlength="160" placeholder="Saluda al mundo… (usa tu nombre de arriba) 🌍" style="flex:1">
           <button class="btn" id="chatSend" type="button" style="display:none">Enviar 💬</button>
         </div>
                     <div id="chatEmojiBar" class="wa-emojibar" hidden></div>
+      <div id="chatGifBar" class="wa-gifbar" hidden></div>
 <div id="chatRecBar" class="dm-recbar" hidden>
         <span class="dm-recdot" aria-hidden="true"></span>
         <span>🔴 Grabando <b id="chatRecTime">0:00</b></span>
@@ -359,6 +366,14 @@
           <p style="font-weight:950;color:#fff;margin:0 0 6px;font-size:14px">🔞 Contenido para adultos (18+):</p>
           <button type="button" class="int-chip" id="adultConfirmBtn">Confirmo que tengo 18+ años</button>
           <p style="font-size:12px;font-weight:750;color:var(--txt-2);margin:8px 0 0;line-height:1.55">Sin confirmar, todo el contenido 18+ se ve <b>bloqueado</b> 🔒. El contenido íntimo solo va en <b>mensajes privados entre adultos</b>, con respeto y sin abusar 🛡️</p>
+        </div>
+        <div style="margin-top:12px;border-top:1px solid var(--line);padding-top:10px">
+          <p style="font-weight:950;color:#fff;margin:0 0 6px;font-size:14px">📱 Lleva RAYDIG como app, como WhatsApp:</p>
+          <div class="row">
+            <button type="button" class="int-chip" id="installAppBtn">📲 Instalar app Android</button>
+            <button type="button" class="int-chip" id="installIosBtn2">🍎 iPhone: Agregar a inicio</button>
+          </div>
+          <p style="font-size:12px;font-weight:750;color:var(--txt-2);margin:8px 0 0;line-height:1.55">Android: Chrome ⋮ → <b>Instalar app</b> · iPhone: Compartir ⬆️ → <b>Agregar a pantalla de inicio</b>. Queda en tu pantalla, grande y al instante 📱</p>
         </div>
         <p class="warn" id="cfgMsg" style="margin:8px 0 0"></p>
       </section>
@@ -578,17 +593,20 @@
         <input type="file" id="dmMediaFile" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/heif,image/heic,video/mp4,video/webm,video/quicktime" hidden>
         <input type="file" id="dmCameraInput" accept="image/*" capture="environment" hidden>
         <button type="button" class="wa-iconbtn" id="dmEmojiBtn" aria-label="Emojis">😊</button>
+        <button type="button" class="wa-iconbtn" id="dmGifBtn" aria-label="GIFs y stickers">🎞️</button>
         <button type="button" class="wa-iconbtn" id="dmAttachBtn" title="Adjuntar" aria-label="Adjuntar">📎</button>
         <input class="inp" id="dmInput" maxlength="500" placeholder="Mensaje" style="flex:1">
         <button type="button" class="wa-iconbtn" id="dmMicBtn" title="Mantén presionado para hablar" aria-label="Grabar nota de voz">🎙️</button>
         <button class="wa-iconbtn wa-send" id="dmSend" type="button" aria-label="Enviar" style="display:none">➤</button>
       </div>
       <div id="dmEmojiBar" class="wa-emojibar" hidden></div>
+      <div id="dmGifBar" class="wa-gifbar" hidden></div>
       <div id="dmAttachSheet" class="wa-attach" hidden>
         <button type="button" data-attach="camera">📷<span>Cámara</span></button>
         <button type="button" data-attach="gallery">🖼️<span>Galería</span></button>
         <button type="button" data-attach="voice">🎙️<span>Nota de voz</span></button>
         <button type="button" data-attach="location">📍<span>Ubicación</span></button>
+        <button type="button" data-attach="gif">🎞️<span>GIFs</span></button>
         <button type="button" data-attach="invite">✉️<span>Invitar</span></button>
       </div>
       <label style="display:flex;gap:7px;align-items:center;margin-top:7px;font-weight:900;font-size:12.5px;color:#fda4af;cursor:pointer"><input type="checkbox" id="dmAdult" style="width:16px;height:16px"> 🔞 Foto/video para adultos (18+) — solo entre adultos confirmados</label>
