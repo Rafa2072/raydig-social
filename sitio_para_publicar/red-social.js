@@ -3501,7 +3501,19 @@ function xpToast(msg){
   var termsCloseEl = document.getElementById('termsClose');
   if(termsCloseEl) termsCloseEl.addEventListener('click', closeTerms);
   var termsLegalLinkEl = document.getElementById('termsLegalLink');
+  var termsLegalLinkEl = document.getElementById('termsLegalLink');
   if(termsLegalLinkEl) termsLegalLinkEl.addEventListener('click', closeTerms);
+  var termsModalEl2 = document.getElementById('termsModal');
+  if(termsModalEl2) termsModalEl2.addEventListener('click', function(e){ if(e.target === termsModalEl2) closeTerms(); });
+  var loginSkipBtnEl = document.getElementById('loginSkipBtn');
+  if(loginSkipBtnEl) loginSkipBtnEl.addEventListener('click', closeLoginAssistant);
+  document.addEventListener('keydown', function(e){
+    if(e.key !== 'Escape') return;
+    var la2 = document.getElementById('loginAssistant');
+    if(la2 && la2.classList.contains('show')){ closeLoginAssistant(); return; }
+    var tm2 = document.getElementById('termsModal');
+    if(tm2 && tm2.classList.contains('show')) closeTerms();
+  });
   /* ===== Backend real RAYDIG: presencia humana por WebSocket ===== */
   var backendWs = null; var backendRetry = 0;
   function backendClientUrl(){

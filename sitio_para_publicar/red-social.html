@@ -812,7 +812,7 @@
 <div class="dm-overlay" id="loginAssistant" role="dialog" aria-label="Asistente para entrar a RAYDIG">
   <div class="dm-box" style="width:min(460px,96vw)">
     <div class="dm-head">
-      <button type="button" class="dm-close" id="loginClose">✕ Ahora no</button>
+      <button type="button" class="dm-close" id="loginClose">✕ Cerrar</button>
       <b>👋 ¡Hola! Entra fácil a RAYDIG</b>
       <div style="font-size:12.5px;font-weight:800;opacity:.92;margin-top:3px">Sin contraseñas raras: en 1 minuto estás dentro 💖</div>
     </div>
@@ -850,6 +850,7 @@
       </div>
       <p class="warn" id="loginWarn" style="margin-top:8px"></p>
       <div class="login-nav">
+        <button type="button" id="loginSkipBtn" class="happy-btn alt">Saltar por ahora</button>
         <button type="button" id="loginBack" class="happy-btn alt" hidden>← Atrás</button>
         <span style="flex:1"></span>
         <button type="button" id="loginNext" class="happy-btn">Siguiente →</button>
