@@ -874,6 +874,7 @@ function xpToast(msg){
     initHappy();
     initWelcome();
     initOnboarding();
+    validateMyAvatar();
     connectBackendPresence();
     checkAdmin();
     loadNotifCount();
@@ -3566,6 +3567,33 @@ function xpToast(msg){
     var tm2 = document.getElementById('termsModal');
     if(tm2 && tm2.classList.contains('show')) closeTerms();
   });
+  /* ===== Foto de perfil: si el archivo ya no existe, se limpia sola para siempre ===== */
+  var avatarCleaned = false;
+  function cleanDeadAvatar(){
+    if(avatarCleaned) return;
+    avatarCleaned = true;
+    try{ localStorage.removeItem('raydig_avatar_url'); }catch(e){}
+    try{ updateProfileHeader(); }catch(e){}
+    try{ if(typeof refreshUI === 'function') refreshUI(); }catch(e){}
+    try{ if(sb && me) upsertMe(); }catch(e){}
+  }
+  document.addEventListener('error', function(e){
+    var t = e.target;
+    if(t && t.tagName === 'IMG' && t.classList && t.classList.contains('disc-img')){
+      var cur = '';
+      try{ cur = localStorage.getItem('raydig_avatar_url') || ''; }catch(err){}
+      if(cur && t.src === cur) cleanDeadAvatar();
+    }
+  }, true);
+  function validateMyAvatar(){
+    var url = '';
+    try{ url = localStorage.getItem('raydig_avatar_url') || ''; }catch(e){}
+    if(!url) return;
+    var probe = new Image();
+    probe.onload = function(){};
+    probe.onerror = function(){ cleanDeadAvatar(); };
+    probe.src = url;
+  }
   /* ===== Backend real RAYDIG: presencia humana por WebSocket ===== */
   var backendWs = null; var backendRetry = 0;
   function backendClientUrl(){
