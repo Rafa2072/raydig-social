@@ -561,7 +561,7 @@
         var k = m.id + '|' + e;
         return '<button type="button" class="react-btn' + (reactMine[k] ? ' on' : '') + '" data-reactmsg="' + m.id + '" data-reactemoji="' + e + '">' + e + (reactCounts[k] ? ' ' + reactCounts[k] : '') + '</button>';
       }).join('') + '</div>';
-      return '<div style="display:flex;gap:8px;align-self:' + (mine ? 'flex-end' : 'flex-start') + ';max-width:88%">' +
+      return '<div class="chat-msg" style="display:flex;gap:8px;align-self:' + (mine ? 'flex-end' : 'flex-start') + ';max-width:88%">' +
         (mine ? '' : disc(m.color, m.sender_name, avatarMap[m.sender], avatarUrlMap[m.sender])) +
         '<div style="border-radius:16px;padding:9px 13px;' + bg + (mine ? '' : ';color:#f5f0ff') + '">' +
         (mine
@@ -603,6 +603,8 @@
     });
     if(res.error){ warn.textContent = '😅 No se pudo enviar: ' + res.error.message; return; }
     inp.value = '';
+    var sbR = document.getElementById('chatSend'); if(sbR) sbR.style.display = 'none';
+    var mbR = document.getElementById('chatMicBtn'); if(mbR) mbR.style.display = '';
     xpAdd(5); missionDone('msg', 1);
     loadChat(); loadHot();
   }
@@ -1421,6 +1423,7 @@
     });
   }
   var dmPartner = null, dmPartnerName = '';
+  var dmRowsCache = [];
   function dmSetTyping(txt){ var el = document.getElementById('dmTyping'); if(el) el.textContent = txt || ''; }
   async function dmUpdateStatus(pid){
     var el = document.getElementById('dmStatus');
@@ -1577,6 +1580,10 @@
     document.getElementById('dmTitle').textContent = '💬 ' + dmPartnerName;
     document.getElementById('dmOverlay').classList.add('show');
     dmSetTyping('');
+    var headAv = document.getElementById('dmHeadAvatar'); if(headAv) headAv.innerHTML = disc('w', dmPartnerName, avatarMap[partnerId], avatarUrlMap[partnerId]);
+    ['dmMenu', 'dmSearchBar', 'dmAttachSheet', 'dmEmojiBar'].forEach(function(idp){ var pel = document.getElementById(idp); if(pel) pel.hidden = true; });
+    var sendInit = document.getElementById('dmSend'); if(sendInit) sendInit.style.display = 'none';
+    var micInit = document.getElementById('dmMicBtn'); if(micInit) micInit.style.display = '';
     dmUpdateStatus(partnerId);
     await loadDM();
     var inp = document.getElementById('dmInput');
@@ -1594,6 +1601,7 @@
     }
     var hayNoVistos = res.data.some(function(m){ return m.sender === dmPartner && m.recipient === me.id && !m.seen_at; });
     if(hayNoVistos){ try{ sb.from('social_dms').update({ seen_at: new Date().toISOString() }).eq('sender', dmPartner).eq('recipient', me.id).is('seen_at', null).then(function(){}); }catch(e){} }
+    dmRowsCache = res.data;
     box.innerHTML = res.data.map(function(m){
       var mine = m.sender === me.id;
       var mediaDm = '';
@@ -1605,6 +1613,15 @@
         '<div style="font-size:11px;font-weight:850;color:' + (mine ? 'rgba(255,255,255,.85)' : '#8aa3c2') + ';margin-top:3px;text-align:' + (mine ? 'right' : 'left') + '">' + (mine ? 'Tú' : esc(m.sender_name || dmPartnerName)) + ' · ' + when(m.created_at) + (mine ? (m.seen_at ? ' <span style="color:#7dd3fc;font-weight:950">✓✓</span>' : ' ✓') : '') + '</div></div>';
     }).join('');
     box.scrollTop = box.scrollHeight;
+  }
+  async function dmInsertText(txt){
+    if(!dmPartner || !sb || !me) return false;
+    var nmT = (nameInp.value || '').trim() || displayName();
+    var resT = await sb.from('social_dms').insert({ sender: me.id, recipient: dmPartner, sender_name: nmT, body: txt });
+    if(resT.error){ var wT = document.getElementById('dmWarn'); if(wT) wT.textContent = '😅 No se pudo enviar: ' + resT.error.message; return false; }
+    notifyUser(dmPartner, 'mensaje', null, '💬 Te envió un mensaje privado');
+    loadDM();
+    return true;
   }
   async function sendDM(){
     var inp = document.getElementById('dmInput');
@@ -1621,6 +1638,9 @@
     if(res.error){ warn.textContent = '😅 No se pudo enviar: ' + res.error.message; return; }
     inp.value = '';
     dmBroadcastTyping(false);
+    var sendR = document.getElementById('dmSend'); if(sendR) sendR.style.display = 'none';
+    var micR = document.getElementById('dmMicBtn'); if(micR) micR.style.display = '';
+    
     xpAdd(3, true);
     notifyUser(dmPartner, 'mensaje', null, '💬 Te envió un mensaje privado');
     loadDM();
@@ -2844,9 +2864,152 @@
     if(dmRecorder && dmRecorder.state !== 'inactive') dmStopRec(true);
     document.getElementById('dmOverlay').classList.remove('show');
     dmPartner = null;
+    var rpBack = document.getElementById('rsPeople'); if(rpBack) rpBack.scrollIntoView({ behavior: 'smooth', block: 'center' });
   });
-  var dmProfileBtnEl = document.getElementById('dmProfileBtn');
-  if(dmProfileBtnEl) dmProfileBtnEl.addEventListener('click', function(){ if(dmPartner) openProfileSheet(dmPartner, dmPartnerName); });
+  var dmContactBtnEl = document.getElementById('dmContactBtn');
+  if(dmContactBtnEl) dmContactBtnEl.addEventListener('click', function(){ if(dmPartner) openProfileSheet(dmPartner, dmPartnerName); });
+  var dmMenuBtnEl = document.getElementById('dmMenuBtn');
+  if(dmMenuBtnEl) dmMenuBtnEl.addEventListener('click', function(e){ e.stopPropagation(); var mEl = document.getElementById('dmMenu'); if(mEl) mEl.hidden = !mEl.hidden; });
+  document.addEventListener('click', function(e){ var mEl = document.getElementById('dmMenu'); if(mEl && !mEl.hidden && !(e.target.closest && e.target.closest('#dmMenu'))) mEl.hidden = true; });
+  var dmVideoBtnEl = document.getElementById('dmVideoBtn');
+  if(dmVideoBtnEl) dmVideoBtnEl.addEventListener('click', function(){ var mf = document.getElementById('dmMediaFile'); if(mf) mf.click(); var wV = document.getElementById('dmWarn'); if(wV) wV.textContent = '🎥 Toca un video o foto para compartirlo aquí, en tu cine privado.'; });
+  var dmCallBtnEl = document.getElementById('dmCallBtn');
+  if(dmCallBtnEl) dmCallBtnEl.addEventListener('click', function(){ var wC = document.getElementById('dmWarn'); if(wC) wC.textContent = '📞 Grabando: mantén 🎙️ o usa Enviar en la barra roja.'; dmStartRec('dm'); });
+  var dmMenuEl = document.getElementById('dmMenu');
+  if(dmMenuEl) dmMenuEl.addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('[data-dmmenu]') : null;
+    if(!b) return;
+    var act = b.dataset.dmmenu;
+    dmMenuEl.hidden = true;
+    if(act === 'profile'){ if(dmPartner) openProfileSheet(dmPartner, dmPartnerName); }
+    else if(act === 'search'){ var sbx = document.getElementById('dmSearchBar'); if(sbx){ sbx.hidden = false; var si = document.getElementById('dmSearchInput'); if(si) si.focus(); } }
+    else if(act === 'mute'){
+      var keyM = 'raydig_mute_' + dmPartner; var muted = false;
+      try{ muted = localStorage.getItem(keyM) === '1'; localStorage.setItem(keyM, muted ? '0' : '1'); }catch(err){}
+      b.textContent = muted ? '🔕 Silenciar notificaciones' : '🔔 Reactivar notificaciones';
+      xpToast(muted ? '🔔 Notificaciones reactivadas con ' + dmPartnerName : '🔕 Silenciaste a ' + dmPartnerName + ' en este chat');
+    }
+    else if(act === 'export'){
+      var rowsE = (typeof dmRowsCache !== 'undefined' && dmRowsCache) ? dmRowsCache : [];
+      if(!rowsE.length){ xpToast('💬 Sin mensajes para exportar todavía'); return; }
+      var txtE = rowsE.map(function(m){ return '[' + when(m.created_at) + '] ' + (m.sender_name || '') + ': ' + (m.body || '') + (m.media_url ? ' ' + (m.media_type === 'audio' ? '🎙️ ' : '') + m.media_url : ''); }).join('\n');
+      var blobE = new Blob(['Conversación privada con ' + dmPartnerName + ' en RAYDIG Social\n\n' + txtE], { type: 'text/plain;charset=utf-8' });
+      var aE = document.createElement('a'); aE.href = URL.createObjectURL(blobE); aE.download = 'chat-' + String(dmPartnerName).replace(/[^a-z0-9]+/gi, '-').toLowerCase() + '.txt'; document.body.appendChild(aE); aE.click(); aE.remove();
+      xpToast('📤 Conversación exportada 💬');
+    }
+    else if(act === 'invite'){ dmInsertText('💖 ¡Te invito a RAYDIG Social! "Somos todos extraños hasta que nos conocemos" ✨ Entra aquí: ' + location.href.split('#')[0]); }
+    else if(act === 'report'){
+      if(!dmPartner) return;
+      if(confirm('🚩 ¿Reportar a ' + dmPartnerName + ' a la moderación de RAYDIG?\n\nRevisaremos este chat para protegerte 🛡️')){
+        sb.from('social_reports').insert({ post_id: null, reporter: me.id, reason: 'Chat privado con ' + dmPartnerName + ' (' + dmPartner + ')' }).then(function(r){ if(r && r.error){ xpToast('😅 No se pudo enviar el reporte: ' + r.error.message); } else { xpToast('🚩 Reporte enviado. El Moderador RAYDIG lo revisará 🛡️ ¡Gracias por cuidarnos!'); } });
+      }
+    }
+  });
+  var dmSearchCloseEl = document.getElementById('dmSearchClose');
+  if(dmSearchCloseEl) dmSearchCloseEl.addEventListener('click', function(){
+    var sbx = document.getElementById('dmSearchBar'); if(sbx) sbx.hidden = true;
+    document.querySelectorAll('.dm-bub.dm-match').forEach(function(x){ x.classList.remove('dm-match'); });
+    var sc = document.getElementById('dmSearchCount'); if(sc) sc.textContent = '';
+    var si2 = document.getElementById('dmSearchInput'); if(si2) si2.value = '';
+  });
+  var dmSearchInputEl = document.getElementById('dmSearchInput');
+  if(dmSearchInputEl) dmSearchInputEl.addEventListener('input', function(){
+    var q = algoNormText(this.value.trim());
+    var hits = [];
+    document.querySelectorAll('#dmMsgs .dm-bub').forEach(function(bub){
+      bub.classList.remove('dm-match');
+      if(q && algoNormText(bub.textContent).indexOf(q) >= 0) hits.push(bub);
+    });
+    hits.forEach(function(bub){ bub.classList.add('dm-match'); });
+    var sc2 = document.getElementById('dmSearchCount'); if(sc2) sc2.textContent = q ? hits.length + ' encontrado(s)' : '';
+    if(hits.length) hits[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+  var dmAttachSheetEl = document.getElementById('dmAttachSheet');
+  if(dmAttachSheetEl) dmAttachSheetEl.addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('[data-attach]') : null;
+    if(!b) return;
+    dmAttachSheetEl.hidden = true;
+    var k = b.dataset.attach;
+    if(k === 'camera'){ var ci = document.getElementById('dmCameraInput'); if(ci) ci.click(); }
+    else if(k === 'gallery'){ var gf = document.getElementById('dmMediaFile'); if(gf) gf.click(); }
+    else if(k === 'voice'){ dmStartRec('dm'); }
+    else if(k === 'location'){
+      var wL = document.getElementById('dmWarn');
+      if(!navigator.geolocation){ if(wL) wL.textContent = '📍 Tu navegador no entrega ubicación en este dispositivo.'; return; }
+      if(wL) wL.textContent = '📍 Obteniendo tu ubicación…';
+      navigator.geolocation.getCurrentPosition(function(pos){ if(wL) wL.textContent = ''; dmInsertText('📍 Mi ubicación: https://maps.google.com/?q=' + pos.coords.latitude.toFixed(6) + ',' + pos.coords.longitude.toFixed(6)); }, function(){ if(wL) wL.textContent = '📍 No se pudo obtener tu ubicación. Permítela en el candado 🔒 del navegador.'; }, { timeout: 9000 });
+    }
+    else if(k === 'invite'){ dmInsertText('💖 ¡Te invito a RAYDIG Social! "Somos todos extraños hasta que nos conocemos" ✨ Sala 24/7, videos 🎬, notas de voz 🎙️ y amigos reales 🌍 Entra aquí: ' + location.href.split('#')[0]); }
+  });
+  function buildEmojiBar(barId, inputId){
+    var bar = document.getElementById(barId); var inp = document.getElementById(inputId);
+    if(!bar || !inp || bar.dataset.ready) return;
+    bar.dataset.ready = '1';
+    var ems = ['😀', '😂', '😍', '🥰', '😎', '🤔', '👍', '❤️', '🙏', '🎉', '🔥', '💯', '👏', '😢', '😡', '💬', '🌍', '💖'];
+    bar.innerHTML = ems.map(function(e2){ return '<button type="button" data-emoji="' + e2 + '" aria-label="Emoji ' + e2 + '">' + e2 + '</button>'; }).join('');
+    bar.addEventListener('click', function(e){
+      var b = e.target.closest ? e.target.closest('[data-emoji]') : null;
+      if(!b) return;
+      var st2 = (typeof inp.selectionStart === 'number') ? inp.selectionStart : inp.value.length;
+      var en2 = (typeof inp.selectionEnd === 'number') ? inp.selectionEnd : st2;
+      inp.value = inp.value.slice(0, st2) + b.dataset.emoji + inp.value.slice(en2);
+      inp.focus();
+      var pos2 = st2 + b.dataset.emoji.length;
+      try{ inp.setSelectionRange(pos2, pos2); }catch(err){}
+      inp.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+  }
+  buildEmojiBar('dmEmojiBar', 'dmInput');
+  buildEmojiBar('chatEmojiBar', 'chatInput');
+  var dmEmojiBtn2 = document.getElementById('dmEmojiBtn');
+  if(dmEmojiBtn2) dmEmojiBtn2.addEventListener('click', function(){ var bb = document.getElementById('dmEmojiBar'); if(bb) bb.hidden = !bb.hidden; var as2 = document.getElementById('dmAttachSheet'); if(as2) as2.hidden = true; });
+  var chatEmojiBtnEl = document.getElementById('chatEmojiBtn');
+  if(chatEmojiBtnEl) chatEmojiBtnEl.addEventListener('click', function(){ var bb = document.getElementById('chatEmojiBar'); if(bb) bb.hidden = !bb.hidden; });
+  var chatInputEl = document.getElementById('chatInput');
+  if(chatInputEl) chatInputEl.addEventListener('input', function(){
+    var hasTxt2 = !!(this.value || '').trim();
+    var sb3 = document.getElementById('chatSend'); if(sb3) sb3.style.display = hasTxt2 ? '' : 'none';
+    var mb3 = document.getElementById('chatMicBtn'); if(mb3) mb3.style.display = hasTxt2 ? 'none' : '';
+  });
+  var chatVideoBtnEl = document.getElementById('chatVideoBtn');
+  if(chatVideoBtnEl) chatVideoBtnEl.addEventListener('click', function(){ var f3 = document.getElementById('chatMediaFile'); if(f3) f3.click(); var wV3 = document.getElementById('chatWarn'); if(wV3) wV3.textContent = '🎥 Toca un video o foto para la sala.'; });
+  var chatCallBtnEl = document.getElementById('chatCallBtn');
+  if(chatCallBtnEl) chatCallBtnEl.addEventListener('click', function(){ var wC3 = document.getElementById('chatWarn'); if(wC3) wC3.textContent = '📞 Mantén presionado 🎙️ y háblale a toda la sala.'; dmStartRec('chat'); });
+  var chatMenuBtnEl = document.getElementById('chatMenuBtn');
+  if(chatMenuBtnEl) chatMenuBtnEl.addEventListener('click', function(){ var m3 = document.getElementById('chatMenu'); if(m3) m3.hidden = !m3.hidden; });
+  var chatSearchBtnEl = document.getElementById('chatSearchBtn');
+  if(chatSearchBtnEl) chatSearchBtnEl.addEventListener('click', function(){ var b3 = document.getElementById('chatSearchBar'); if(b3){ b3.hidden = false; var si3 = document.getElementById('chatSearchInput'); if(si3) si3.focus(); } });
+  var chatMenuEl = document.getElementById('chatMenu');
+  if(chatMenuEl) chatMenuEl.addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('[data-chatmenu]') : null;
+    if(!b) return;
+    var act = b.dataset.chatmenu;
+    chatMenuEl.hidden = true;
+    if(act === 'info'){ var rn = document.getElementById('roomNote'); if(rn) rn.scrollIntoView({ behavior: 'smooth', block: 'center' }); xpToast('ℹ️ Sala única 24/7 para todo el mundo 🌍 Sin discriminación, con respeto 💖'); }
+    else if(act === 'search'){ var bb3 = document.getElementById('chatSearchBar'); if(bb3){ bb3.hidden = false; var si4 = document.getElementById('chatSearchInput'); if(si4) si4.focus(); } }
+    else if(act === 'invite'){ window.open('https://wa.me/?text=' + encodeURIComponent('💖 ¡Te invito a RAYDIG Social! "Somos todos extraños hasta que nos conocemos" ✨ Entra aquí: ' + location.href.split('#')[0]), '_blank'); }
+    else if(act === 'theme'){ var sc4 = document.getElementById('settingsCard'); if(sc4) sc4.scrollIntoView({ behavior: 'smooth', block: 'center' }); xpToast('🎨 Elige el color de tu sala en ⚙️ Configuración'); }
+  });
+  var chatSearchCloseEl = document.getElementById('chatSearchClose');
+  if(chatSearchCloseEl) chatSearchCloseEl.addEventListener('click', function(){
+    var b4 = document.getElementById('chatSearchBar'); if(b4) b4.hidden = true;
+    document.querySelectorAll('.chat-msg.dm-match').forEach(function(x){ x.classList.remove('dm-match'); });
+    var sc5 = document.getElementById('chatSearchCount'); if(sc5) sc5.textContent = '';
+    var si5 = document.getElementById('chatSearchInput'); if(si5) si5.value = '';
+  });
+  var chatSearchInputEl = document.getElementById('chatSearchInput');
+  if(chatSearchInputEl) chatSearchInputEl.addEventListener('input', function(){
+    var q = algoNormText(this.value.trim());
+    var hits = [];
+    document.querySelectorAll('#chatMsgs .chat-msg').forEach(function(bub){
+      bub.classList.remove('dm-match');
+      if(q && algoNormText(bub.textContent).indexOf(q) >= 0) hits.push(bub);
+    });
+    hits.forEach(function(bub){ bub.classList.add('dm-match'); });
+    var sc6 = document.getElementById('chatSearchCount'); if(sc6) sc6.textContent = q ? hits.length + ' encontrado(s)' : '';
+    if(hits.length) hits[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+
   var profileSheetCloseEl = document.getElementById('profileSheetClose');
   if(profileSheetCloseEl) profileSheetCloseEl.addEventListener('click', closeProfileSheet);
   var profileSheetEl = document.getElementById('profileSheet');
@@ -2857,7 +3020,8 @@
     if(e.target === this){ this.classList.remove('show'); dmPartner = null; }
   });
   document.getElementById('dmAttachBtn').addEventListener('click', function(){
-    document.getElementById('dmMediaFile').click();
+    var sh = document.getElementById('dmAttachSheet'); if(sh) sh.hidden = !sh.hidden;
+    var eb = document.getElementById('dmEmojiBar'); if(eb) eb.hidden = true;
   });
   document.getElementById('dmMediaFile').addEventListener('change', async function(){
     var f = this.files && this.files[0];
@@ -2952,6 +3116,10 @@
     if(!dmTypingSendTimer || (nowTs - dmTypingSendTimer) > 1500){ dmTypingSendTimer = nowTs; dmBroadcastTyping(true); }
     if(dmTypingStopTimer) clearTimeout(dmTypingStopTimer);
     dmTypingStopTimer = setTimeout(function(){ dmBroadcastTyping(false); }, 2200);
+    var sendB = document.getElementById('dmSend'); var micB = document.getElementById('dmMicBtn');
+    var hasTxt = !!(this.value || '').trim();
+    if(sendB) sendB.style.display = hasTxt ? '' : 'none';
+    if(micB) micB.style.display = hasTxt ? 'none' : '';
   });
   var rsPeopleBox = document.getElementById('rsPeople');
   if(rsPeopleBox) rsPeopleBox.addEventListener('click', function(e){
@@ -2977,6 +3145,31 @@
     var chip = e.target.closest ? e.target.closest('[data-onlineuser]') : null;
     if(!chip || !chip.dataset.onlineuser) return;
     openDM(chip.dataset.onlineuser, chip.dataset.onlinename || 'Amigo');
+  });
+  document.getElementById('dmCameraInput').addEventListener('change', async function(){
+    var f = this.files && this.files[0];
+    this.value = '';
+    var warn = document.getElementById('dmWarn');
+    if(warn) warn.textContent = '';
+    if(!f || !sb || !me || !dmPartner){ if(warn) warn.textContent = '💬 Primero abre un mensaje privado con un amigo.'; return; }
+    if(f.size > 25 * 1024 * 1024){ if(warn) warn.textContent = '📷 La foto supera 25 MB.'; return; }
+    var adultChkC = document.getElementById('dmAdult');
+    var dmIsAdultC = !!(adultChkC && adultChkC.checked);
+    if(dmIsAdultC && !adultOk()){ if(warn) warn.textContent = '🔞 Para contenido adulto confirma tu mayoría de edad en ⚙️ Configuración.'; return; }
+    if(dmIsAdultC){ var respOkC = await confirmAdultResponsibility(); if(!respOkC){ if(warn) warn.textContent = '⚠️ Envío cancelado: falta tu aceptación de responsabilidad.'; return; } }
+    if(warn) warn.textContent = '📷 Enviando tu foto…';
+    var extC = (String(f.name).split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+    var cpathC = me.id + '/dm-' + Date.now() + '.' + extC;
+    var upC = await sb.storage.from('social-media').upload(cpathC, f, { contentType: f.type || 'image/jpeg', upsert: false });
+    if(upC.error){ if(warn) warn.textContent = '😅 No se pudo enviar la foto: ' + upC.error.message; return; }
+    var pubC = sb.storage.from('social-media').getPublicUrl(cpathC).data.publicUrl;
+    var nmC = (nameInp.value || '').trim() || displayName();
+    var resC2 = await sb.from('social_dms').insert({ sender: me.id, recipient: dmPartner, sender_name: nmC, body: '📷 Foto compartida en privado 💖', media_url: pubC, media_type: 'image', is_adult: dmIsAdultC });
+    if(resC2.error){ if(warn) warn.textContent = '😅 No se pudo enviar: ' + resC2.error.message; return; }
+    if(adultChkC) adultChkC.checked = false;
+    if(warn) warn.textContent = '';
+    xpAdd(5, true);
+    loadDM();
   });
   document.getElementById('dmInput').addEventListener('keydown', function(e){ if(e.key === 'Enter') sendDM(); });
   /* ===== Fondo vivo: mes del ano + clima de tu pais 🌦️ ( Navidad -> Ano Nuevo -> y todo el ano) ===== */

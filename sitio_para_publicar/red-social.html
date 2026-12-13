@@ -216,6 +216,23 @@
           <div style="font-size:13px;font-weight:800;opacity:.92;margin-top:2px">🟢 <span id="chatOnlineCount">conectando…</span> · <b>24/7</b> ⏰ siempre hay alguien · Una sola sala para todos 💖 · Saluda, haz amigos y reta a una partida ♛</div>
         </div>
         <div style="font-size:13.5px;font-weight:850;color:#ffe9a8;margin:0 0 8px">💖 Bienvenida y bienvenido a la sala: esta es tu casa, entra con amor y siéntete en familia 🏠💖</div>
+        <div style="display:flex;gap:6px;justify-content:flex-end;margin-bottom:6px">
+          <button type="button" class="wa-iconbtn" id="chatVideoBtn" title="Enviar video o foto a la sala" aria-label="Enviar video">🎥</button>
+          <button type="button" class="wa-iconbtn" id="chatCallBtn" title="Hablar en la sala con nota de voz" aria-label="Nota de voz en la sala">📞</button>
+          <button type="button" class="wa-iconbtn" id="chatSearchBtn" aria-label="Buscar en la sala">🔍</button>
+          <button type="button" class="wa-iconbtn" id="chatMenuBtn" aria-label="Más opciones de la sala">⋮</button>
+        </div>
+        <div id="chatMenu" class="wa-menu" style="position:static;box-shadow:none;margin-bottom:8px" hidden>
+          <button type="button" data-chatmenu="info">ℹ️ Información de la sala</button>
+          <button type="button" data-chatmenu="search">🔍 Buscar en la sala</button>
+          <button type="button" data-chatmenu="invite">📤 Invitar a RAYDIG</button>
+          <button type="button" data-chatmenu="theme">🎨 Cambiar mi tema de sala</button>
+        </div>
+        <div id="chatSearchBar" class="wa-searchbar" hidden>
+          <input class="inp" id="chatSearchInput" maxlength="60" placeholder="Buscar en la sala…" style="flex:1">
+          <span id="chatSearchCount" style="font-size:12px;font-weight:900;color:var(--txt-2)"></span>
+          <button type="button" class="wa-iconbtn" id="chatSearchClose" aria-label="Cerrar búsqueda">✕</button>
+        </div>
         <p class="room-note" id="roomNote">🌍 <b>Sala única, libre para todo el mundo y sin discriminación</b> 💖 Para toda la vida. 🔒 Teléfonos solo por <b>mensaje privado</b>.</p>
         <div id="modBar" style="background:#08203c;color:#ffe9a8;border:2px solid #f5b301;border-radius:12px;padding:9px 12px;font-weight:900;font-size:13.5px;line-height:1.5;margin-bottom:10px">🛡️ Moderador RAYDIG: todo con respeto 💛 Trata a los demás como quieres que te traten a ti.</div>
         <div class="row" style="margin-bottom:10px">
@@ -225,12 +242,14 @@
         <div id="chatMsgs" style="height:340px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:4px 2px"></div>
         <div class="row" style="margin-top:10px">
           <input type="file" id="chatMediaFile" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/heif,image/heic,video/mp4,video/webm,video/quicktime" hidden>
-          <button type="button" class="btn ghost" id="chatAttachBtn" title="Subir foto o video" style="padding:11px 14px">📸</button>
+          <button type="button" class="wa-iconbtn" id="chatEmojiBtn" aria-label="Emojis">😊</button>
+        <button type="button" class="btn ghost" id="chatAttachBtn" title="Subir foto o video" style="padding:11px 14px">📸</button>
         <button type="button" class="btn ghost" id="chatMicBtn" title="Mantén presionado para hablar" aria-label="Grabar nota de voz en la sala" style="padding:11px 13px">🎙️</button>
           <input class="inp" id="chatInput" maxlength="160" placeholder="Saluda al mundo… (usa tu nombre de arriba) 🌍" style="flex:1">
-          <button class="btn" id="chatSend" type="button">Enviar 💬</button>
+          <button class="btn" id="chatSend" type="button" style="display:none">Enviar 💬</button>
         </div>
-              <div id="chatRecBar" class="dm-recbar" hidden>
+                    <div id="chatEmojiBar" class="wa-emojibar" hidden></div>
+<div id="chatRecBar" class="dm-recbar" hidden>
         <span class="dm-recdot" aria-hidden="true"></span>
         <span>🔴 Grabando <b id="chatRecTime">0:00</b></span>
         <span class="dm-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
@@ -529,22 +548,48 @@
 </div>
 <div class="dm-overlay" id="dmOverlay" role="dialog" aria-label="Mensaje privado">
   <div class="dm-box">
-    <div class="dm-head">
-      <button type="button" class="dm-close" id="dmClose">✕ Cerrar</button>
-      <b id="dmTitle">💬 Mensaje privado</b>
-      <div style="font-size:12.5px;font-weight:800;opacity:.92;margin-top:3px">🔒 Solo entre ustedes dos. Los teléfonos solo se comparten aquí, con tu confianza.</div>
+    <div class="dm-head wa-head">
+      <button type="button" class="wa-iconbtn" id="dmClose" aria-label="Volver a la sala">←</button>
+      <button type="button" class="wa-contact" id="dmContactBtn" aria-label="Ver perfil">
+        <span id="dmHeadAvatar"></span>
+        <span class="wa-contact-txt"><b id="dmTitle">💬 Mensaje privado</b><span id="dmStatus">💬 Sesión privada</span><span id="dmTyping" aria-live="polite"></span></span>
+      </button>
+      <span style="flex:1"></span>
+      <button type="button" class="wa-iconbtn" id="dmVideoBtn" title="Enviar foto o video" aria-label="Enviar foto o video">🎥</button>
+      <button type="button" class="wa-iconbtn" id="dmCallBtn" title="Háblale con nota de voz" aria-label="Nota de voz">📞</button>
+      <button type="button" class="wa-iconbtn" id="dmMenuBtn" aria-label="Más opciones" aria-haspopup="true">⋮</button>
+      <div id="dmMenu" class="wa-menu" hidden role="menu">
+        <button type="button" data-dmmenu="profile">👤 Ver contacto</button>
+        <button type="button" data-dmmenu="search">🔍 Buscar en la conversación</button>
+        <button type="button" data-dmmenu="mute" id="dmMuteItem">🔕 Silenciar notificaciones</button>
+        <button type="button" data-dmmenu="export">📤 Exportar conversación (.txt)</button>
+        <button type="button" data-dmmenu="invite">✉️ Invitar a RAYDIG por mensaje</button>
+        <button type="button" data-dmmenu="report">🚩 Reportar a esta persona</button>
+      </div>
     </div>
-    <div id="dmStatus" style="font-size:12px;font-weight:850;margin-top:2px">💬 Sesión privada</div>
-    <div id="dmTyping" style="font-size:12px;font-weight:900;color:#ffd75e;min-height:16px" aria-live="polite"></div>
-    <button type="button" class="happy-btn alt" id="dmProfileBtn" style="margin-top:6px;padding:8px 13px;min-height:38px">👤 Ver perfil</button>
+    <div id="dmSearchBar" class="wa-searchbar" hidden>
+      <input class="inp" id="dmSearchInput" maxlength="60" placeholder="Buscar en esta conversación…" style="flex:1">
+      <span id="dmSearchCount" style="font-size:12px;font-weight:900;color:var(--txt-2)"></span>
+      <button type="button" class="wa-iconbtn" id="dmSearchClose" aria-label="Cerrar búsqueda">✕</button>
+    </div>
     <div class="dm-msgs" id="dmMsgs"><div class="empty">💬 Abre un mensaje privado con un amigo…</div></div>
     <div class="dm-foot">
-      <div class="row">
+      <div class="row wa-inputbar">
         <input type="file" id="dmMediaFile" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/heif,image/heic,video/mp4,video/webm,video/quicktime" hidden>
-        <button type="button" class="btn ghost" id="dmAttachBtn" title="Enviar foto o video en privado" style="padding:11px 13px">📸</button>
-        <input class="inp" id="dmInput" maxlength="500" placeholder="Escribe en privado… tu teléfono solo aquí 📱" style="flex:1">
-        <button class="btn" id="dmSend" type="button">Enviar 🔒</button>
-        <button type="button" class="btn ghost" id="dmMicBtn" title="Grabar nota de voz" aria-label="Grabar nota de voz" style="padding:11px 13px">🎙️</button>
+        <input type="file" id="dmCameraInput" accept="image/*" capture="environment" hidden>
+        <button type="button" class="wa-iconbtn" id="dmEmojiBtn" aria-label="Emojis">😊</button>
+        <button type="button" class="wa-iconbtn" id="dmAttachBtn" title="Adjuntar" aria-label="Adjuntar">📎</button>
+        <input class="inp" id="dmInput" maxlength="500" placeholder="Mensaje" style="flex:1">
+        <button type="button" class="wa-iconbtn" id="dmMicBtn" title="Mantén presionado para hablar" aria-label="Grabar nota de voz">🎙️</button>
+        <button class="wa-iconbtn wa-send" id="dmSend" type="button" aria-label="Enviar" style="display:none">➤</button>
+      </div>
+      <div id="dmEmojiBar" class="wa-emojibar" hidden></div>
+      <div id="dmAttachSheet" class="wa-attach" hidden>
+        <button type="button" data-attach="camera">📷<span>Cámara</span></button>
+        <button type="button" data-attach="gallery">🖼️<span>Galería</span></button>
+        <button type="button" data-attach="voice">🎙️<span>Nota de voz</span></button>
+        <button type="button" data-attach="location">📍<span>Ubicación</span></button>
+        <button type="button" data-attach="invite">✉️<span>Invitar</span></button>
       </div>
       <label style="display:flex;gap:7px;align-items:center;margin-top:7px;font-weight:900;font-size:12.5px;color:#fda4af;cursor:pointer"><input type="checkbox" id="dmAdult" style="width:16px;height:16px"> 🔞 Foto/video para adultos (18+) — solo entre adultos confirmados</label>
       <div id="dmRecBar" class="dm-recbar" hidden>
