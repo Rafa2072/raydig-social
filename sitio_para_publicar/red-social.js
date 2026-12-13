@@ -3519,7 +3519,7 @@ function xpToast(msg){
         backendRetry = 0;
         window.__backendOpened = true;
         var el = document.getElementById('backendLive');
-        if(el) el.textContent = '🟢 Backend real: conectado';
+        if(el) el.textContent = '🟢 Ya estás con tu gente 💖';
       };
       backendWs.onmessage = function(ev){
         try{
@@ -3527,12 +3527,12 @@ function xpToast(msg){
           var list = m.online || [];
           window.__backendOnline = list;
           var el2 = document.getElementById('backendLive');
-          if(el2) el2.textContent = '🟢 Backend real: ' + list.length + (list.length === 1 ? ' conectado' : ' conectados');
+          if(el2) el2.textContent = '🟢 ' + list.length + (list.length === 1 ? ' amigo/a aquí ahora 💖' : ' amigas/os aquí ahora 💖');
         }catch(e){}
       };
       backendWs.onclose = function(){
         var el3 = document.getElementById('backendLive');
-        if(el3) el3.textContent = '🌙 Backend: reconectando…';
+        if(el3) el3.textContent = '🌙 Volviendo con tu gente…';
         backendRetry++;
         setTimeout(function(){ connectBackendPresence(); }, Math.min(20000, 2500 + backendRetry * 2000));
       };
