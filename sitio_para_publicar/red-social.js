@@ -684,6 +684,7 @@
     if(smInv) smInv.href = 'https://wa.me/?text=' + encodeURIComponent('📣💬 ¡Te invito a RAYDIG Social! 🌍 Esto no es otra red social: es tu nueva vida social ✨ Sala 24/7, videos 🎬, noticias 📰, juegos 🎮 y amigos reales 💖 Entra aquí: ' + url);
     var vwa = document.getElementById('vidInviteWa');
     if(vwa) vwa.href = 'https://wa.me/?text=' + encodeURIComponent('🎬📺 ¡Entra a RAYDIG Videos y a RAYDIG Social! 🔴 Videos en vivo, noticias 📰, el tiempo 🌦️, juegos 🎮 y amigos reales de Chile 🇨🇱, Venezuela 🇻🇪 y el mundo 🌍 ¡Tú también sube tu video y gana seguidores! 👥🔥 Entra aquí: ' + url);
+    var hwa = document.getElementById('heroInviteWa'); if(hwa) hwa.href = vwa ? vwa.href : '#';
     /* Compartir en TODAS las redes con tu enlace personal 🌍 */
     var shareText = '🌍💬 ¡Te invito a RAYDIG Social (RAYDIG™ de Rafael + Dignora 👑)! “Somos todos extraños hasta que nos conocemos” 💖 Sala en vivo 24/7, videos 🎬, noticias 📰, el tiempo 🌦️, juegos 🎮 y amigos reales del mundo entero 🧑‍🤝‍🧑';
     var shWa = document.getElementById('shWa'), shFb = document.getElementById('shFb'), shX = document.getElementById('shX'), shTg = document.getElementById('shTg'), shMail = document.getElementById('shMail');
@@ -1047,6 +1048,9 @@
       var r = await sb.rpc('raydig_stats');
       if(!r.error && r.data){
         el.innerHTML = '👥 <b>' + r.data.perfiles + '</b> personas · 💬 <b>' + r.data.mensajes_24h + '</b> mensajes hoy · 📰 <b>' + r.data.noticias_hoy + '</b> noticias hoy · 🎬 videos y fotos a diario';
+        var pp = document.getElementById('pulseProfiles'); if(pp) pp.textContent = '👥 ' + r.data.perfiles + ' personas ya entraron';
+        var pm = document.getElementById('pulseMsgs'); if(pm) pm.textContent = '💬 ' + r.data.mensajes_24h + ' mensajes hoy';
+        var pv = document.getElementById('pulseVideos'); if(pv) pv.textContent = '🎬 ' + r.data.publicaciones + ' videos y fotos';
         return;
       }
     }catch(e){}
@@ -1513,6 +1517,7 @@
       if(co) co.textContent = realCount + ' personas reales en línea ahora';
       var poc = document.getElementById('peopleOnlineCount');
       if(poc) poc.textContent = '🟢 ' + realCount + ' en línea ahora';
+      var pu = document.getElementById('pulseOnline'); if(pu) pu.textContent = '🟢 ' + realCount + ' en línea ahora';
       var box = document.getElementById('onlineNow');
       box.innerHTML = '<span class="tag">🟢 ' + realCount + ' en línea ahora · 24/7</span>' +
         chips.map(function(m){
@@ -2456,10 +2461,12 @@
     happySchedule(18000);
   }
   /* Cine interno: el video suena AQUI MISMO, sin salir de la pagina 🎬 */
+  var currentPlayerSrc = '';
   function openPlayer(src, isFile){
     var modal = document.getElementById('playerModal');
     var box = document.getElementById('playerBox');
     if(!modal || !box || !src) return;
+    currentPlayerSrc = src;
     box.innerHTML = '';
     var media;
     if(isFile){
@@ -2468,6 +2475,7 @@
       media.autoplay = true;
       media.playsInline = true;
       media.src = src;
+      media.addEventListener('ended', function(){ setTimeout(function(){ playerNextSimilar(); }, 900); });
     } else {
       media = document.createElement('iframe');
       media.src = src;
@@ -2485,8 +2493,21 @@
     var box = document.getElementById('playerBox');
     if(box) box.innerHTML = '';
   }
+  async function playerNextSimilar(){
+    try{
+      var cur = ''; var mm = String(currentPlayerSrc || '').match(/embed\/([\w-]{6,20})/); if(mm) cur = mm[1];
+      var items = await algoMixItems();
+      var pick = null;
+      for(var i = 0; i < items.length; i++){ if(items[i].vid !== cur){ pick = items[i]; break; } }
+      if(!pick){ var ab = document.getElementById('algoBox'); closePlayer(); if(ab) ab.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+      algoRecord({ action: 'watch', id: pick.vid, title: pick.title, author: pick.author, kind: 'web' });
+      openPlayer('https://www.youtube-nocookie.com/embed/' + pick.vid + '?autoplay=1', false);
+    }catch(e){}
+  }
   var playerCloseBtn = document.getElementById('playerClose');
   if(playerCloseBtn) playerCloseBtn.addEventListener('click', closePlayer);
+  var playerNextBtn = document.getElementById('playerNext'); if(playerNextBtn) playerNextBtn.addEventListener('click', function(){ playerNextSimilar(); });
+  var playerMoreBtn = document.getElementById('playerMore'); if(playerMoreBtn) playerMoreBtn.addEventListener('click', function(){ closePlayer(); loadAlgoFeed(); var ab2 = document.getElementById('algoBox'); if(ab2) ab2.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
   var playerModalEl = document.getElementById('playerModal');
   if(playerModalEl) playerModalEl.addEventListener('click', function(e){ if(e.target === playerModalEl) closePlayer(); });
   /* Siempre un video divertido en pantalla 😂 (rota solo cada dia) */

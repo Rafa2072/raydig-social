@@ -58,6 +58,13 @@
     <p style="font-weight:900;color:#fff;opacity:.95;margin-top:4px">💖 Un chat para todos y para toda la vida ♛</p>
     <p class="welcome-love">💖 <b>Bienvenidas y bienvenidos a RAYDIG Social</b> 💖<br><span>Les abrimos las puertas con todo nuestro amor: a <b>todas y a todos</b>, de todos los países y rincones del mundo 🌍 Aquí nadie es extraño por mucho tiempo — llega, saluda y haz amigos para toda la vida ✨</span><br><span class="welcome-sign">— Rafael y Dignora, fundadores de RAYDIG 👑💑</span></p>
     <div class="online" id="onlineNow"><span class="tag">🌍 Conectando con el mundo…</span></div>
+      <div class="live-pulse" aria-label="Pulso en vivo de RAYDIG">
+      <span class="pulse-stat" id="pulseOnline">🟢 Conectando con el mundo…</span>
+      <span class="pulse-stat" id="pulseProfiles">👥 … personas ya entraron</span>
+      <span class="pulse-stat" id="pulseMsgs">💬 … mensajes hoy</span>
+      <span class="pulse-stat" id="pulseVideos">🎬 Videos cada día</span>
+      <a class="pulse-stat pulse-invite" id="heroInviteWa" href="#" target="_blank" rel="noopener">📣 Invita a todos tus amigos</a>
+    </div>
   </header>
   <div class="season-screen" id="seasonScreen">
     <div class="season-kicker" id="seasonKicker">🎄 Navidad</div>
@@ -556,6 +563,10 @@
       <div style="font-size:12.5px;font-weight:800;opacity:.92;margin-top:3px">El video suena dentro de tu red 💖 · Cerrar vuelve a la sala</div>
     </div>
     <div id="playerBox" style="padding:12px;background:#000"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;padding:0 12px 12px;background:#000">
+      <button type="button" class="happy-btn" id="playerNext">▶️ Siguiente similar</button>
+      <button type="button" class="happy-btn alt" id="playerMore">✨ Crear más para mí</button>
+    </div>
   </div>
 </div>
 <div id="happyBox" class="happy-box" hidden role="status" aria-live="polite">
