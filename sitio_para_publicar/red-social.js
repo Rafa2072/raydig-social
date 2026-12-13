@@ -2150,7 +2150,7 @@ function xpToast(msg){
   function renderStories(people){
     var row = document.getElementById('storyRow');
     if(!row) return;
-    var rooms = [['top','🌍','Todos'],['xmas','🎄','Navidad'],['news','📰','Noticias'],['musica','🎵','Música'],['animal','🐾','Animal'],['play','🎮','Juegos']];
+    var rooms = [['top','🌍','Todos'],['news','📰','Noticias'],['musica','🎵','Música'],['animal','🐾','Animal']];
     var html = rooms.map(function(r){
       return '<button type="button" class="story" data-highlight="' + r[0] + '"><span class="story-ring"><span class="disc w">' + (ICONS_STORY[r[0]] || r[1]) + '</span></span><span class="lbl">' + r[2] + '</span></button>';
     }).join('');

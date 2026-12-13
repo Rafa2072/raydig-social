@@ -616,3 +616,11 @@
   .composer-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:10px}
   .composer-actions button{flex:1;min-width:108px;background:none;border:0;color:var(--txt-2);font-family:inherit;font-weight:900;font-size:13px;cursor:pointer;padding:9px 6px;border-radius:10px;min-height:42px}
   .composer-actions button:hover{background:rgba(255,255,255,.07);color:#fff}
+
+  /* ===== Arriba ordenado y profesional (v99) ===== */
+  .topbar-pro{margin:2px 0 14px}
+  .topbar-pro-main{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+  .topbar-pro h1{font-size:21px;margin:0;line-height:1.25}
+  .topbar-pro p{margin:3px 0 0;font-size:13px;font-weight:750;color:var(--txt-2)}
+  .topbar-pro .online{margin:0}
+  @media(max-width:640px){.topbar-pro h1{font-size:18px}}
