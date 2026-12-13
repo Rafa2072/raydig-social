@@ -548,7 +548,7 @@
   .tk-mixtag{display:none}
 
   /* ===== Perfil con foto + micrófono mantener-para-hablar (v91) ===== */
-  .disc-img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+  .disc-img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;border-radius:50%;display:block}
   .disc{overflow:hidden}
   .bio-line{font-size:12px;font-weight:700;opacity:.88;margin-top:2px;line-height:1.45;word-break:break-word}
   .dm-wave{display:inline-flex;align-items:center;gap:3px;height:24px}

@@ -279,8 +279,14 @@ function xpToast(msg){
             var loaded = await new Promise(function(res, rej){ var im = new Image(); var u = URL.createObjectURL(f); im.onload = function(){ res({ im: im, u: u }); }; im.onerror = rej; im.src = u; });
             var cv = document.createElement('canvas'); cv.width = 512; cv.height = 512;
             var ctx2 = cv.getContext('2d');
-            var side = Math.min(loaded.im.naturalWidth, loaded.im.naturalHeight);
-            ctx2.drawImage(loaded.im, (loaded.im.naturalWidth - side) / 2, (loaded.im.naturalHeight - side) / 2, side, side, 0, 0, 512, 512);
+            var scaleCover = Math.max(512 / loaded.im.naturalWidth, 512 / loaded.im.naturalHeight);
+            var bw = loaded.im.naturalWidth * scaleCover; var bh = loaded.im.naturalHeight * scaleCover;
+            try{ ctx2.filter = 'blur(18px) brightness(0.92)'; }catch(e){}
+            ctx2.drawImage(loaded.im, (512 - bw) / 2, (512 - bh) / 2, bw, bh);
+            try{ ctx2.filter = 'none'; }catch(e){}
+            var scaleFit = Math.min(512 / loaded.im.naturalWidth, 512 / loaded.im.naturalHeight);
+            var fw = loaded.im.naturalWidth * scaleFit; var fh = loaded.im.naturalHeight * scaleFit;
+            ctx2.drawImage(loaded.im, (512 - fw) / 2, (512 - fh) / 2, fw, fh);
             URL.revokeObjectURL(loaded.u);
             var blob2 = await new Promise(function(res){ cv.toBlob(res, 'image/jpeg', 0.82); });
             if(blob2) blob = blob2;
@@ -1570,6 +1576,7 @@ function xpToast(msg){
       var mn = document.getElementById('miniName'), ma = document.getElementById('miniAvatar'), mh = document.getElementById('miniHandle');
       if(mn) mn.textContent = nm;
       if(ma){ if(myAvatarUrl()) ma.innerHTML = '<img class="disc-img" src="' + esc(myAvatarUrl()) + '" alt="Tu foto">'; else ma.textContent = myAvatarEmoji() || ([...nm][0] || 'R').toUpperCase(); }
+      var raEl = document.getElementById('railAvatar'); if(raEl){ if(myAvatarUrl()) raEl.innerHTML = '<img class="disc-img" src="' + esc(myAvatarUrl()) + '" alt="Tu foto">'; else raEl.textContent = myAvatarEmoji() || ([...nm][0] || 'R').toUpperCase(); }
       if(mh) mh.textContent = (slugU ? '@' + slugU : '@' + slug + '.raydig.social');
     }
     var ints = document.getElementById('profileInterests');
