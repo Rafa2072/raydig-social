@@ -664,3 +664,19 @@
   .nav-create{background:rgba(255,255,255,.06);border:1.5px solid var(--line);color:#fff;border-radius:12px;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
   .nav-create .ric{width:23px;height:23px}
   .nav-create:hover{border-color:#f5b301}
+
+  /* ===== Reels estilo Instagram (v103) ===== */
+  .reels-overlay{background:#000;flex-direction:column}
+  .reels-overlay.show{display:flex}
+  .reels-head{display:flex;align-items:center;gap:8px;padding:10px 14px;color:#fff;font-size:19px;flex:0 0 auto}
+  .reels-feed{flex:1;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;min-height:0}
+  .reels-feed::-webkit-scrollbar{display:none}
+  .reel-item{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;background:#000;overflow:hidden}
+  .reel-item iframe,.reel-item video{width:100%;height:100%;object-fit:cover;border:0;display:block}
+  .reel-info{position:absolute;left:0;right:64px;bottom:0;padding:56px 14px 16px;background:linear-gradient(transparent,rgba(0,0,0,.85));z-index:2;color:#fff;pointer-events:none}
+  .reel-author{font-weight:950;display:flex;align-items:center;gap:8px}
+  .reel-title{font-size:13.5px;font-weight:750;line-height:1.5;margin-top:5px}
+  .reel-rail{position:absolute;right:10px;bottom:84px;display:flex;flex-direction:column;gap:16px;align-items:center;z-index:3}
+  .reel-rail .disc{width:46px;height:46px}
+  .reel-loading{color:#fff;text-align:center;padding:44px;font-weight:900}
+  .reels-empty{color:#fff;text-align:center;padding:54px 24px;line-height:1.7;font-weight:850}

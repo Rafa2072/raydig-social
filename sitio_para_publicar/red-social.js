@@ -1055,6 +1055,144 @@ function xpToast(msg){
       aplicarTabTK();
     }catch(e){}
   }
+  /* ===== Reels estilo Instagram: todos los videos en vertical 🎬 ===== */
+  var reelsObserver = null; var reelsOpenState = false;
+  async function reelItemsBuild(){
+    var comm = []; var yt = [];
+    try{
+      var cres = sb ? await sb.from('social_posts').select('*').order('created_at', { ascending: false }).limit(60) : { data: [] };
+      (cres.data || []).filter(function(p){ return (p.media_type === 'video' || !!p.video_url) && (!p.is_adult || adultOk()); }).slice(0, 12).forEach(function(p){
+        var src = (p.media_type === 'video' && p.media_url) ? p.media_url : (p.video_url || '');
+        if(!src) return;
+        var isFile = /\.mp4(\?|$)/i.test(src) || /\.webm(\?|$)/i.test(src) || (p.media_type === 'video' && !!p.media_url);
+        comm.push({ kind: isFile ? 'file' : 'embed', src: src, postId: p.id, authorId: p.author, title: String(p.body || 'Video de la comunidad').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 130), author: p.author_name || 'Comunidad', country: p.country || '', color: p.color || 'w', avatar_emoji: (typeof avatarMap !== 'undefined' && avatarMap[p.author]) || '', avatar_url: (typeof avatarUrlMap !== 'undefined' && avatarUrlMap[p.author]) || '' });
+      });
+    }catch(e){}
+    try{
+      var mix = await algoMixItems();
+      (mix || []).slice(0, 8).forEach(function(it){ yt.push({ kind: 'embed', src: 'https://www.youtube-nocookie.com/embed/' + it.vid + '?autoplay=1', vid: it.vid, title: it.title, author: it.author || 'YouTube', country: '', color: 'w', avatar_emoji: '', avatar_url: '' }); });
+    }catch(e){}
+    var mixed = []; var ci = 0; var yi = 0;
+    while(ci < comm.length || yi < yt.length){
+      if(yi < yt.length) mixed.push(yt[yi++]);
+      if(ci < comm.length) mixed.push(comm[ci++]);
+      if(ci < comm.length) mixed.push(comm[ci++]);
+    }
+    return mixed.slice(0, 16);
+  }
+  function reelEl(it){
+    var el = document.createElement('article');
+    el.className = 'reel-item';
+    var media;
+    if(it.kind === 'file'){
+      media = document.createElement('video');
+      media.src = it.src; media.playsInline = true; media.loop = true; media.muted = true; media.preload = 'metadata';
+      media.setAttribute('aria-label', 'Video de la comunidad');
+    } else {
+      media = document.createElement('iframe');
+      media.src = it.src.indexOf('autoplay') >= 0 ? it.src : (it.src + (it.src.indexOf('?') >= 0 ? '&' : '?') + 'autoplay=1');
+      media.title = 'Reel de RAYDIG';
+      media.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+      media.allowFullscreen = true;
+      media.loading = 'lazy';
+    }
+    el.appendChild(media);
+    var rail = document.createElement('div'); rail.className = 'reel-rail';
+    var avWrap = document.createElement('span'); avWrap.className = 'tk-avatar-wrap';
+    avWrap.innerHTML = disc(it.color, it.author, it.avatar_emoji, it.avatar_url);
+    rail.appendChild(avWrap);
+    function mkBtn(icon, label, small){
+      var bb = document.createElement('button');
+      bb.type = 'button'; bb.className = 'tk-action reel-btn'; bb.setAttribute('aria-label', label);
+      bb.innerHTML = '<span>' + icon + '</span>' + (small ? '<small>' + small + '</small>' : '');
+      return bb;
+    }
+    var likeB = mkBtn(SVG_HEART, 'Me gusta');
+    likeB.addEventListener('click', async function(){
+      var on = !likeB.classList.contains('on');
+      likeB.classList.toggle('on', on);
+      algoRecord({ action: 'like', id: it.postId ? ('c' + it.postId) : it.vid, title: it.title, author: it.author, kind: it.postId ? 'community' : 'web' });
+      if(it.postId && on){ try{ await toggleLike(it.postId); }catch(e){} }
+      if(on) xpToast('❤️ ¡Te gusta este reel! Tu Para ti lo guarda ✨');
+    });
+    rail.appendChild(likeB);
+    var comB = mkBtn(SVG_CHAT, 'Comentar', 'Comentar');
+    comB.addEventListener('click', function(){ closeReels(); igScroll(document.getElementById('muroBox')); xpToast('💬 Comenta en el muro y haz amigos 💖'); });
+    rail.appendChild(comB);
+    var shA = document.createElement('a');
+    shA.className = 'tk-action'; shA.target = '_blank'; shA.rel = 'noopener'; shA.setAttribute('aria-label', 'Compartir en WhatsApp');
+    shA.href = 'https://wa.me/?text=' + encodeURIComponent('🎬 Mira este reel en RAYDIG 👇 ' + location.href.split('#')[0] + '#videosBox');
+    shA.innerHTML = '<span>' + SVG_SHARE + '</span><small>Compartir</small>';
+    rail.appendChild(shA);
+    if(it.postId && me && it.authorId !== me.id){
+      var folB = document.createElement('button');
+      folB.type = 'button'; folB.className = 'tk-follow'; folB.textContent = '+'; folB.setAttribute('aria-label', 'Seguir a este creador');
+      folB.addEventListener('click', async function(){
+        try{
+          var chk = await sb.from('social_follows').select('follower').eq('follower', me.id).eq('followed', it.authorId);
+          if(chk.data && chk.data.length){ await sb.from('social_follows').delete().eq('follower', me.id).eq('followed', it.authorId); folB.textContent = '+'; }
+          else { await sb.from('social_follows').insert({ follower: me.id, followed: it.authorId }); folB.textContent = '✓'; algoRecord({ action: 'follow', title: it.title, author: it.author, kind: 'community' }); notifyUser(it.authorId, 'seguidor', null, '💖 Empezó a seguirte'); }
+        }catch(e){}
+      });
+      avWrap.appendChild(folB);
+    }
+    el.appendChild(rail);
+    var info = document.createElement('div'); info.className = 'reel-info';
+    var auth = document.createElement('div'); auth.className = 'reel-author'; auth.textContent = (it.country ? flag(it.country) + ' ' : '') + '@' + String(it.author).replace(/\s+/g, '').slice(0, 24);
+    var tit = document.createElement('div'); tit.className = 'reel-title'; tit.textContent = it.title;
+    var meta = document.createElement('div');
+    meta.style.cssText = 'font-size:11.5px;font-weight:800;opacity:.85;margin-top:4px';
+    meta.textContent = it.postId ? '🎬 De la comunidad RAYDIG · se reproduce aquí mismo' : '🎬 De YouTube para ti · se reproduce aquí mismo';
+    info.appendChild(auth); info.appendChild(tit); info.appendChild(meta);
+    el.appendChild(info);
+    if(it.kind === 'file'){
+      media.addEventListener('click', function(){
+        if(media.paused){ media.play().catch(function(){}); }
+        else { media.muted = !media.muted; if(media.muted) media.pause(); else media.play().catch(function(){}); }
+      });
+    }
+    el._reelMedia = media;
+    el._reelItem = it;
+    return el;
+  }
+  async function openReels(){
+    var ov = document.getElementById('reelsOverlay');
+    var feed = document.getElementById('reelsFeed');
+    if(!ov || !feed) return;
+    ov.classList.add('show');
+    reelsOpenState = true;
+    feed.innerHTML = '<div class="reels-loading">🎬 Creando tus Reels…</div>';
+    var items = [];
+    try{ items = await reelItemsBuild(); }catch(e){}
+    if(!reelsOpenState) return;
+    feed.innerHTML = '';
+    if(!items.length){ feed.innerHTML = '<div class="reels-empty">🎬 Todavía no hay videos para tus Reels.<br>¡Sube el tuyo desde 📷 y sé la primera estrella! 🌟</div>'; return; }
+    items.forEach(function(it){ feed.appendChild(reelEl(it)); });
+    if(reelsObserver) reelsObserver.disconnect();
+    reelsObserver = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        var med = en.target._reelMedia;
+        if(!med) return;
+        if(en.isIntersecting){
+          if(med.tagName === 'VIDEO'){ med.muted = true; med.play().catch(function(){}); }
+          var itRec = en.target._reelItem;
+          if(itRec) algoRecord({ action: 'watch', id: itRec.postId ? ('c' + itRec.postId) : itRec.vid, title: itRec.title, author: itRec.author, kind: itRec.postId ? 'community' : 'web' });
+        } else {
+          if(med.tagName === 'VIDEO') med.pause();
+        }
+      });
+    }, { root: feed, threshold: 0.6 });
+    feed.querySelectorAll('.reel-item').forEach(function(el2){ reelsObserver.observe(el2); });
+    feed.scrollTop = 0;
+  }
+  function closeReels(){
+    reelsOpenState = false;
+    if(reelsObserver){ reelsObserver.disconnect(); reelsObserver = null; }
+    var ov = document.getElementById('reelsOverlay');
+    if(ov) ov.classList.remove('show');
+    var feed = document.getElementById('reelsFeed');
+    if(feed) feed.innerHTML = '';
+  }
   async function loadVideos(){
     var box = document.getElementById('rsVideos');
     if(!box || !sb) return;
@@ -2485,6 +2623,17 @@ function xpToast(msg){
   document.getElementById('igNavNews').addEventListener('click', function(){ igScroll(document.getElementById('actualidadBox')); });
   document.getElementById('igNavPeople').addEventListener('click', function(){ igScroll(document.getElementById('rsPeople')); });
   document.getElementById('igNavAi').addEventListener('click', function(){ aiOpen(); });
+  var igReelsBtnEl = document.getElementById('igReelsBtn');
+  if(igReelsBtnEl) igReelsBtnEl.addEventListener('click', openReels);
+  var topReelsBtnEl = document.getElementById('topReelsBtn');
+  if(topReelsBtnEl) topReelsBtnEl.addEventListener('click', openReels);
+  var reelsCloseEl = document.getElementById('reelsClose');
+  if(reelsCloseEl) reelsCloseEl.addEventListener('click', closeReels);
+  var reelsCameraBtnEl = document.getElementById('reelsCameraBtn');
+  if(reelsCameraBtnEl) reelsCameraBtnEl.addEventListener('click', function(){ closeReels(); composerPhotoPick(); });
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape' && reelsOpenState) closeReels();
+  });
   function openCreateSheet(){ var m = document.getElementById('createSheet'); if(m) m.classList.add('show'); }
   function closeCreateSheet(){ var m = document.getElementById('createSheet'); if(m) m.classList.remove('show'); }
   var igCreateBtnEl = document.getElementById('igCreateBtn');
@@ -2551,6 +2700,7 @@ function xpToast(msg){
       else if(r === 'news') igScroll(document.getElementById('actualidadBox'));
       else if(r === 'people') igScroll(document.getElementById('rsPeople'));
       else if(r === 'game') igScroll(document.getElementById('gameSpace'));
+      else if(r === 'reels') openReels();
       else if(r === 'ia') aiOpen();
     });
   });
