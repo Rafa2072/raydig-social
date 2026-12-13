@@ -1740,10 +1740,6 @@
       xpToast('🧭 Sala: ' + ROOMS[b.dataset.roomdir].name);
     });
   });
-  setInterval(function(){
-    var c = document.getElementById('vidLiveClock');
-    if(c) c.textContent = '● ACTUALIZANDO CADA SEGUNDO · ' + new Date().toLocaleTimeString('es-CL');
-  }, 1000);
   setTimeout(function(){ if(sb && me) xpToast('📣 ¡Invita a tus amigos de todas las redes! 💬 Tu enlace personal está en 💌 Invita a tus amigos'); }, 45000);
   /* ===== Aviso inteligente: frases que hipnotizan y rotan solas 🌀 ===== */
   var SMART_PHRASES = [
