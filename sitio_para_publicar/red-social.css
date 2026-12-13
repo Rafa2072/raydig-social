@@ -714,3 +714,9 @@
   .chat-msg.flash{outline:3px solid #f5b301;outline-offset:2px}
   .hashtag{color:#f5b301;font-weight:950}
   .msg-edit-area{width:100%;border-radius:10px;border:1.5px solid #f5b301;background:rgba(0,0,0,.35);color:#fff;padding:8px;font-family:inherit;font-weight:650}
+
+  /* ===== Escribiendo: el Agente IA se aparta (v111) ===== */
+  body.typing-active .ai-fab{display:none!important}
+  body:has(.dm-overlay.show) .ai-fab{display:none!important}
+  body:has(.reels-overlay.show) .ai-fab{display:none!important}
+  body:has(.ai-panel.show) .ai-fab{display:none!important}

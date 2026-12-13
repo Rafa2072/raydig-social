@@ -3475,6 +3475,31 @@ function xpToast(msg){
   if(termsCloseEl) termsCloseEl.addEventListener('click', closeTerms);
   var termsLegalLinkEl = document.getElementById('termsLegalLink');
   if(termsLegalLinkEl) termsLegalLinkEl.addEventListener('click', closeTerms);
+  /* Mientras escribes, el Agente IA se aparta para no tapar tu teclado */
+  var typingBlurTimer = null;
+  function onTypingFocus(e){
+    var t = e.target;
+    if(t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT')){
+      document.body.classList.add('typing-active');
+      if(typingBlurTimer){ clearTimeout(typingBlurTimer); typingBlurTimer = null; }
+    }
+  }
+  document.addEventListener('focusin', onTypingFocus);
+  document.addEventListener('focus', onTypingFocus, true);
+  document.addEventListener('pointerdown', onTypingFocus, true);
+  document.addEventListener('input', onTypingFocus, true);
+  ['chatInput', 'dmInput', 'rsBody'].forEach(function(idf){
+    var elF = document.getElementById(idf);
+    if(elF){ elF.addEventListener('focus', onTypingFocus); elF.addEventListener('focusin', onTypingFocus); }
+  });
+  document.addEventListener('focusout', function(){
+    if(typingBlurTimer) clearTimeout(typingBlurTimer);
+    typingBlurTimer = setTimeout(function(){
+      var a = document.activeElement;
+      var typing = a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.tagName === 'SELECT');
+      document.body.classList.toggle('typing-active', !!typing);
+    }, 180);
+  });
   function initHappy(){
     var closeBtn = document.getElementById('happyClose');
     if(closeBtn) closeBtn.addEventListener('click', function(){ happyHide(); happyDismisses++; happySchedule(30000); });
