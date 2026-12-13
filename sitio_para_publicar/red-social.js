@@ -845,6 +845,7 @@ function xpToast(msg){
     initHappy();
     initWelcome();
     initOnboarding();
+    connectBackendPresence();
     loadNotifCount();
     await loadPeople();
     startRealtime();
@@ -3475,6 +3476,54 @@ function xpToast(msg){
   if(termsCloseEl) termsCloseEl.addEventListener('click', closeTerms);
   var termsLegalLinkEl = document.getElementById('termsLegalLink');
   if(termsLegalLinkEl) termsLegalLinkEl.addEventListener('click', closeTerms);
+  /* ===== Backend real RAYDIG: presencia humana por WebSocket ===== */
+  var backendWs = null; var backendRetry = 0;
+  function backendClientUrl(){
+    var nm = '';
+    try{ nm = ((nameInp && nameInp.value) || localStorage.getItem('raydig_social_name') || displayName() || 'Invitado/a').trim(); }catch(e){ nm = 'Invitado/a'; }
+    var ctry = '';
+    try{ ctry = (document.getElementById('rsCountry') || {}).value || ''; }catch(e){}
+    return 'wss://raydig-backend.sitio-para-publicar.workers.dev/ws?name=' + encodeURIComponent(nm.slice(0, 40)) + '&country=' + encodeURIComponent(ctry);
+  }
+  function connectBackendPresence(){
+    try{
+      if(backendWs && backendWs.readyState <= 1) return;
+      backendWs = new WebSocket(backendClientUrl());
+      backendWs.onopen = function(){
+        backendRetry = 0;
+        window.__backendOpened = true;
+        var el = document.getElementById('backendLive');
+        if(el) el.textContent = '🟢 Backend real: conectado';
+      };
+      backendWs.onmessage = function(ev){
+        try{
+          var m = JSON.parse(ev.data);
+          var list = m.online || [];
+          window.__backendOnline = list;
+          var el2 = document.getElementById('backendLive');
+          if(el2) el2.textContent = '🟢 Backend real: ' + list.length + (list.length === 1 ? ' conectado' : ' conectados');
+        }catch(e){}
+      };
+      backendWs.onclose = function(){
+        var el3 = document.getElementById('backendLive');
+        if(el3) el3.textContent = '🌙 Backend: reconectando…';
+        backendRetry++;
+        setTimeout(function(){ connectBackendPresence(); }, Math.min(20000, 2500 + backendRetry * 2000));
+      };
+      backendWs.onerror = function(){ try{ backendWs.close(); }catch(e){} };
+    }catch(e){
+      setTimeout(function(){ connectBackendPresence(); }, 5000);
+    }
+  }
+  setInterval(function(){ try{ if(backendWs && backendWs.readyState === 1) backendWs.send(JSON.stringify({ type: 'ping' })); }catch(e){} }, 20000);
+  setTimeout(function(){
+    if(!window.__backendOpened){
+      var elF = document.getElementById('backendLive');
+      var nSala = 0;
+      try{ nSala = Object.keys(onlineIds || {}).length; }catch(e){}
+      if(elF) elF.textContent = '🟢 En sala ahora: ' + nSala + (nSala === 1 ? ' persona' : ' personas');
+    }
+  }, 8000);
   /* Mientras escribes, el Agente IA se aparta para no tapar tu teclado */
   var typingBlurTimer = null;
   function onTypingFocus(e){
