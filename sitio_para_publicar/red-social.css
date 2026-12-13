@@ -518,3 +518,9 @@
   .story-ring,.game-tile .gt-ico,.lab-btn .lab-ico,.ai-fab,.status-pill.on,.live-badge,.live-person .dotlive,.discover-btn,.brand .oro,.smart-notice,.garland i,.person-ig .disc,.story-ring{animation:none!important}
   .game-tile::after{display:none!important}
   .game-tile:hover,.story:hover .story-ring,.lab-btn:hover{transform:none!important}
+
+  /* ===== Saludo de bienvenida amoroso 💖 ===== */
+  .welcome-love{font-size:16px;line-height:1.65;color:#fff;background:linear-gradient(135deg,rgba(245,179,1,.16),rgba(236,72,153,.14));border:1.5px solid rgba(245,179,1,.55);border-radius:18px;padding:14px 18px;margin-top:14px;font-weight:750}
+  .welcome-love b{color:#ffd75e}
+  .welcome-love span{font-weight:750}
+  .welcome-sign{color:#ffd75e;font-weight:950!important}

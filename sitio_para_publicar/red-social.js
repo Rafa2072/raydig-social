@@ -661,6 +661,7 @@
     initFunny();
     initAlgo();
     initHappy();
+    initWelcome();
     loadNotifCount();
     await loadPeople();
     startRealtime();
@@ -2341,6 +2342,23 @@
         { label: '🎬 Ver mi Para ti', alt: true, fn: function(){ loadAlgoFeed(); var vb = document.getElementById('videosBox'); if(vb) vb.scrollIntoView({ behavior: 'smooth' }); } }
       ]);
     }
+  }
+  function initWelcome(){
+    try{
+      if(sessionStorage.getItem('raydig_welcomed')) return;
+      sessionStorage.setItem('raydig_welcomed', '1');
+    }catch(e){}
+    setTimeout(function(){
+      var nm = '';
+      try{ nm = (localStorage.getItem('raydig_social_name') || '').trim(); }catch(e){}
+      var titulo = nm ? ('💖 ¡Hola, ' + nm + '!') : '💖 ¡Bienvenida y bienvenido!';
+      happyShow('💖', titulo + ' A RAYDIG Social',
+        'Te recibimos con todo nuestro amor 💑 Todas y todos son bienvenidos aquí, vengan de donde vengan 🌍 “Somos todos extraños hasta que nos conocemos” — entra a la sala, mira un video, juega y haz amigos para toda la vida ✨',
+        [
+          { label: '💬 Entrar a la sala', fn: function(){ var cm = document.getElementById('chatMsgs'); if(cm) cm.scrollIntoView({ behavior: 'smooth', block: 'center' }); } },
+          { label: '🎬 Ver videos felices', alt: true, fn: function(){ var vb = document.getElementById('videosBox'); if(vb) vb.scrollIntoView({ behavior: 'smooth' }); } }
+        ]);
+    }, 2500);
   }
   function initHappy(){
     var closeBtn = document.getElementById('happyClose');
