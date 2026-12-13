@@ -37,6 +37,7 @@
   <nav class="nav">
     <a href="./perfil-profesional.html">👤 Mi perfil</a>
     <a href="./auspiciadores.html">🤝 Auspiciar</a>
+    <button type="button" class="nav-create" id="topCreateBtn" title="Crear" aria-label="Crear publicación o historia"><svg class="ric" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path d="M12 8.5v7M8.5 12h7"/></svg></button>
     <button type="button" class="nav-bell" id="bellBtn" title="Notificaciones">🔔<span id="bellCount" class="bell-badge" hidden>0</span></button>
     <a href="#legalBox">⚖️ Legal</a>
     <a href="./index.html">🏠 Portada</a>
@@ -195,6 +196,7 @@
         <div id="rsMediaPreview" style="margin-top:8px"></div>
         <input class="inp" id="rsVideoUrl" maxlength="300" placeholder="🔗 ¿Tienes un video en YouTube/Vimeo? Pega su enlace aquí y se verá en 🎬 Videos" style="width:100%;margin-top:8px">
         <label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-weight:900;font-size:13.5px;color:#fda4af;cursor:pointer"><input type="checkbox" id="rsAdult" style="width:18px;height:18px"> 🔞 Marcar como contenido para adultos (18+) — bajo tu responsabilidad ⚠️ (te pediremos aceptar el aviso)</label>
+        <label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-weight:900;font-size:13.5px;color:#f9a8d4;cursor:pointer"><input type="checkbox" id="rsStoryShare" style="width:18px;height:18px"> 📸 Compartir también como historia (24 horas, arriba como Instagram)</label>
         <div class="row" style="margin-top:8px">
           <input type="file" id="rsMediaFile" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/heif,image/heic,video/mp4,video/webm,video/quicktime" hidden>
           <button type="button" class="btn azul" id="rsMediaBtn" style="padding:12px 18px;font-size:16px">📸 ¡Sube tu foto o video!</button>
@@ -685,6 +687,74 @@
     <button type="button" class="discover-btn" id="profileSheetMsg" style="margin:18px 18px 0;width:calc(100% - 36px)">💬 Mensaje privado</button>
   </div>
 </div>
+<div class="dm-overlay story-overlay" id="storyViewer" role="dialog" aria-label="Historia a pantalla completa">
+  <div class="story-box">
+    <div class="story-progress" id="storyProgress"></div>
+    <div class="story-head">
+      <span id="storyHeadAvatar"></span>
+      <div style="min-width:0"><div id="storyHeadName"></div><div id="storyHeadTime"></div></div>
+      <span style="flex:1"></span>
+      <button type="button" id="storyDeleteBtn" class="wa-iconbtn" hidden title="Borrar mi historia" aria-label="Borrar mi historia">🗑️</button>
+      <button type="button" id="storyCloseBtn" class="wa-iconbtn" aria-label="Cerrar historia">✕</button>
+    </div>
+    <div class="story-media" id="storyMedia"></div>
+    <div class="story-caption" id="storyCaption"></div>
+    <div class="story-tap story-tap-l" id="storyPrev" aria-label="Historia anterior"></div>
+    <div class="story-tap story-tap-r" id="storyNext" aria-label="Historia siguiente"></div>
+    <div class="story-reply" id="storyReplyBar">
+      <input id="storyReplyInput" maxlength="300" placeholder="Responder a esta historia…" aria-label="Responder a esta historia">
+      <button type="button" id="storyReplySend" class="wa-iconbtn wa-send" aria-label="Enviar respuesta">➤</button>
+    </div>
+  </div>
+</div>
+<div class="dm-overlay" id="storyCreate" role="dialog" aria-label="Crear tu historia">
+  <div class="dm-box" style="width:min(430px,95vw)">
+    <div class="dm-head">
+      <button type="button" class="dm-close" id="storyCreateClose">✕ Cerrar</button>
+      <b>✨ Tu historia (24 horas)</b>
+      <div style="font-size:12.5px;font-weight:800;opacity:.92;margin-top:3px">Como en Instagram: se ve arriba, con tu gente, y se borra sola en 24 horas ⏰</div>
+    </div>
+    <div style="padding:14px 16px">
+      <div class="wa-attach" style="grid-template-columns:repeat(3,1fr)">
+        <button type="button" data-storycreate="camera">📷<span>Cámara</span></button>
+        <button type="button" data-storycreate="gallery">🖼️<span>Galería</span></button>
+        <button type="button" data-storycreate="text">💬<span>Texto</span></button>
+      </div>
+      <div id="storyTextBox" hidden style="margin-top:12px">
+        <textarea id="storyTextInput" maxlength="120" rows="3" class="inp" style="width:100%" placeholder="Escribe algo lindo para tu historia… 💖"></textarea>
+        <div class="row" style="margin-top:10px" role="group" aria-label="Color de fondo">
+          <button type="button" class="theme-dot story-bg-dot on" data-storybg="0" style="background:linear-gradient(150deg,#6d28d9,#ec4899)" aria-label="Fondo violeta">✨</button>
+          <button type="button" class="theme-dot story-bg-dot" data-storybg="1" style="background:linear-gradient(150deg,#ea580c,#db2777)" aria-label="Fondo atardecer">🌅</button>
+          <button type="button" class="theme-dot story-bg-dot" data-storybg="2" style="background:linear-gradient(150deg,#0369a1,#06b6d4)" aria-label="Fondo océano">🌊</button>
+          <button type="button" class="theme-dot story-bg-dot" data-storybg="3" style="background:linear-gradient(150deg,#111827,#374151)" aria-label="Fondo noche">🌙</button>
+        </div>
+        <button type="button" id="storyTextPublish" class="discover-btn" style="margin-top:12px">✨ Publicar historia</button>
+      </div>
+      <input type="file" id="storyFileInput" accept="image/*" capture="environment" hidden>
+      <input type="file" id="storyGalleryInput" accept="image/jpeg,image/png,image/webp,image/gif,image/heic,video/mp4,video/webm,video/quicktime" hidden>
+      <p class="warn" id="storyCreateWarn" style="margin-top:8px"></p>
+    </div>
+  </div>
+</div>
+<div class="dm-overlay" id="createSheet" role="dialog" aria-label="Crear">
+  <div class="dm-box" style="width:min(430px,95vw)">
+    <div class="dm-head">
+      <button type="button" class="dm-close" id="createSheetClose">✕ Cerrar</button>
+      <b>➕ Crear</b>
+      <div style="font-size:12.5px;font-weight:800;opacity:.92;margin-top:3px">¿Qué quieres compartir hoy con tu familia de RAYDIG? 💖</div>
+    </div>
+    <div style="padding:14px 16px 18px">
+      <div class="wa-attach" style="grid-template-columns:repeat(3,1fr)">
+        <button type="button" data-create="post">✍️<span>Publicación</span></button>
+        <button type="button" data-create="story">✨<span>Historia 24h</span></button>
+        <button type="button" data-create="video">🎬<span>Video</span></button>
+        <button type="button" data-create="dm">💬<span>Mensaje privado</span></button>
+        <button type="button" data-create="chat">👋<span>Saludar en la sala</span></button>
+        <button type="button" data-create="gif">🎞️<span>Sticker/GIF</span></button>
+      </div>
+    </div>
+  </div>
+</div>
 <div id="happyBox" class="happy-box" hidden role="status" aria-live="polite">
   <div class="happy-head">
     <span class="happy-ico" id="happyIco">😊</span>
@@ -701,6 +771,7 @@
 <nav class="ig-bottomnav" aria-label="Navegación principal">
   <button type="button" id="igNavHome"><svg class="ric" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.2 12 4l8 7.2V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1Z"/></svg><small>Inicio</small></button>
   <button type="button" id="igNavRooms"><svg class="ric" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a7 7 0 0 1-7 7H6.5L4 21v-9a7 7 0 0 1 7-7h2a7 7 0 0 1 7 7Z"/><circle cx="8.5" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="12.5" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="16.5" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg><small>Salas</small></button>
+  <button type="button" id="igCreateBtn" aria-label="Crear"><svg class="ric" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path d="M12 8.5v7M8.5 12h7"/></svg><small>Crear</small></button>
   <button type="button" id="igNavNews"><svg class="ric" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h13v16H5z"/><path d="M8 8h7M8 12h7M8 16h5"/></svg><small>Actualidad</small></button>
   <button type="button" id="igNavPeople"><svg class="ric" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5s4.9 1.5 5.5 4.5"/><circle cx="17" cy="9.5" r="2.6"/><path d="M16.5 14.6c2 .3 3.4 1.7 3.9 4.4"/></svg><small>Gente</small></button>
   <button type="button" id="igNavAi"><svg class="ric" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8Z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8Z"/></svg><small>IA</small></button>

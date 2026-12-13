@@ -626,3 +626,41 @@
   @media(max-width:640px){.topbar-pro h1{font-size:18px}}
 
   #chatInput{min-height:48px}
+
+  /* ===== Historias inteligentes (v101) ===== */
+  .story{position:relative}
+  .story-ring.live-grad{background:conic-gradient(from 210deg,#f5b301,#ec4899,#a855f7,#f5b301)}
+  .story-ring.seen{background:#52525b}
+  .story-ring.own-empty{background:#3f3f46}
+  .story-plus{position:absolute;right:1px;bottom:1px;width:21px;height:21px;border-radius:50%;background:#0095f6;color:#fff;font-weight:950;display:flex;align-items:center;justify-content:center;font-size:15px;line-height:1;border:2px solid #0b0620;z-index:2}
+  .story-overlay{background:rgba(0,0,0,.94)}
+  .story-box{position:relative;width:min(430px,96vw);height:min(760px,92dvh);background:#000;border-radius:18px;overflow:hidden;display:flex;flex-direction:column;margin:auto}
+  .story-progress{display:flex;gap:5px;padding:10px 12px 4px;z-index:6}
+  .story-progress span{flex:1;height:3.5px;border-radius:99px;background:rgba(255,255,255,.35);overflow:hidden}
+  .story-progress i{display:block;height:100%;width:0;background:#fff;border-radius:99px}
+  .story-progress i.done{width:100%}
+  .story-progress i.run{transition:width 5s linear}
+  .story-head{display:flex;align-items:center;gap:9px;padding:6px 12px;z-index:6;color:#fff}
+  .story-head .disc{width:38px;height:38px;font-size:15px;flex:0 0 auto}
+  #storyHeadName{font-weight:950;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px}
+  #storyHeadTime{font-size:12px;opacity:.85;font-weight:800}
+  .story-media{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;background:#000}
+  .story-media img,.story-media video{width:100%;height:100%;object-fit:cover;display:block}
+  .story-text{width:100%;height:100%;display:flex;align-items:center;justify-content:center;text-align:center;padding:30px;font-size:clamp(22px,5.4vw,34px);font-weight:950;color:#fff;line-height:1.45}
+  .story-bg-0{background:linear-gradient(150deg,#6d28d9,#ec4899)}
+  .story-bg-1{background:linear-gradient(150deg,#ea580c,#db2777)}
+  .story-bg-2{background:linear-gradient(150deg,#0369a1,#06b6d4)}
+  .story-bg-3{background:linear-gradient(150deg,#111827,#374151)}
+  .story-caption{position:absolute;left:14px;right:14px;bottom:66px;color:#fff;font-weight:850;font-size:13.5px;text-shadow:0 2px 10px rgba(0,0,0,.85);z-index:4;pointer-events:none}
+  .story-tap{position:absolute;top:58px;bottom:72px;width:38%;z-index:3;cursor:pointer}
+  .story-tap-l{left:0}
+  .story-tap-r{right:0}
+  .story-reply{display:flex;gap:8px;align-items:center;padding:10px 12px;z-index:6;background:#000}
+  .story-reply input{flex:1;background:transparent;border:1.5px solid rgba(255,255,255,.5);color:#fff;border-radius:999px;padding:11px 16px;font-family:inherit;font-weight:700;min-height:44px;min-width:0}
+  .story-reply input::placeholder{color:rgba(255,255,255,.75)}
+  .story-bg-dot.on{box-shadow:0 0 0 3px #f5b301}
+
+  /* ===== Boton + Crear estilo Instagram (v102) ===== */
+  .nav-create{background:rgba(255,255,255,.06);border:1.5px solid var(--line);color:#fff;border-radius:12px;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+  .nav-create .ric{width:23px;height:23px}
+  .nav-create:hover{border-color:#f5b301}
