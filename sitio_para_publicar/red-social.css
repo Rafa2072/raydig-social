@@ -546,3 +546,12 @@
   .welcome-love{background:none;border:0;padding:0;margin-top:10px}
   .happy-box{border-radius:16px}
   .tk-mixtag{display:none}
+
+  /* ===== Perfil con foto + micrófono mantener-para-hablar (v91) ===== */
+  .disc-img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+  .disc{overflow:hidden}
+  .bio-line{font-size:12px;font-weight:700;opacity:.88;margin-top:2px;line-height:1.45;word-break:break-word}
+  .dm-wave{display:inline-flex;align-items:center;gap:3px;height:24px}
+  .dm-wave i{width:4px;height:8px;border-radius:99px;background:#fda4af;display:block}
+  #dmMicBtn,#chatMicBtn{touch-action:none;user-select:none;-webkit-user-select:none}
+  #dmMicBtn.holding,#chatMicBtn.holding{background:#fe2c55!important;color:#fff!important;border-color:#fe2c55}

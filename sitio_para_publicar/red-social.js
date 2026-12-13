@@ -184,6 +184,9 @@
       var curTh = ''; try{ curTh = localStorage.getItem('raydig_chat_theme') || ''; }catch(e){}
       document.querySelectorAll('[data-chat-theme]').forEach(function(b){ b.classList.toggle('on', b.dataset.chatTheme === curTh); });
       if(curTh && curTh !== 'aurora') document.body.dataset.chatTheme = curTh; else delete document.body.dataset.chatTheme;
+      var cuEl = document.getElementById('cfgUsername'); if(cuEl && document.activeElement !== cuEl) cuEl.value = myUsername();
+      var cbEl = document.getElementById('cfgBio'); if(cbEl && document.activeElement !== cbEl) cbEl.value = myBio();
+      var capEl = document.getElementById('cfgAvatarPreview'); if(capEl){ if(myAvatarUrl()) capEl.innerHTML = '<img class="disc-img" src="' + esc(myAvatarUrl()) + '" alt="Tu foto">'; else capEl.textContent = myAvatarEmoji() || 'R'; }
     }
     function setMsg(t){ if(msg) msg.textContent = t; }
     var vb = document.getElementById('modeVisitorBtn');
@@ -225,6 +228,61 @@
         if(sb && me) await upsertMe();
       });
     });
+    async function saveMyProfile(fromRegister){
+      var cu2 = document.getElementById('cfgUsername'); var cb2 = document.getElementById('cfgBio');
+      var uname = (cu2 ? cu2.value : '').trim().toLowerCase().replace(/^@/, '').replace(/[^a-z0-9_.]/g, '').slice(0, 24);
+      try{ localStorage.setItem('raydig_username', uname); localStorage.setItem('raydig_bio', (cb2 ? cb2.value : '').trim().slice(0, 150)); }catch(e){}
+      if(uname){
+        if(uname.length < 3){ setMsg('✍️ Tu @usuario necesita al menos 3 letras (letras, números, punto o guion bajo).'); return false; }
+        if(/^(raydig|moderador|editor|admin|oficial)/.test(uname)){ setMsg('🛡️ Ese @usuario está reservado para cuentas oficiales RAYDIG.'); return false; }
+        try{
+          var ex = await sb.from('profiles').select('id,username').eq('username', uname).limit(5);
+          var taken = (ex.data || []).filter(function(x){ return me && x.id !== me.id; });
+          if(taken.length){ setMsg('😅 @' + uname + ' ya lo tiene otra persona. Prueba con otro, por ejemplo: ' + uname + '.' + Math.floor(100 + Math.random() * 900)); return false; }
+        }catch(e){}
+      }
+      if(sb && me) await upsertMe();
+      refreshUI(); updateProfileHeader(); loadPeople();
+      return true;
+    }
+    var saveProfBtn = document.getElementById('saveProfileBtn');
+    if(saveProfBtn) saveProfBtn.addEventListener('click', async function(){
+      var okSave = await saveMyProfile(false);
+      if(okSave){ setMsg('✓ ¡Perfil guardado! Tu foto, @usuario, bio y gustos ya se ven como en Instagram 📸'); xpToast('📸 ¡Tu perfil quedó profesional!'); loadChat(); }
+    });
+    var avatarPhotoBtn = document.getElementById('avatarPhotoBtn'); var avatarFileInput = document.getElementById('avatarFileInput');
+    if(avatarPhotoBtn && avatarFileInput){
+      avatarPhotoBtn.addEventListener('click', function(){ avatarFileInput.click(); });
+      avatarFileInput.addEventListener('change', async function(){
+        var f = this.files && this.files[0]; this.value = '';
+        if(!f) return;
+        if(!sb || !me){ setMsg('📸 Espera un momento a que RAYDIG te conecte y vuelve a tocar tu foto.'); return; }
+        setMsg('📸 Preparando tu foto…');
+        try{
+          var blob = f; var ext = 'jpg';
+          if(f.type.indexOf('image/') === 0 && f.type !== 'image/heic' && f.type !== 'image/heif'){
+            var loaded = await new Promise(function(res, rej){ var im = new Image(); var u = URL.createObjectURL(f); im.onload = function(){ res({ im: im, u: u }); }; im.onerror = rej; im.src = u; });
+            var cv = document.createElement('canvas'); cv.width = 512; cv.height = 512;
+            var ctx2 = cv.getContext('2d');
+            var side = Math.min(loaded.im.naturalWidth, loaded.im.naturalHeight);
+            ctx2.drawImage(loaded.im, (loaded.im.naturalWidth - side) / 2, (loaded.im.naturalHeight - side) / 2, side, side, 0, 0, 512, 512);
+            URL.revokeObjectURL(loaded.u);
+            var blob2 = await new Promise(function(res){ cv.toBlob(res, 'image/jpeg', 0.82); });
+            if(blob2) blob = blob2;
+          } else {
+            ext = (String(f.name).split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+          }
+          var dpathA = me.id + '/avatar-' + Date.now() + '.' + ext;
+          var upA = await sb.storage.from('social-media').upload(dpathA, blob, { contentType: blob.type || f.type || 'image/jpeg', upsert: false });
+          if(upA.error){ setMsg('😅 No se pudo subir tu foto: ' + upA.error.message); return; }
+          var pubA = sb.storage.from('social-media').getPublicUrl(dpathA).data.publicUrl;
+          try{ localStorage.setItem('raydig_avatar_url', pubA); }catch(e){}
+          await upsertMe(); refreshUI(); updateProfileHeader(); loadPeople(); loadChat();
+          setMsg('📸 ¡Tu foto de perfil está puesta! Se ve junto a tu nombre en todo RAYDIG.');
+          xpToast('📸 ¡Foto de perfil puesta!');
+        }catch(e){ setMsg('😅 Esa foto no se pudo preparar. Prueba con un JPG o PNG.'); }
+      });
+    }
     var regBtn = document.getElementById('registerBtn');
     if(regBtn) regBtn.addEventListener('click', async function(){
       var nm = ((cfgName && cfgName.value) || '').trim();
@@ -238,6 +296,7 @@
       }catch(e){}
       ensureMyName();
       refreshUI();
+      var okReg = await saveMyProfile(true); if(!okReg) return;
       if(sb && me) await upsertMe();
       setMsg('⭐ ¡Registrado/a, ' + nm + '! Tu insignia ✓ ya luce en Conoce gente 🎉');
       xpAdd(20);
@@ -371,9 +430,10 @@
     var up = cc.toUpperCase();
     return String.fromCodePoint(0x1F1E6 + (up.charCodeAt(0) - 65), 0x1F1E6 + (up.charCodeAt(1) - 65)) + ' ';
   }
-  function disc(color, name, emoji){
-    /* Avatar de perfil: emoji elegido por la persona o su inicial con degradado */
+  function disc(color, name, emoji, url){
+    /* Avatar: tu foto si la tienes; si no, tu emoji; si no, tu inicial */
     var cls = (color === 'r' || color === 'b') ? color : 'w';
+    if(url) return '<span class="disc ' + cls + '"><img class="disc-img" src="' + esc(url) + '" alt="" loading="lazy"></span>';
     if(emoji) return '<span class="disc ' + cls + '">' + esc(emoji) + '</span>';
     var first = ([...(String(name || '?').trim())][0] || '?').toUpperCase();
     return '<span class="disc ' + cls + '">' + esc(first) + '</span>';
@@ -438,6 +498,9 @@
   function myVisibility(){ try{ return localStorage.getItem('raydig_visibility') === 'privado' ? 'privado' : 'publico'; }catch(e){ return 'publico'; } }
   function myRegistered(){ try{ return localStorage.getItem('raydig_registered') === '1'; }catch(e){ return false; } }
   function myAvatarEmoji(){ try{ return localStorage.getItem('raydig_avatar_emoji') || ''; }catch(e){ return ''; } }
+  function myAvatarUrl(){ try{ return localStorage.getItem('raydig_avatar_url') || ''; }catch(e){ return ''; } }
+  function myBio(){ try{ return (localStorage.getItem('raydig_bio') || '').slice(0, 150); }catch(e){ return ''; } }
+  function myUsername(){ try{ return (localStorage.getItem('raydig_username') || '').toLowerCase().replace(/^@/, '').replace(/[^a-z0-9_.]/g, '').slice(0, 24); }catch(e){ return ''; } }
   function adultOk(){ try{ return localStorage.getItem('raydig_adult_ok') === '1'; }catch(e){ return false; } }
   try{
     var ageSel = document.getElementById('rsAge');
@@ -457,6 +520,7 @@
         var set = {};
         myInterestsList().forEach(function(x){ set[x] = true; });
         if(set[k]){ delete set[k]; b.classList.remove('on'); xpToast('Interés quitado: ' + (INTEREST_LABELS[k] || k)); } else { set[k] = true; b.classList.add('on'); xpToast('💖 Interés guardado: ' + (INTEREST_LABELS[k] || k)); }
+        document.querySelectorAll('[data-interest]').forEach(function(x){ x.classList.toggle('on', !!set[x.dataset.interest]); });
         try{ localStorage.setItem('raydig_interests', Object.keys(set).join(',')); }catch(e){}
         if(sb && me) upsertMe();
       });
@@ -468,9 +532,9 @@
   async function loadChat(){
     var box = document.getElementById('chatMsgs');
     try {
-      var avRes = await sb.from('profiles').select('id,avatar_emoji').limit(200);
+      var avRes = await sb.from('profiles').select('id,avatar_emoji,avatar_url').limit(200);
       avatarMap = {};
-      (avRes.data || []).forEach(function(p){ if(p.avatar_emoji) avatarMap[p.id] = p.avatar_emoji; });
+      (avRes.data || []).forEach(function(p){ if(p.avatar_emoji) avatarMap[p.id] = p.avatar_emoji; if(p.avatar_url) avatarUrlMap[p.id] = p.avatar_url; });
     } catch(e) {}
     var res = await sb.from('sala_messages').select('*').eq('room', currentRoom).order('created_at', { ascending: false }).limit(60);
     if(res.error || !res.data){ box.innerHTML = '<div class="empty">💬 “Somos todos extraños hasta que nos conocemos” ❤️<br>¡Saluda tú primero y haz tu primer amigo! 🌍</div>'; return; }
@@ -492,12 +556,13 @@
       var mediaHtml2 = '';
       if(m.media_url && m.media_type === 'image') mediaHtml2 = '<img class="chat-media-img" src="' + esc(m.media_url) + '" alt="Foto compartida en la sala" loading="lazy">';
       else if(m.media_url && m.media_type === 'video') mediaHtml2 = '<video class="chat-media-img" src="' + esc(m.media_url) + '" controls playsinline preload="metadata"></video>';
+      else if(m.media_url && m.media_type === 'audio') mediaHtml2 = '<audio controls preload="metadata" src="' + esc(m.media_url) + '" style="max-width:250px;width:100%;margin-top:6px"></audio>';
       var reacts = '<div class="react-row">' + REACT_EMOJIS.map(function(e){
         var k = m.id + '|' + e;
         return '<button type="button" class="react-btn' + (reactMine[k] ? ' on' : '') + '" data-reactmsg="' + m.id + '" data-reactemoji="' + e + '">' + e + (reactCounts[k] ? ' ' + reactCounts[k] : '') + '</button>';
       }).join('') + '</div>';
       return '<div style="display:flex;gap:8px;align-self:' + (mine ? 'flex-end' : 'flex-start') + ';max-width:88%">' +
-        (mine ? '' : disc(m.color, m.sender_name, avatarMap[m.sender])) +
+        (mine ? '' : disc(m.color, m.sender_name, avatarMap[m.sender], avatarUrlMap[m.sender])) +
         '<div style="border-radius:16px;padding:9px 13px;' + bg + (mine ? '' : ';color:#f5f0ff') + '">' +
         (mine
           ? '<div style="font-size:11px;font-weight:850;color:rgba(255,255,255,.85);text-align:right">' + when(m.created_at) + ' ✓✓</div>'
@@ -544,6 +609,7 @@
   /* ===== Presencia 24/7: quien esta en linea ahora y quien esta desconectado ===== */
   var onlineIds = {};
   var avatarMap = {};
+  var avatarUrlMap = {};
   var lastPeopleList = [];
   var peopleExpanded = false;
   var peopleSearchText = '';
@@ -576,7 +642,7 @@
       await sb.from('profiles').update({ last_seen: new Date().toISOString() }).eq('id', me.id);
       if(socialChannel){
         var nm = (nameInp.value || '').trim() || displayName();
-        await socialChannel.track({ id: me.id, name: nm, country: document.getElementById('rsCountry').value || '', color: myColor, at: Date.now() });
+        await socialChannel.track({ id: me.id, name: nm, country: document.getElementById('rsCountry').value || '', color: myColor, avatar_emoji: myAvatarEmoji(), avatar_url: myAvatarUrl(), at: Date.now() });
       }
     }catch(e){}
   }
@@ -608,14 +674,14 @@
       box.innerHTML = '<div class="empty">🌐 Tus amigos todavía no siguen a nadie nuevo aquí.<br>¡Invítalos con tu enlace 💌 y la cadena crecerá!</div>';
       return;
     }
-    var pr = await sb.from('profiles').select('id,display_name,country,color,last_seen,interests,age_range,visibility,registered,avatar_emoji').in('id', candIds);
+    var pr = await sb.from('profiles').select('id,display_name,country,color,last_seen,interests,age_range,visibility,registered,avatar_emoji,avatar_url,bio,username').in('id', candIds);
     var byId = {};
     (pr.data || []).forEach(function(p){ byId[p.id] = p; });
     box.innerHTML = candIds.map(function(id){
       var p = byId[id] || { id: id, display_name: 'Amigo', country: '', color: 'w', last_seen: null };
       var t = tally[id];
       var isPrivS = p.visibility === 'privado';
-      return '<div class="person">' + disc(p.color, isPrivS ? '🔒' : p.display_name, isPrivS ? '' : p.avatar_emoji) +
+      return '<div class="person">' + disc(p.color, isPrivS ? '🔒' : p.display_name, isPrivS ? '' : p.avatar_emoji, isPrivS ? '' : p.avatar_url) +
         '<div style="min-width:0"><div class="nm">' + (isPrivS ? '🔒 Perfil privado' : esc(flag(p.country) + censor(p.display_name)) + esc(officialBadge(p.display_name))) + '</div>' +
         '<div class="sub">💖 Seguido por <b>' + t.count + '</b> de tus amigos · ' + statusLine(p) + '</div></div>' +
         '<button type="button" class="addbtn" data-sfollow="' + p.id + '">+ Agregar</button>' +
@@ -735,11 +801,11 @@
     if(!nm) return; /* visita sin nombre: conversa, pero no aparece como perfil hasta elegirse ✍️ */
     var key = 'u-' + me.id.slice(0, 8);
     var row = {
-      id: me.id, username: key, display_name: nm,
+      id: me.id, username: myUsername() || key, display_name: nm,
       country: document.getElementById('rsCountry').value || '',
       color: myColor, last_seen: new Date().toISOString(),
       interests: myInterestsList().join(','), age_range: myAgeRange(),
-      visibility: myVisibility(), registered: myRegistered(), avatar_emoji: myAvatarEmoji()
+      visibility: myVisibility(), registered: myRegistered(), avatar_emoji: myAvatarEmoji(), avatar_url: myAvatarUrl(), bio: myBio()
     };
     await sb.from('profiles').upsert(row, { onConflict: 'id' });
     try{
@@ -977,7 +1043,7 @@
       return '<article class="video-card tk-snap" data-authorid="' + p.author + '" data-followed="' + (myFollows[p.author] || mine ? '1' : '0') + '" data-kind="' + kind + '">' +
         '<div class="tk-stage">' + player + '</div>' +
         '<div class="tk-rail">' +
-          '<span class="tk-avatar-wrap">' + disc(p.color, p.author_name) + (mine ? '' : '<button type="button" class="tk-follow" data-vfollow="' + p.author + '" data-authorname="' + esc(p.author_name || '') + '" data-title="' + esc(plainTitle) + '" aria-label="Seguir a este creador">+</button>') + '</span>' +
+          '<span class="tk-avatar-wrap">' + disc(p.color, p.author_name, avatarMap[p.author], avatarUrlMap[p.author]) + (mine ? '' : '<button type="button" class="tk-follow" data-vfollow="' + p.author + '" data-authorname="' + esc(p.author_name || '') + '" data-title="' + esc(plainTitle) + '" aria-label="Seguir a este creador">+</button>') + '</span>' +
           '<button type="button" class="tk-action like' + (myLikes[p.id] ? ' on' : '') + '" data-vlike="' + p.id + '" data-title="' + esc(plainTitle) + '" data-authorname="' + esc(p.author_name || '') + '" aria-label="Me gusta"><span>' + SVG_HEART + '</span><small>' + (likeMap[p.id] || 0) + '</small></button>' +
           '<a class="tk-action" href="#muroBox" aria-label="Comentar en el muro"><span>' + SVG_CHAT + '</span><small>Muro</small></a>' +
           '<a class="tk-action" href="https://wa.me/?text=' + encodeURIComponent('🎬 Mira este video en RAYDIG Videos 👇 ' + location.href.split('#')[0] + '#videosBox') + '" target="_blank" rel="noopener" aria-label="Compartir en WhatsApp"><span>' + SVG_SHARE + '</span><small>Compartir</small></a>' +
@@ -1064,7 +1130,7 @@
       return;
     }
     box.innerHTML = list.map(function(m){
-      return '<button type="button" class="live-person" data-liveuser="' + esc(m.id) + '" data-livename="' + esc(censor(m.name || 'Amigo/a 💖')) + '"><span class="dotlive"></span>' + disc(m.color, m.name) + esc(flag(m.country) + censor(m.name)) + '</button>';
+      return '<button type="button" class="live-person" data-liveuser="' + esc(m.id) + '" data-livename="' + esc(censor(m.name || 'Amigo/a 💖')) + '"><span class="dotlive"></span>' + disc(m.color, m.name, m.avatar_emoji, m.avatar_url) + esc(flag(m.country) + censor(m.name)) + '</button>';
     }).join('');
     box.querySelectorAll('[data-liveuser]').forEach(function(b){
       b.addEventListener('click', function(){ openDM(b.dataset.liveuser, b.dataset.livename); });
@@ -1111,21 +1177,22 @@
     var nm = (nameInp.value || '').trim() || displayName();
     nmEl.textContent = nm;
     var av = document.getElementById('profileAvatar');
-    if(av) av.textContent = myAvatarEmoji() || ([...nm][0] || 'R').toUpperCase();
+    if(av){ if(myAvatarUrl()) av.innerHTML = '<img class="disc-img" src="' + esc(myAvatarUrl()) + '" alt="Tu foto">'; else av.textContent = myAvatarEmoji() || ([...nm][0] || 'R').toUpperCase(); }
     var meta = document.getElementById('profileMeta');
     if(meta){
       var cs = document.getElementById('rsCountry');
       var ctry = cs && cs.options[cs.selectedIndex] ? cs.options[cs.selectedIndex].text : '🌍';
       var age = myAgeRange();
+      var slugU = myUsername();
       var slug = nm.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '').slice(0, 18) || 'visita';
       meta.textContent = ctry + (age ? ' · 🎂 ' + age : '') + ' · 🟢 En línea en la sala única · ✨ @' + slug + '.raydig.social';
       var mn = document.getElementById('miniName'), ma = document.getElementById('miniAvatar'), mh = document.getElementById('miniHandle');
       if(mn) mn.textContent = nm;
-      if(ma) ma.textContent = myAvatarEmoji() || ([...nm][0] || 'R').toUpperCase();
-      if(mh) mh.textContent = '@' + slug + '.raydig.social';
+      if(ma){ if(myAvatarUrl()) ma.innerHTML = '<img class="disc-img" src="' + esc(myAvatarUrl()) + '" alt="Tu foto">'; else ma.textContent = myAvatarEmoji() || ([...nm][0] || 'R').toUpperCase(); }
+      if(mh) mh.textContent = (slugU ? '@' + slugU : '@' + slug + '.raydig.social');
     }
     var ints = document.getElementById('profileInterests');
-    if(ints) ints.innerHTML = myInterestsList().map(function(t){ return '<span class="tag-chip">' + (INTEREST_LABELS[t] || t) + '</span>'; }).join('');
+    if(ints) ints.innerHTML = (myBio() ? '<div class="bio-line" style="margin-bottom:5px">💬 ' + esc(myBio()) + '</div>' : '') + myInterestsList().map(function(t){ return '<span class="tag-chip">' + (INTEREST_LABELS[t] || t) + '</span>'; }).join('');
     try{
       var myPosts = await sb.from('social_posts').select('id').eq('author', me.id);
       var postIds = (myPosts.data || []).map(function(x){ return x.id; });
@@ -1151,7 +1218,7 @@
     var cnt = document.getElementById('cCount-' + postId);
     if(cnt) cnt.textContent = rows.length;
     box.innerHTML = (rows.length ? rows.map(function(c){
-      return '<div class="cmt">' + disc(c.author_name ? 'w' : 'w', c.author_name) +
+      return '<div class="cmt">' + disc('w', c.author_name, avatarMap[c.author], avatarUrlMap[c.author]) +
         '<div><div class="cmt-head">' + esc(flag('') + censor(c.author_name || 'Amigo/a 💖')) + ' <span>· ' + when(c.created_at) + '</span></div>' +
         '<div class="cmt-body">' + rich(c.body || '') + '</div></div></div>';
     }).join('') : '<div style="font-weight:800;color:var(--txt-2);padding:6px 0">💬 Todavía no hay comentarios. ¡Sé la primera persona! 💖</div>') +
@@ -1200,7 +1267,7 @@
       else if(p.media_url && p.media_type === 'image') mediaHtml = '<img class="post-media-file" src="' + esc(p.media_url) + '" alt="Foto de ' + esc(censor(p.author_name)) + '" loading="lazy">';
       else if(p.media_url && p.media_type === 'video') mediaHtml = '<video class="post-media-file" src="' + esc(p.media_url) + '" controls playsinline preload="metadata"></video>';
       else mediaHtml = '<div class="post-media ' + (p.color === 'r' ? 'r' : (p.color === 'b' ? 'b' : 'w')) + '">♛</div>';
-      return '<article class="post">' + disc(p.color, p.author_name) +
+      return '<article class="post">' + disc(p.color, p.author_name, avatarMap[p.author], avatarUrlMap[p.author]) +
         '<div style="flex:1;min-width:0">' +
         '<div class="post-head"><b>' + esc(flag(p.country) + censor(p.author_name)) + '</b>' + (p.is_adult ? ' <span class="age-badge">🔞 18+</span>' : '') + '<span class="when">' + when(p.created_at) + '</span></div>' +
         mediaHtml + '<div class="post-body">' + rich(p.body) + '</div>' +
@@ -1263,7 +1330,7 @@
     var fr = await sb.from('social_follows').select('followed').eq('follower', me.id);
     var myFollows = {};
     (fr.data || []).forEach(function(f){ myFollows[f.followed] = true; });
-    var res = await sb.from('profiles').select('id,display_name,country,color,last_seen,interests,age_range,visibility,registered,avatar_emoji').order('last_seen', { ascending: false }).limit(40);
+    var res = await sb.from('profiles').select('id,display_name,country,color,last_seen,interests,age_range,visibility,registered,avatar_emoji,avatar_url,bio,username').order('last_seen', { ascending: false }).limit(40);
     if(res.error || !res.data){ return; }
     var list = res.data.filter(function(p){ return p.id !== me.id; });
     list.sort(function(a, b){
@@ -1296,10 +1363,13 @@
       var regBadge = (!isPrivate && p.registered) ? ' <span class="tag-chip" style="background:linear-gradient(90deg,#f5b301,#ec4899);color:#fff">✓ Registrado</span>' : '';
       var tagsHtml = isPrivate ? '' : (p.interests || '').split(',').filter(function(t){ return INTEREST_LABELS[t]; }).slice(0, 3)
         .map(function(t){ return '<span class="tag-chip">' + INTEREST_LABELS[t] + '</span>'; }).join('');
+      var handleHtml = (!isPrivate && p.username && p.username.indexOf('u-') !== 0) ? ' <span style="opacity:.72;font-weight:800">@' + esc(p.username) + '</span>' : '';
+      var bioHtml = (!isPrivate && p.bio) ? '<div class="bio-line">' + esc(String(p.bio).slice(0, 120)) + '</div>' : '';
+      if(p.avatar_url) avatarUrlMap[p.id] = p.avatar_url;
       var shownName = isPrivate ? '🔒 Perfil privado' : esc(flag(p.country) + censor(p.display_name)) + esc(officialBadge(p.display_name));
-      return '<div class="person person-ig" data-personrow="' + p.id + '">' + disc(p.color, isPrivate ? '🔒' : p.display_name, isPrivate ? '' : p.avatar_emoji) +
-        '<div style="min-width:0"><div class="nm">' + shownName + (isPrivate ? '' : ageHtml + regBadge) + ' ' + statusPill(p) + '</div>' +
-        '<div class="sub">' + (isPrivate ? '🔒 Persona real con perfil privado' : '🧑‍🤝‍🧑 Persona real') + (isOnline(p.id) ? ' · ✨ ¡Háblale ahora!' : '') + (tagsHtml ? '<br>' + tagsHtml : '') + '</div></div>' +
+      return '<div class="person person-ig" data-personrow="' + p.id + '">' + disc(p.color, isPrivate ? '🔒' : p.display_name, isPrivate ? '' : p.avatar_emoji, isPrivate ? '' : p.avatar_url) +
+        '<div style="min-width:0"><div class="nm">' + shownName + handleHtml + (isPrivate ? '' : ageHtml + regBadge) + ' ' + statusPill(p) + '</div>' +
+        '<div class="sub">' + (isPrivate ? '🔒 Persona real con perfil privado' : '🧑‍🤝‍🧑 Persona real') + (isOnline(p.id) ? ' · ✨ ¡Háblale ahora!' : '') + (tagsHtml ? '<br>' + tagsHtml : '') + bioHtml + '</div></div>' +
         '<button type="button" class="addbtn' + (following ? ' following' : '') + '" data-follow="' + p.id + '">' + (following ? '✓ Amigo' : '+ Agregar') + '</button>' +
         '<button type="button" class="dmbtn" data-dm="' + p.id + '" data-dmname="' + esc(censor((isPrivate ? 'Persona privada' : p.display_name) || 'Amigo')) + '" title="Mensaje privado">💬</button></div>';
     }).join('');
@@ -1333,7 +1403,7 @@
     if(!ids.length){ box.innerHTML = '<div class="empty">Todavía no agregas amigos.<br>¡Toca <b>Agregar</b> en una persona y conéctense! ♛</div>'; return; }
     var people = known || [];
     if(!known || !known.length){
-      var res = await sb.from('profiles').select('id,display_name,country,color,last_seen,interests,age_range,visibility,registered,avatar_emoji').in('id', ids);
+      var res = await sb.from('profiles').select('id,display_name,country,color,last_seen,interests,age_range,visibility,registered,avatar_emoji,avatar_url,bio,username').in('id', ids);
       people = res.data || [];
     }
     var byId = {};
@@ -1341,7 +1411,7 @@
     box.innerHTML = ids.map(function(id){
       var p = byId[id] || { display_name: 'Amigo', country: '', color: 'w' };
       var isPrivF = p.visibility === 'privado';
-      return '<div class="person">' + disc(p.color, isPrivF ? '🔒' : p.display_name, isPrivF ? '' : p.avatar_emoji) +
+      return '<div class="person">' + disc(p.color, isPrivF ? '🔒' : p.display_name, isPrivF ? '' : p.avatar_emoji, isPrivF ? '' : p.avatar_url) +
         '<div style="min-width:0"><div class="nm">' + (isPrivF ? '🔒 Perfil privado' : esc(flag(p.country) + censor(p.display_name))) + '</div>' +
         '<div class="sub">💖 Tu amigo en RAYDIG · ' + statusLine(p) + '</div></div>' +
         '<button type="button" class="dmbtn" data-dm="' + id + '" data-dmname="' + esc(censor((isPrivF ? 'Persona privada' : p.display_name) || 'Amigo')) + '" title="Mensaje privado">💬 Privado</button></div>';
@@ -1375,16 +1445,20 @@
       if(pr && pr.catch) pr.catch(function(){});
     }catch(e){}
   }
-  var dmRecorder = null; var dmRecChunks = []; var dmRecStream = null; var dmRecStartTs = 0; var dmRecTick = null; var dmRecDiscard = false;
+  var dmRecorder = null; var dmRecChunks = []; var dmRecStream = null; var dmRecStartTs = 0; var dmRecTick = null; var dmRecDiscard = false; var dmRecTarget = 'dm'; var dmRecCtx = null; var dmRecAnalyser = null; var dmRecAnim = null;
   function dmRecFmt(sec){ var mm = Math.floor(sec / 60); var ss = sec % 60; return mm + ':' + (ss < 10 ? '0' : '') + ss; }
   function dmRecCleanupUI(){
     if(dmRecTick){ clearInterval(dmRecTick); dmRecTick = null; }
     if(dmRecStream){ dmRecStream.getTracks().forEach(function(t){ try{ t.stop(); }catch(e){} }); dmRecStream = null; }
     var bar = document.getElementById('dmRecBar'); if(bar) bar.hidden = true;
-    var mb = document.getElementById('dmMicBtn'); if(mb) mb.disabled = false;
+    var barC = document.getElementById('chatRecBar'); if(barC) barC.hidden = true;
+    ['dmMicBtn', 'chatMicBtn'].forEach(function(idb){ var mb2 = document.getElementById(idb); if(mb2){ mb2.disabled = false; mb2.classList.remove('holding'); } });
+    if(dmRecAnim){ cancelAnimationFrame(dmRecAnim); dmRecAnim = null; }
+    if(dmRecCtx){ try{ dmRecCtx.close(); }catch(e){} dmRecCtx = null; dmRecAnalyser = null; }
   }
-  async function dmStartRec(){
-    var warn = document.getElementById('dmWarn');
+  async function dmStartRec(target){
+    target = target || 'dm'; dmRecTarget = target;
+    var warn = document.getElementById(target === 'chat' ? 'chatWarn' : 'dmWarn');
     if(!dmPartner){ if(warn) warn.textContent = '💬 Primero abre un mensaje privado con un amigo.'; return; }
     if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined'){ if(warn) warn.textContent = '🎙️ Tu navegador no permite grabar voz aquí. Prueba en Chrome o Edge actualizado.'; return; }
     try{ dmRecStream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
@@ -1397,10 +1471,28 @@
     dmRecorder.ondataavailable = function(ev){ if(ev.data && ev.data.size) dmRecChunks.push(ev.data); };
     dmRecorder.onstop = function(){ dmRecHandleStop(); };
     dmRecorder.start(250);
+    try{
+      dmRecCtx = new (window.AudioContext || window.webkitAudioContext)();
+      var srcNode = dmRecCtx.createMediaStreamSource(dmRecStream);
+      dmRecAnalyser = dmRecCtx.createAnalyser(); dmRecAnalyser.fftSize = 256;
+      srcNode.connect(dmRecAnalyser);
+      var dataArr = new Uint8Array(dmRecAnalyser.frequencyBinCount);
+      var waveBar = document.getElementById(target === 'chat' ? 'chatRecBar' : 'dmRecBar');
+      var tickWave = function(){
+        dmRecAnim = requestAnimationFrame(tickWave);
+        if(!dmRecAnalyser) return;
+        dmRecAnalyser.getByteTimeDomainData(dataArr);
+        var sum = 0; for(var wi = 0; wi < dataArr.length; wi++){ var vv = (dataArr[wi] - 128) / 128; sum += vv * vv; }
+        var level = Math.min(1, Math.sqrt(sum / dataArr.length) * 4);
+        var barsW = waveBar ? waveBar.querySelectorAll('.dm-wave i') : null;
+        if(barsW) barsW.forEach(function(bEl, bIdx){ bEl.style.height = Math.min(24, 6 + Math.round(level * (8 + bIdx * 3) * (0.6 + Math.random() * 0.6))) + 'px'; });
+      };
+      tickWave();
+    }catch(e){}
     dmRecStartTs = Date.now();
-    var bar = document.getElementById('dmRecBar'); if(bar) bar.hidden = false;
-    var mb = document.getElementById('dmMicBtn'); if(mb) mb.disabled = true;
-    var tm = document.getElementById('dmRecTime'); if(tm) tm.textContent = '0:00';
+    var bar = document.getElementById(target === 'chat' ? 'chatRecBar' : 'dmRecBar'); if(bar) bar.hidden = false;
+    var mb = document.getElementById(target === 'chat' ? 'chatMicBtn' : 'dmMicBtn'); if(mb){ mb.disabled = true; mb.classList.add('holding'); }
+    var tm = document.getElementById(target === 'chat' ? 'chatRecTime' : 'dmRecTime'); if(tm) tm.textContent = '0:00';
     dmRecTick = setInterval(function(){ var sec = Math.floor((Date.now() - dmRecStartTs) / 1000); if(tm) tm.textContent = dmRecFmt(sec); if(sec >= 60) dmStopRec(false); }, 250);
     if(warn) warn.textContent = '';
   }
@@ -1417,12 +1509,21 @@
     var blob = new Blob(dmRecChunks, { type: type }); dmRecChunks = []; dmRecorder = null;
     if(!blob.size || !sb || !me || !dmPartner) return;
     var ext = type.indexOf('mp4') >= 0 ? 'm4a' : (type.indexOf('ogg') >= 0 ? 'ogg' : 'webm');
-    if(warn) warn.textContent = '🎙️ Enviando tu nota de voz…';
-    var dpath = me.id + '/voice-' + Date.now() + '.' + ext;
+    var isChatVoice = dmRecTarget === 'chat';
+    var warnUse = isChatVoice ? (document.getElementById('chatWarn') || warn) : warn;
+    if(warnUse) warnUse.textContent = '🎙️ Enviando tu nota de voz…';
+    var dpath = me.id + '/' + (isChatVoice ? 'chat-voice-' : 'voice-') + Date.now() + '.' + ext;
     var up = await sb.storage.from('social-media').upload(dpath, blob, { contentType: type, upsert: false });
-    if(up.error){ if(warn) warn.textContent = '😅 No se pudo enviar la nota de voz: ' + up.error.message; return; }
+    if(up.error){ if(warnUse) warnUse.textContent = '😅 No se pudo enviar la nota de voz: ' + up.error.message; return; }
     var pub = sb.storage.from('social-media').getPublicUrl(dpath).data.publicUrl;
     var nm = (nameInp.value || '').trim() || displayName();
+    if(isChatVoice){
+      var resC = await sb.from('sala_messages').insert({ room: currentRoom, sender: me.id, sender_name: nm, country: document.getElementById('rsCountry').value || '', color: myColor, body: '🎙️ Nota de voz', media_url: pub, media_type: 'audio' });
+      if(resC.error){ if(warnUse) warnUse.textContent = '😅 No se pudo enviar: ' + resC.error.message; return; }
+      if(warnUse) warnUse.textContent = '';
+      xpAdd(5, true); loadChat(); loadHot();
+      return;
+    }
     var resV = await sb.from('social_dms').insert({ sender: me.id, recipient: dmPartner, sender_name: nm, body: '🎙️ Nota de voz', media_url: pub, media_type: 'audio', is_adult: false });
     if(resV.error){ if(warn) warn.textContent = '😅 No se pudo enviar: ' + resV.error.message; return; }
     if(warn) warn.textContent = '';
@@ -1430,6 +1531,45 @@
     notifyUser(dmPartner, 'mensaje', null, '🎙️ Te envió una nota de voz');
     loadDM();
   }
+  var profileSheetPartner = null; var profileSheetName = 'Amigo';
+  async function openProfileSheet(pid, pname){
+    var modal = document.getElementById('profileSheet');
+    if(!modal || !pid) return;
+    profileSheetPartner = pid; profileSheetName = pname || 'Amigo';
+    var avEl = document.getElementById('profileSheetAvatar');
+    var nmEl = document.getElementById('profileSheetName');
+    var usEl = document.getElementById('profileSheetUser');
+    var stEl = document.getElementById('profileSheetStatus');
+    var bioEl = document.getElementById('profileSheetBio');
+    var metaEl = document.getElementById('profileSheetMeta');
+    var intsEl = document.getElementById('profileSheetInterests');
+    if(avEl) avEl.innerHTML = disc('w', profileSheetName, avatarMap[pid], avatarUrlMap[pid]);
+    if(avEl){ var dEl = avEl.querySelector('.disc'); if(dEl){ dEl.style.width = '104px'; dEl.style.height = '104px'; dEl.style.fontSize = '40px'; } }
+    if(nmEl) nmEl.textContent = profileSheetName;
+    if(usEl) usEl.textContent = '';
+    if(bioEl) bioEl.textContent = '…';
+    if(metaEl) metaEl.textContent = '';
+    if(intsEl) intsEl.innerHTML = '';
+    if(stEl) stEl.textContent = (onlineIds && onlineIds[pid]) ? '🟢 En línea ahora' : '🌙 Desconectado';
+    modal.classList.add('show');
+    try{
+      var r = await sb.from('profiles').select('display_name,username,bio,avatar_url,avatar_emoji,country,interests,last_seen,visibility,registered').eq('id', pid).maybeSingle();
+      if(r && r.data){
+        var d = r.data;
+        var isPriv = d.visibility === 'privado';
+        if(!isPriv && d.display_name) profileSheetName = d.display_name;
+        if(nmEl) nmEl.textContent = isPriv ? '🔒 Perfil privado' : profileSheetName;
+        if(avEl) avEl.innerHTML = disc('w', profileSheetName, isPriv ? '' : d.avatar_emoji, isPriv ? '' : d.avatar_url);
+        if(avEl){ var dEl2 = avEl.querySelector('.disc'); if(dEl2){ dEl2.style.width = '104px'; dEl2.style.height = '104px'; dEl2.style.fontSize = '40px'; } }
+        if(usEl) usEl.textContent = (!isPriv && d.username && d.username.indexOf('u-') !== 0) ? '@' + d.username : '';
+        if(bioEl) bioEl.textContent = isPriv ? 'Su información no es visible porque su perfil es privado 🔒' : (d.bio && d.bio.trim() ? d.bio.trim() : 'Hola, estoy en RAYDIG Social 💖');
+        if(metaEl) metaEl.textContent = isPriv ? '' : (d.country ? (flag(d.country) + ' ' + d.country) : '');
+        if(intsEl) intsEl.innerHTML = isPriv ? '' : (d.interests || '').split(',').filter(Boolean).map(function(t){ return '<span class="tag-chip">' + esc(INTEREST_LABELS[t] || t) + '</span>'; }).join('');
+        if(stEl) stEl.textContent = (onlineIds && onlineIds[pid]) ? '🟢 En línea ahora' : ('🌙 Última vez: ' + (d.last_seen ? when(d.last_seen) : 'sin conexión reciente'));
+      }
+    }catch(e){}
+  }
+  function closeProfileSheet(){ var m2 = document.getElementById('profileSheet'); if(m2) m2.classList.remove('show'); }
   async function openDM(partnerId, partnerName){
     if(!sb || !me){ return; }
     if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(partnerId || '')) return;
@@ -1452,6 +1592,8 @@
       box.innerHTML = '<div class="empty">💬 “Somos todos extraños hasta que nos conocemos” ❤️<br>Saluda a <b>' + esc(dmPartnerName) + '</b> por primera vez en privado 🔒</div>';
       return;
     }
+    var hayNoVistos = res.data.some(function(m){ return m.sender === dmPartner && m.recipient === me.id && !m.seen_at; });
+    if(hayNoVistos){ try{ sb.from('social_dms').update({ seen_at: new Date().toISOString() }).eq('sender', dmPartner).eq('recipient', me.id).is('seen_at', null).then(function(){}); }catch(e){} }
     box.innerHTML = res.data.map(function(m){
       var mine = m.sender === me.id;
       var mediaDm = '';
@@ -1460,7 +1602,7 @@
       else if(m.media_url && m.media_type === 'video') mediaDm = '<video class="chat-media-img" src="' + esc(m.media_url) + '" controls playsinline preload="metadata"></video>';
       else if(m.media_url && m.media_type === 'audio') mediaDm = '<audio controls preload="metadata" src="' + esc(m.media_url) + '"></audio>';
       return '<div class="dm-bub ' + (mine ? 'mine' : 'theirs') + '">' + rich(m.body || '') + mediaDm +
-        '<div style="font-size:11px;font-weight:850;color:' + (mine ? 'rgba(255,255,255,.85)' : '#8aa3c2') + ';margin-top:3px;text-align:' + (mine ? 'right' : 'left') + '">' + (mine ? 'Tú' : esc(m.sender_name || dmPartnerName)) + ' · ' + when(m.created_at) + ' ✓✓</div></div>';
+        '<div style="font-size:11px;font-weight:850;color:' + (mine ? 'rgba(255,255,255,.85)' : '#8aa3c2') + ';margin-top:3px;text-align:' + (mine ? 'right' : 'left') + '">' + (mine ? 'Tú' : esc(m.sender_name || dmPartnerName)) + ' · ' + when(m.created_at) + (mine ? (m.seen_at ? ' <span style="color:#7dd3fc;font-weight:950">✓✓</span>' : ' ✓') : '') + '</div></div>';
     }).join('');
     box.scrollTop = box.scrollHeight;
   }
@@ -1543,6 +1685,11 @@
       if(!me || !dmPartner) return;
       if((row.sender === me.id && row.recipient === dmPartner) || (row.sender === dmPartner && row.recipient === me.id)) loadDM();
     })
+    .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'social_dms' }, function(payload){
+      var row = (payload && payload.new) || {};
+      if(!me || !dmPartner) return;
+      if((row.sender === me.id && row.recipient === dmPartner) || (row.sender === dmPartner && row.recipient === me.id)) loadDM();
+    })
     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'social_news' }, function(){ loadNews(); })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'social_reactions' }, function(){ loadChat(); })
     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'social_comments' }, function(payload){
@@ -1564,7 +1711,7 @@
     .subscribe(async function(status){
       if(status === 'SUBSCRIBED'){
         var nm = (nameInp.value || '').trim() || displayName();
-        await ch.track({ id: me.id, name: nm, country: document.getElementById('rsCountry').value || '', color: myColor, at: Date.now() });
+        await ch.track({ id: me.id, name: nm, country: document.getElementById('rsCountry').value || '', color: myColor, avatar_emoji: myAvatarEmoji(), avatar_url: myAvatarUrl(), at: Date.now() });
       }
     });
   }
@@ -1874,7 +2021,7 @@
       var uid2 = m.id || '';
       if(!m.name || (uid2 && seenU[uid2])) return;
       if(uid2) seenU[uid2] = 1;
-      html += '<button type="button" class="story" data-storyuser="' + esc(uid2) + '" data-storyname="' + esc(censor(m.name)) + '" title="En línea ahora — toca para mensaje privado"><span class="story-ring live">' + disc(m.color, m.name) + '<span class="dot"></span></span><span class="lbl">🟢 ' + esc(censor(m.name)) + '</span></button>';
+      html += '<button type="button" class="story" data-storyuser="' + esc(uid2) + '" data-storyname="' + esc(censor(m.name)) + '" title="En línea ahora — toca para mensaje privado"><span class="story-ring live">' + disc(m.color, m.name, m.avatar_emoji, m.avatar_url) + '<span class="dot"></span></span><span class="lbl">🟢 ' + esc(censor(m.name)) + '</span></button>';
     });
     row.innerHTML = html;
     row.querySelectorAll('[data-highlight]').forEach(function(b){
@@ -2698,6 +2845,14 @@
     document.getElementById('dmOverlay').classList.remove('show');
     dmPartner = null;
   });
+  var dmProfileBtnEl = document.getElementById('dmProfileBtn');
+  if(dmProfileBtnEl) dmProfileBtnEl.addEventListener('click', function(){ if(dmPartner) openProfileSheet(dmPartner, dmPartnerName); });
+  var profileSheetCloseEl = document.getElementById('profileSheetClose');
+  if(profileSheetCloseEl) profileSheetCloseEl.addEventListener('click', closeProfileSheet);
+  var profileSheetEl = document.getElementById('profileSheet');
+  if(profileSheetEl) profileSheetEl.addEventListener('click', function(e){ if(e.target === profileSheetEl) closeProfileSheet(); });
+  var profileSheetMsgEl = document.getElementById('profileSheetMsg');
+  if(profileSheetMsgEl) profileSheetMsgEl.addEventListener('click', function(){ var pp2 = profileSheetPartner; var pn2 = profileSheetName; closeProfileSheet(); if(pp2) openDM(pp2, pn2); });
   document.getElementById('dmOverlay').addEventListener('click', function(e){
     if(e.target === this){ this.classList.remove('show'); dmPartner = null; }
   });
@@ -2743,8 +2898,50 @@
     loadDM();
   });
   document.getElementById('dmSend').addEventListener('click', function(){ sendDM(); });
-  var dmMicBtnEl = document.getElementById('dmMicBtn');
-  if(dmMicBtnEl) dmMicBtnEl.addEventListener('click', function(){ dmStartRec(); });
+  function bindHoldToTalk(btnId, target){
+    var btnEl = document.getElementById(btnId);
+    if(!btnEl) return;
+    var holdStart = 0; var holdActive = false; var startX = 0; var slideCancel = false;
+    function release(ev){
+      if(!holdActive) return;
+      holdActive = false;
+      if(!dmRecorder || dmRecorder.state === 'inactive') return;
+      var cancelHit = ev && ev.target && ev.target.closest ? ev.target.closest('#dmRecCancel, #chatRecCancel') : null;
+      if(cancelHit || slideCancel){ dmStopRec(true); return; }
+      var held = Date.now() - holdStart;
+      if(held >= 700){ dmStopRec(false); }
+      else{
+        dmStopRec(true);
+        var wEl = document.getElementById(target === 'chat' ? 'chatWarn' : 'dmWarn');
+        if(wEl) wEl.textContent = '🎙️ Mantén presionado el micrófono para hablar; al soltar, se envía solo (como Instagram).';
+      }
+    }
+    btnEl.addEventListener('pointerdown', function(e){
+      if(e.button !== undefined && e.button > 0) return;
+      e.preventDefault();
+      holdStart = Date.now(); holdActive = true; startX = e.clientX || 0; slideCancel = false;
+      if(!dmRecorder || dmRecorder.state === 'inactive') dmStartRec(target);
+    });
+    btnEl.addEventListener('pointerup', function(e){ release(e); });
+    btnEl.addEventListener('pointercancel', function(e){ release(e); });
+    window.addEventListener('pointermove', function(e){
+      if(!holdActive || !dmRecorder || dmRecorder.state === 'inactive') return;
+      var dx = startX - (e.clientX || 0);
+      var nowSlide = dx > 70;
+      if(nowSlide !== slideCancel){
+        slideCancel = nowSlide;
+        var wEl2 = document.getElementById(target === 'chat' ? 'chatWarn' : 'dmWarn');
+        if(wEl2) wEl2.textContent = slideCancel ? '↖️ Suelta para cancelar la nota de voz' : '';
+      }
+    });
+    window.addEventListener('pointerup', function(e){ if(e.target !== btnEl) release(e); });
+  }
+  bindHoldToTalk('dmMicBtn', 'dm');
+  bindHoldToTalk('chatMicBtn', 'chat');
+  var chatRecCancelEl = document.getElementById('chatRecCancel');
+  if(chatRecCancelEl) chatRecCancelEl.addEventListener('click', function(){ dmStopRec(true); });
+  var chatRecSendEl = document.getElementById('chatRecSend');
+  if(chatRecSendEl) chatRecSendEl.addEventListener('click', function(){ dmStopRec(false); });
   var dmRecCancelEl = document.getElementById('dmRecCancel');
   if(dmRecCancelEl) dmRecCancelEl.addEventListener('click', function(){ dmStopRec(true); });
   var dmRecSendEl = document.getElementById('dmRecSend');
@@ -2760,6 +2957,14 @@
   if(rsPeopleBox) rsPeopleBox.addEventListener('click', function(e){
     var row = e.target.closest ? e.target.closest('[data-personrow]') : null;
     if(!row) return;
+    if(e.target.closest('.disc')){
+      var pid2 = row.dataset.personrow;
+      var nm3 = 'Amigo';
+      var foundD = (lastPeopleList || []).find(function(p){ return p.id === pid2; });
+      if(foundD) nm3 = foundD.visibility === 'privado' ? 'Persona privada' : (foundD.display_name || 'Amigo');
+      openProfileSheet(pid2, nm3);
+      return;
+    }
     if(e.target.closest('button, a')) return;
     var pid = row.dataset.personrow;
     var nm2 = 'Amigo';
