@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#160b36">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self'; font-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self'; font-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; media-src 'self' https://*.supabase.co; frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="google-site-verification" content="sD-xKSfvsiKqckY9pw4u4NTPHVPIRCp3suejZu1A6iA" />
 <meta name="google-site-verification" content="zEPE-zK73ha6JDWIPln1rANOI1HKBbP8Y9OMJ-fxzOw" />
@@ -209,6 +209,92 @@ footer.site{background:#160b36;color:#cfe0f2;padding:44px 0 34px}
 </div>
 
 <div class="marquee" aria-hidden="true"><div class="mtrack" id="mtrack"></div></div>
+
+<style>
+.viral-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:18px}
+.viral-card{background:#150b31;border:1px solid #ddd6fe;border-radius:20px;overflow:hidden;box-shadow:0 14px 36px rgba(0,0,0,.35)}
+.viral-card iframe{width:100%;aspect-ratio:9/14;max-height:460px;border:0;display:block;background:#000}
+.viral-card video{width:100%;aspect-ratio:9/14;max-height:460px;object-fit:cover;display:block;background:#000}
+.viral-body{padding:13px 15px;color:#f5f0ff}
+.viral-body b{display:block;font-size:15px;line-height:1.35}
+.viral-body span{font-size:12.5px;font-weight:800;color:#b9a8e8}
+.viral-cta{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:10px;background:linear-gradient(150deg,#6d28d9,#be185d,#f5b301);color:#fff;text-decoration:none;padding:26px 18px;min-height:280px}
+.viral-cta .big{font-size:44px;line-height:1}
+.viral-cta b{font-size:21px;line-height:1.3}
+.viral-cta small{font-weight:800;opacity:.92}
+</style>
+<section id="virales"><div class="wrap">
+  <h2 data-reveal>🔥 Videos virales de la red</h2>
+  <p class="sub" data-reveal>Siempre arriba, siempre nuevos: lo que la comunidad de RAYDIG Social está mirando ahora 🎬 Quédate, dale play y súmate — mañana tu video puede estar aquí 🌍</p>
+  <div class="viral-grid" id="viralGrid">
+    <article class="viral-card">
+      <iframe src="https://www.youtube-nocookie.com/embed/Ju7-PtxOpwk" title="Video viral RAYDIG: Damas 3D gratis" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      <div class="viral-body"><b>♛ ¡JUEGA DAMAS 3D GRATIS! Reto a cualquier persona del mundo 🌍</b><span>🎬 RAYDIG Oficial · Short viral</span></div>
+    </article>
+    <article class="viral-card">
+      <iframe src="https://www.youtube-nocookie.com/embed/CyYCTyVa1us" title="Video viral RAYDIG: Feliz cumpleaños Dignora" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      <div class="viral-body"><b>🎂 ¡FELIZ CUMPLEAÑOS DIGNORA! ❤️ Te amo como el aire que respiro</b><span>🎬 RAYDIG Oficial · El video más emotivo 💖</span></div>
+    </article>
+    <a class="viral-card viral-cta" href="./red-social.html#videosBox">
+      <span class="big">🎬</span>
+      <b>Ver todos los videos de la comunidad</b>
+      <small>Y sube el tuyo: gana seguidores 👥🔥</small>
+      <span style="background:#fff;color:#6d28d9;font-weight:950;border-radius:999px;padding:9px 18px">Entrar a RAYDIG Videos →</span>
+    </a>
+  </div>
+  <p style="text-align:center;font-weight:900;color:#6d28d9;margin-top:14px">📺 En vivo ahora: <a href="./red-social.html#liveBox" style="color:#be185d">🔴 En directo + TV de Chile y el mundo →</a></p>
+</div></section>
+<script>
+(function(){
+  var grid = document.getElementById('viralGrid');
+  if(!grid) return;
+  var KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFyd2h1aHZxZnBqZ3ptZW9kenVkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxMjkzNjgsImV4cCI6MjExMjcwNTM2OH0.KOJ3EgOgntlBhDgT2kZJIMvVWq3hslXAOuv8SGqYhYU';
+  var URL = 'https://qrwhuhvqfpjgzmeodzud.supabase.co/rest/v1/social_posts?select=body,video_url,media_url,media_type,author_name&or=(video_url.not.is.null,media_type.eq.video)&order=created_at.desc&limit=6';
+  fetch(URL, { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY } })
+    .then(function(r){ return r.ok ? r.json() : []; })
+    .then(function(rows){
+      if(!Array.isArray(rows) || !rows.length) return;
+      var cta = grid.querySelector('.viral-cta');
+      rows.slice(0, 4).forEach(function(p){
+        var src = '';
+        var vu = p.video_url || '';
+        var okHost = vu.indexOf('https://www.youtube-nocookie.com/embed/') === 0 || vu.indexOf('https://www.youtube.com/embed/') === 0 || vu.indexOf('https://player.vimeo.com/video/') === 0;
+        var isMp4 = /^https:\/\//i.test(vu) && /\.(mp4|webm)(\?|$)/i.test(vu);
+        var isStorageVideo = p.media_type === 'video' && p.media_url && p.media_url.indexOf('https://') === 0;
+        if(!okHost && !isMp4 && !isStorageVideo) return;
+        var card = document.createElement('article');
+        card.className = 'viral-card';
+        var media;
+        if(okHost){
+          media = document.createElement('iframe');
+          media.src = vu;
+          media.title = 'Video de la comunidad RAYDIG';
+          media.loading = 'lazy';
+          media.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+          media.allowFullscreen = true;
+        } else {
+          media = document.createElement('video');
+          media.src = isMp4 ? vu : p.media_url;
+          media.controls = true;
+          media.playsInline = true;
+          media.preload = 'metadata';
+        }
+        card.appendChild(media);
+        var body = document.createElement('div');
+        body.className = 'viral-body';
+        var b = document.createElement('b');
+        b.textContent = (p.body || '🎬 Video de la comunidad').slice(0, 110);
+        var s = document.createElement('span');
+        s.textContent = '🎬 ' + (p.author_name || 'Comunidad RAYDIG') + ' · en RAYDIG Social';
+        body.appendChild(b);
+        body.appendChild(s);
+        card.appendChild(body);
+        if(cta) { grid.insertBefore(card, cta); } else { grid.appendChild(card); }
+      });
+    })
+    .catch(function(){});
+})();
+</script>
 
 <section id="metodo"><div class="wrap">
   <h2 data-reveal>Un método que engancha (y funciona)</h2>
