@@ -338,6 +338,32 @@
   .smart-cta.primary{background:#f5b301;border-color:#f5b301;color:#241a00;box-shadow:0 6px 18px rgba(245,179,1,.45)}
   /* ===== Sello oficial RAYDIG.SOCIAL ===== */
   .seal-badge{display:inline-block;background:linear-gradient(90deg,#f5b301,#ec4899);color:#fff;border-radius:999px;padding:4px 11px;font-size:10.5px;font-weight:950;letter-spacing:.8px;vertical-align:middle;box-shadow:0 4px 14px rgba(236,72,153,.45);margin-left:6px;font-family:system-ui,sans-serif}
+  /* ===== Iconos originales RAYDIG (tinta pareja, trazo propio) ===== */
+  .ric{width:24px;height:24px;vertical-align:-6px;flex:0 0 auto}
+  .rail .ric{width:26px;height:26px}
+  .ig-bottomnav .ric{width:25px;height:25px}
+  .gt-ico .ric{width:34px;height:34px}
+  .tk-action .ric{width:27px;height:27px}
+  .tk-action.like.on{color:#fe2c55}
+  /* ===== Sala personalizada: emoji-avatar + tema de color por persona ===== */
+  :root{--chat1:#6d28d9;--chat2:#be185d}
+  body[data-chat-theme="oceano"]{--chat1:#0369a1;--chat2:#06b6d4}
+  body[data-chat-theme="bosque"]{--chat1:#065f46;--chat2:#65a30d}
+  body[data-chat-theme="atardecer"]{--chat1:#ea580c;--chat2:#db2777}
+  body[data-chat-theme="noche"]{--chat1:#92400e;--chat2:#b45309}
+  body[data-chat-theme="rosa"]{--chat1:#be185d;--chat2:#f472b6}
+  .avatar-picker{display:flex;flex-wrap:wrap;gap:6px}
+  .avatar-picker button{width:44px;height:44px;font-size:23px;line-height:1;background:rgba(255,255,255,.06);border:2px solid var(--line);border-radius:14px;cursor:pointer;padding:0}
+  .avatar-picker button:hover{border-color:#f5b301;transform:scale(1.08)}
+  .avatar-picker button.on{border-color:#f5b301;background:linear-gradient(135deg,rgba(245,179,1,.35),rgba(236,72,153,.3));box-shadow:0 0 0 2px rgba(245,179,1,.45)}
+  .theme-dot{width:46px;height:46px;border-radius:50%;border:3px solid transparent;cursor:pointer;font-size:19px;color:#fff;padding:0}
+  .theme-dot.on{border-color:#fff;box-shadow:0 0 0 3px #f5b301}
+  .theme-aurora{background:linear-gradient(135deg,#6d28d9,#be185d)}
+  .theme-oceano{background:linear-gradient(135deg,#0369a1,#06b6d4)}
+  .theme-bosque{background:linear-gradient(135deg,#065f46,#65a30d)}
+  .theme-atardecer{background:linear-gradient(135deg,#ea580c,#db2777)}
+  .theme-noche{background:linear-gradient(135deg,#92400e,#f5b301)}
+  .theme-rosa{background:linear-gradient(135deg,#be185d,#f472b6)}
   /* Detalles finos: todo clic responde */
   button{cursor:pointer}
   button:active{transform:scale(.97)}
@@ -387,6 +413,36 @@
   .tk-action.like.on{color:#fe2c55}
   @media(max-width:640px){.tk-snap,.tk-stage,.tk-stage iframe,.tk-stage video{min-height:68vh}}
   @media (prefers-reduced-motion: reduce){.tk-tab{transition:none!important}}
+  /* ===== Algoritmo personal "Para ti": aprende de lo que ves ❤️🔍 ===== */
+  .algo-box{border:1.5px solid rgba(245,179,1,.45);border-radius:20px;padding:14px;margin:4px 0 18px;background:linear-gradient(160deg,rgba(245,179,1,.09),rgba(236,72,153,.07),rgba(255,255,255,.03))}
+  .algo-head{display:flex;gap:12px;align-items:flex-start}
+  .algo-topics{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+  .algo-topic{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.07);border:1.5px solid var(--line);border-radius:999px;padding:6px 8px 6px 12px;font-size:12.5px;font-weight:900;color:#fff}
+  .algo-topic .algo-bar{width:44px;height:6px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden;display:inline-block}
+  .algo-topic .algo-bar i{display:block;height:100%;background:linear-gradient(90deg,#f5b301,#ec4899);border-radius:99px}
+  .algo-topic button{background:none;border:0;color:var(--txt-2);font-weight:950;cursor:pointer;padding:2px 4px;min-height:28px;min-width:28px;font-size:13px}
+  .algo-starters{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}
+  .algo-reason{display:inline-block;margin-top:6px;background:linear-gradient(90deg,rgba(245,179,1,.25),rgba(236,72,153,.22));border:1px solid rgba(245,179,1,.5);color:#ffe9a8;border-radius:999px;padding:3px 10px;font-size:11px;font-weight:950;font-family:inherit}
+  .yt-card .algo-reason{margin-top:5px}
+  @media(max-width:640px){.algo-head{flex-direction:column}.algo-head .btn{align-self:flex-start}}
+  /* ===== Avances MIX de YouTube en el feed + Rincón Feliz ===== */
+  .tk-ytpreview{position:relative;width:100%;height:100%;min-height:520px;border:0;padding:0;background:#000;cursor:pointer;display:block;aspect-ratio:auto;border-radius:0}
+  .tk-ytpreview img{width:100%;height:100%;min-height:520px;object-fit:cover;display:block}
+  .tk-playbadge{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);width:86px;height:86px;border-radius:50%;background:rgba(254,44,85,.93);color:#fff;display:flex;align-items:center;justify-content:center;font-size:36px;box-shadow:0 18px 50px rgba(0,0,0,.55);pointer-events:none}
+  .tk-mixtag{position:absolute;left:14px;top:14px;background:linear-gradient(90deg,#f5b301,#ec4899);color:#fff;border-radius:999px;padding:7px 12px;font-weight:950;font-size:12px;box-shadow:0 8px 22px rgba(0,0,0,.4);pointer-events:none}
+  @media(max-width:640px){.tk-ytpreview,.tk-ytpreview img{min-height:68vh}}
+  .happy-box{position:fixed;left:14px;bottom:86px;z-index:70;width:min(360px,calc(100vw - 28px));background:linear-gradient(150deg,#241048,#3b0f2f);border:1.5px solid rgba(245,179,1,.55);border-radius:20px;padding:14px 14px 12px;box-shadow:0 22px 60px rgba(0,0,0,.55);color:#fff}
+  .happy-box[hidden]{display:none}
+  .happy-head{display:flex;gap:10px;align-items:flex-start}
+  .happy-ico{font-size:30px;line-height:1;flex:0 0 auto}
+  .happy-close{margin-left:auto;background:none;border:0;color:var(--txt-2);font-size:17px;font-weight:950;cursor:pointer;min-width:36px;min-height:36px;padding:0}
+  .happy-title{font-weight:950;font-size:15px;line-height:1.35}
+  .happy-text{font-size:13px;font-weight:750;color:#e9d5ff;line-height:1.55;margin-top:3px}
+  .happy-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+  .happy-btn{background:#fff;color:#3b0f2f;border:0;border-radius:999px;padding:10px 14px;font-weight:950;font-size:13px;cursor:pointer;font-family:inherit;min-height:42px}
+  .happy-btn.alt{background:rgba(255,255,255,.12);color:#fff;border:1.5px solid rgba(255,255,255,.35)}
+  .happy-quiet{font-size:11px;font-weight:750;color:var(--txt-2);margin-top:8px}
+  @media(min-width:641px){.happy-box{bottom:18px}}
   .vid-copy-btn{display:inline-flex;align-items:center;background:rgba(255,255,255,.08);border:2px solid var(--line);color:var(--txt);border-radius:999px;padding:7px 13px;font-weight:900;cursor:pointer;font-family:inherit;font-size:13px}
   .video-card:hover{border-color:rgba(245,179,1,.65)}
   /* ===== En directo + TV + auspiciadores ===== */
