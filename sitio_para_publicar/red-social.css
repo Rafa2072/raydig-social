@@ -757,7 +757,7 @@
   .admin-report{background:rgba(255,255,255,.05);border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;font-size:13px;line-height:1.55;color:#e9e4ff}
 
   /* ===== NOCHE Y ORO (v130): sin arcoiris, un solo acento ===== */
-  body{background-color:#070714!important;background-image:radial-gradient(1000px 620px at 15% -10%,rgba(109,40,217,.38),transparent 60%),radial-gradient(900px 560px at 90% 0%,rgba(8,145,178,.32),transparent 60%),radial-gradient(1100px 700px at 50% 115%,rgba(245,179,1,.18),transparent 60%);background-attachment:fixed}
+  body{background-color:#070714!important;background-image:radial-gradient(1150px 720px at 10% -10%,rgba(147,51,234,.55),transparent 62%),radial-gradient(980px 620px at 94% 0%,rgba(8,145,178,.48),transparent 62%),radial-gradient(1250px 820px at 50% 118%,rgba(245,179,1,.30),transparent 62%),radial-gradient(760px 560px at 88% 72%,rgba(236,72,153,.28),transparent 60%);background-attachment:fixed}
   .card{background:#FFFFFF!important;border:1px solid #ECECF1;box-shadow:0 10px 34px rgba(0,0,0,.38)}
   .brand .oro{background:none!important;-webkit-background-clip:initial!important;background-clip:initial!important;color:#F5B301!important}
   .story-ring{background:#F5B301!important}
@@ -820,3 +820,17 @@
   .promo-card-rs{background:#17171C!important;color:#fff!important;border:1px solid #2A2A35;border-top:3px solid #F5B301!important}
   .promo-card-rs h2{color:#fff!important}
   .promo-card-rs p{color:#E9E4FF!important}
+
+  /* ===== AURORA ELEGANTE (v136): color en el cielo, orden en el contenido ===== */
+  .card{box-shadow:0 16px 44px rgba(88,28,135,.20),0 4px 14px rgba(0,0,0,.28)}
+  .story-ring.live-grad{background:linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5)!important}
+  .topbar-pro h1 .seal-badge{background:#F5B301!important}
+
+  /* ===== PERFECTO v137: legal legible, historias redondas, admin oculto, aurora viva ===== */
+  .terms-body{background:#fff!important;color:#374151!important}
+  .terms-body p,.terms-list li{color:#374151!important}
+  .terms-body b{color:#111827!important}
+  .story-ring{width:68px;height:68px;flex:0 0 auto}
+  .story-ring .disc{width:62px!important;height:62px!important}
+  #adminTopBtn[hidden]{display:none!important}
+  body{background-image:radial-gradient(1150px 720px at 8% -8%,rgba(168,85,247,.72),transparent 62%),radial-gradient(980px 620px at 94% 2%,rgba(34,211,238,.58),transparent 62%),radial-gradient(1250px 820px at 50% 118%,rgba(245,179,1,.42),transparent 62%),radial-gradient(800px 600px at 88% 72%,rgba(236,72,153,.40),transparent 60%),radial-gradient(900px 700px at 50% 42%,rgba(109,40,217,.26),transparent 65%)!important}

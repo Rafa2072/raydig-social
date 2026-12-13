@@ -3327,11 +3327,9 @@ function xpToast(msg){
   ];
   function happyBusy(){
     if(document.hidden) return true;
-    var pm = document.getElementById('playerModal'); if(pm && pm.classList.contains('show')) return true;
-    var dm = document.getElementById('dmOverlay'); if(dm && dm.classList.contains('show')) return true;
     if(window.__raydigGamePlaying) return true;
-    if(window.__happyBlock){ window.__happyBlock = false; return true; }
-    ['termsModal', 'loginAssistant', 'storyViewer', 'createSheet', 'profileSheet', 'reelsOverlay'].forEach(function(idm){ var mm = document.getElementById(idm); if(mm && mm.classList.contains('show')) window.__happyBlock = true; });
+    var idsB = ['playerModal', 'dmOverlay', 'termsModal', 'loginAssistant', 'storyViewer', 'createSheet', 'profileSheet', 'reelsOverlay', 'storyCreate', 'adminThreadModal'];
+    for(var i = 0; i < idsB.length; i++){ var mmB = document.getElementById(idsB[i]); if(mmB && mmB.classList.contains('show')) return true; }
     return false;
   }
   function happyHide(){
@@ -3775,6 +3773,7 @@ function xpToast(msg){
   var adminDmBtnEl = document.getElementById('adminDmBtn');
   var adminTopBtnEl = document.getElementById('adminTopBtn');
   if(adminTopBtnEl) adminTopBtnEl.addEventListener('click', function(){
+    if(!isAdminUser) return;
     var ap = document.getElementById('adminPanel');
     if(ap){ ap.hidden = false; ap.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     loadAdminDMs();
