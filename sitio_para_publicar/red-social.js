@@ -893,8 +893,7 @@
     var img = document.createElement('img'); img.loading = 'lazy'; img.alt = 'Avance de YouTube';
     img.src = item.thumb || ('https://i.ytimg.com/vi/' + item.vid + '/hqdefault.jpg');
     var badge = document.createElement('span'); badge.className = 'tk-playbadge'; badge.textContent = '▶';
-    var mixTag = document.createElement('span'); mixTag.className = 'tk-mixtag'; mixTag.textContent = '🔀 MIX YouTube';
-    btn.appendChild(img); btn.appendChild(badge); btn.appendChild(mixTag);
+    btn.appendChild(img); btn.appendChild(badge);
     stage.appendChild(btn); card.appendChild(stage);
     var rail = document.createElement('div'); rail.className = 'tk-rail';
     var wrap = document.createElement('span'); wrap.className = 'tk-avatar-wrap';
@@ -2507,7 +2506,6 @@
   var playerCloseBtn = document.getElementById('playerClose');
   if(playerCloseBtn) playerCloseBtn.addEventListener('click', closePlayer);
   var playerNextBtn = document.getElementById('playerNext'); if(playerNextBtn) playerNextBtn.addEventListener('click', function(){ playerNextSimilar(); });
-  var playerMoreBtn = document.getElementById('playerMore'); if(playerMoreBtn) playerMoreBtn.addEventListener('click', function(){ closePlayer(); loadAlgoFeed(); var ab2 = document.getElementById('algoBox'); if(ab2) ab2.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
   var playerModalEl = document.getElementById('playerModal');
   if(playerModalEl) playerModalEl.addEventListener('click', function(e){ if(e.target === playerModalEl) closePlayer(); });
   /* Siempre un video divertido en pantalla 😂 (rota solo cada dia) */
