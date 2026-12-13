@@ -38,6 +38,7 @@
   <nav class="nav">
     <a href="./perfil-profesional.html">👤 Mi perfil</a>
     <a href="./auspiciadores.html">🤝 Auspiciar</a>
+    <button type="button" class="nav-enter" id="loginHelpBtn" title="Entrar paso a paso">👋 Entrar</button>
     <button type="button" class="nav-create" id="topReelsBtn" title="Reels" aria-label="Ver Reels"><svg class="ric" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 6l2-2.6h16L19 6M7.6 3.4 6.2 6M12 3.4 10.6 6M16.4 3.4 15 6"/><path d="M10.4 10.1v5l4.4-2.5z" fill="currentColor" stroke="none"/></svg></button>
     <button type="button" class="nav-create" id="topCreateBtn" title="Crear" aria-label="Crear publicación o historia"><svg class="ric" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path d="M12 8.5v7M8.5 12h7"/></svg></button>
     <button type="button" class="nav-bell" id="bellBtn" title="Notificaciones">🔔<span id="bellCount" class="bell-badge" hidden>0</span></button>
@@ -765,6 +766,80 @@
     <button type="button" id="reelsCameraBtn" class="wa-iconbtn" title="Subir tu video" aria-label="Subir tu video">📷</button>
   </div>
   <div id="reelsFeed" class="reels-feed"><div class="reels-loading">🎬 Creando tus Reels…</div></div>
+</div>
+<div class="dm-overlay" id="termsModal" role="dialog" aria-label="Reglas de convivencia de RAYDIG">
+  <div class="dm-box" style="width:min(520px,96vw)">
+    <div class="dm-head">
+      <button type="button" class="dm-close" id="termsClose">Leer después</button>
+      <b>💖 Bienvenida/o a RAYDIG Social</b>
+      <div style="font-size:12.5px;font-weight:800;opacity:.92;margin-top:3px">Un ratito agradable, con respeto y sin insultos ✨</div>
+    </div>
+    <div class="terms-body">
+      <p style="margin:0">Hola 💖 Esta es tu casa, y la de todas y todos. Para que aquí se pase bien, por favor acepta nuestras sencillas reglas de convivencia:</p>
+      <ol class="terms-list">
+        <li>🗣️ <b>Sin insultos ni burlas.</b> Hablamos con respeto, como en familia.</li>
+        <li>🌍 <b>Respeto para todas y todos,</b> sin importar la edad, el país, la forma de pensar o de ser.</li>
+        <li>🚫 <b>Nada de acoso, amenazas ni contenido ilegal.</b> Cuidamos especialmente a las personas menores de edad.</li>
+        <li>🔞 <b>Contenido para adultos (18+)</b> solo entre adultos confirmados y en privado, con consentimiento.</li>
+        <li>📱 <b>Tu teléfono es tuyo:</b> compártelo solo en mensajes privados con tu confianza.</li>
+        <li>✍️ <b>Eres responsable</b> de lo que publicas, comentas y compartes. RAYDIG no responde por el contenido de cada persona.</li>
+        <li>🛡️ La moderación puede retirar contenido que haga daño. Si algo te incomoda, usa 🚩 Reportar.</li>
+        <li>🔒 <b>Privacidad:</b> no vendemos tus datos. Lo que muestres en tu perfil es tu decisión.</li>
+      </ol>
+      <p class="terms-foot">Al tocar <b>Aceptar todo</b> confirmas que leíste y aceptas estas reglas y el <a href="#legalBox" id="termsLegalLink">aviso legal completo</a>. ¡A pasar un ratito agradable! 💖</p>
+    </div>
+    <div style="padding:6px 16px 16px">
+      <button type="button" id="termsAcceptBtn" class="discover-btn" style="width:100%">💖 Aceptar todo y entrar</button>
+    </div>
+  </div>
+</div>
+<div class="dm-overlay" id="loginAssistant" role="dialog" aria-label="Asistente para entrar a RAYDIG">
+  <div class="dm-box" style="width:min(460px,96vw)">
+    <div class="dm-head">
+      <button type="button" class="dm-close" id="loginClose">✕ Ahora no</button>
+      <b>👋 ¡Hola! Entra fácil a RAYDIG</b>
+      <div style="font-size:12.5px;font-weight:800;opacity:.92;margin-top:3px">Sin contraseñas raras: en 1 minuto estás dentro 💖</div>
+    </div>
+    <div style="padding:16px">
+      <div class="login-dots" id="loginDots"><span class="on"></span><span></span><span></span><span></span></div>
+      <div class="login-step" data-loginstep="1">
+        <div class="login-emoji">✍️</div>
+        <h3>1. Escribe tu nombre</h3>
+        <p>Es el nombre que se verá en la sala y tus videos. Elige el tuyo, bienvenido/a como eres ✨</p>
+        <input class="inp" id="loginName" maxlength="24" placeholder="Ej. María, Carlos, Ana…" style="width:100%" aria-label="Tu nombre">
+      </div>
+      <div class="login-step" data-loginstep="2" hidden>
+        <div class="login-emoji">📸</div>
+        <h3>2. Pon tu cara o tu emoji</h3>
+        <p>Sube tu foto (se ve junto a tu nombre) o toca un emoji. ¡El que más te guste!</p>
+        <div class="row" style="justify-content:center;margin:10px 0"><span id="loginAvatarPreview" class="disc w" style="width:64px;height:64px;font-size:26px">🙂</span></div>
+        <div class="row" style="justify-content:center">
+          <button type="button" class="int-chip" id="loginPhotoBtn">📸 Subir mi foto</button>
+        </div>
+        <div class="avatar-picker" id="loginEmojiPicker" style="justify-content:center;margin-top:10px">
+          <button type="button" data-loginemoji="😀">😀</button><button type="button" data-loginemoji="😎">😎</button><button type="button" data-loginemoji="🤠">🤠</button><button type="button" data-loginemoji="🥳">🥳</button><button type="button" data-loginemoji="😺">😺</button><button type="button" data-loginemoji="🐶">🐶</button><button type="button" data-loginemoji="🦊">🦊</button><button type="button" data-loginemoji="🚀">🚀</button><button type="button" data-loginemoji="⭐">⭐</button><button type="button" data-loginemoji="🔥">🔥</button><button type="button" data-loginemoji="💎">💎</button><button type="button" data-loginemoji="❤️">❤️</button>
+        </div>
+      </div>
+      <div class="login-step" data-loginstep="3" hidden>
+        <div class="login-emoji">💖</div>
+        <h3>3. Tratémonos bien</h3>
+        <p>En RAYDIG nos saludamos con cariño, sin insultos. Acepta las reglas y ya eres familia ✨</p>
+        <label style="display:flex;gap:9px;align-items:flex-start;font-weight:850;font-size:14px;line-height:1.55;color:#fff;cursor:pointer;text-align:left"><input type="checkbox" id="loginTermsChk" style="width:20px;height:20px;margin-top:2px;flex:0 0 auto"> Sí, acepto tratar a todas y todos con respeto y sin insultos 💖</label>
+        <button type="button" class="happy-btn alt" id="loginReadTerms" style="margin-top:10px">📄 Leer las reglas</button>
+      </div>
+      <div class="login-step" data-loginstep="4" hidden>
+        <div class="login-emoji">🎉</div>
+        <h3>4. ¡Ya estás dentro!</h3>
+        <p id="loginDoneText">Bienvenida/o a tu nueva casa social 💖</p>
+      </div>
+      <p class="warn" id="loginWarn" style="margin-top:8px"></p>
+      <div class="login-nav">
+        <button type="button" id="loginBack" class="happy-btn alt" hidden>← Atrás</button>
+        <span style="flex:1"></span>
+        <button type="button" id="loginNext" class="happy-btn">Siguiente →</button>
+      </div>
+    </div>
+  </div>
 </div>
 <div id="happyBox" class="happy-box" hidden role="status" aria-live="polite">
   <div class="happy-head">

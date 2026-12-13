@@ -243,6 +243,7 @@ function xpToast(msg){
       });
     });
     async function saveMyProfile(fromRegister){
+      if(typeof termsAccepted === 'function' && !termsAccepted()){ openTerms(); return false; }
       var cu2 = document.getElementById('cfgUsername'); var cb2 = document.getElementById('cfgBio');
       var uname = (cu2 ? cu2.value : '').trim().toLowerCase().replace(/^@/, '').replace(/[^a-z0-9_.]/g, '').slice(0, 24);
       try{ localStorage.setItem('raydig_username', uname); localStorage.setItem('raydig_bio', (cb2 ? cb2.value : '').trim().slice(0, 150)); }catch(e){}
@@ -294,6 +295,7 @@ function xpToast(msg){
           await upsertMe(); refreshUI(); updateProfileHeader(); loadPeople(); loadChat();
           setMsg('📸 ¡Tu foto de perfil está puesta! Se ve junto a tu nombre en todo RAYDIG.');
           xpToast('📸 ¡Foto de perfil puesta!');
+          try{ loginUpdatePreview(); }catch(e){}
         }catch(e){ setMsg('😅 Esa foto no se pudo preparar. Prueba con un JPG o PNG.'); }
       });
     }
@@ -633,6 +635,7 @@ function xpToast(msg){
     var warn = document.getElementById('chatWarn');
     var txt = (inp.value || '').trim();
     warn.textContent = '';
+    if(!termsAccepted()){ openTerms(); if(warn) warn.textContent = '💖 Primero acepta nuestras reglas de convivencia para escribir en la sala.'; return; }
     if(!txt) return;
     if(!modCheckSend(warn, txt, false)) return;
     var nm = (nameInp.value || '').trim() || displayName();
@@ -772,6 +775,7 @@ function xpToast(msg){
     initAlgo();
     initHappy();
     initWelcome();
+    initOnboarding();
     loadNotifCount();
     await loadPeople();
     startRealtime();
@@ -2089,6 +2093,7 @@ function xpToast(msg){
     var body = bodyEl.value.trim();
     var nm = (nameInp.value || '').trim();
     warn.textContent = '';
+    if(!termsAccepted()){ openTerms(); warn.textContent = '💖 Primero acepta nuestras reglas de convivencia para publicar.'; return; }
     if(!sb || !me){ warn.textContent = '⏳ Espera a conectar…'; return; }
     if(nm.length < 2){ warn.textContent = '✍️ Escribe tu nombre para publicar.'; nameInp.focus(); return; }
     var videoUrl = '';
@@ -3134,6 +3139,8 @@ function xpToast(msg){
     var pm = document.getElementById('playerModal'); if(pm && pm.classList.contains('show')) return true;
     var dm = document.getElementById('dmOverlay'); if(dm && dm.classList.contains('show')) return true;
     if(window.__raydigGamePlaying) return true;
+    if(window.__happyBlock){ window.__happyBlock = false; return true; }
+    ['termsModal', 'loginAssistant', 'storyViewer', 'createSheet', 'profileSheet', 'reelsOverlay'].forEach(function(idm){ var mm = document.getElementById(idm); if(mm && mm.classList.contains('show')) window.__happyBlock = true; });
     return false;
   }
   function happyHide(){
@@ -3235,6 +3242,143 @@ function xpToast(msg){
         ]);
     }, 2500);
   }
+  /* ===== Entrar facil: reglas de convivencia + asistente paso a paso ===== */
+  function termsAccepted(){ try{ return localStorage.getItem('raydig_terms_accepted') === '1'; }catch(e){ return false; } }
+  function openTerms(){ var m = document.getElementById('termsModal'); if(m) m.classList.add('show'); }
+  function closeTerms(){ var m = document.getElementById('termsModal'); if(m) m.classList.remove('show'); try{ sessionStorage.setItem('raydig_terms_seen', '1'); }catch(e){} }
+  function acceptTerms(){
+    try{ localStorage.setItem('raydig_terms_accepted', '1'); localStorage.setItem('raydig_terms_at', new Date().toISOString()); }catch(e){}
+    closeTerms();
+    xpToast('💖 ¡Gracias! Ya eres parte de la familia RAYDIG ✨');
+    var hasName = false;
+    try{ hasName = !!((localStorage.getItem('raydig_social_name') || '').trim()); }catch(e){}
+    var laEl = document.getElementById('loginAssistant');
+    if(!hasName && !(laEl && laEl.classList.contains('show'))) setTimeout(function(){ openLoginAssistant(); }, 700);
+  }
+  var loginStep = 1;
+  function loginUpdatePreview(){
+    var pv = document.getElementById('loginAvatarPreview');
+    if(pv) pv.innerHTML = myAvatarUrl() ? '<img class="disc-img" src="' + esc(myAvatarUrl()) + '" alt="Tu foto">' : esc(myAvatarEmoji() || '🙂');
+    document.querySelectorAll('[data-loginemoji]').forEach(function(b){ b.classList.toggle('on', b.dataset.loginemoji === myAvatarEmoji()); });
+  }
+  function loginShowStep(n){
+    loginStep = n;
+    document.querySelectorAll('[data-loginstep]').forEach(function(el){ el.hidden = (+el.dataset.loginstep !== n); });
+    document.querySelectorAll('#loginDots span').forEach(function(d, idx){ d.classList.toggle('on', idx < n); });
+    var back = document.getElementById('loginBack'); if(back) back.hidden = n === 1;
+    var nx = document.getElementById('loginNext');
+    if(nx) nx.textContent = n === 3 ? '💖 Aceptar y entrar' : (n === 4 ? '💬 ¡Ir a la sala!' : 'Siguiente →');
+    var w = document.getElementById('loginWarn'); if(w) w.textContent = '';
+    if(n === 2) loginUpdatePreview();
+  }
+  function openLoginAssistant(){
+    var m = document.getElementById('loginAssistant');
+    if(!m) return;
+    var nmInp = document.getElementById('loginName');
+    if(nmInp && !nmInp.value){
+      try{ nmInp.value = ((nameInp && nameInp.value) || localStorage.getItem('raydig_social_name') || ''); }catch(e){}
+    }
+    m.classList.add('show');
+    loginShowStep(1);
+    setTimeout(function(){ if(nmInp) nmInp.focus(); }, 400);
+  }
+  function closeLoginAssistant(){
+    var m = document.getElementById('loginAssistant');
+    if(m) m.classList.remove('show');
+    try{ sessionStorage.setItem('raydig_login_seen', '1'); }catch(e){}
+  }
+  async function loginFinish(){
+    var warn = document.getElementById('loginWarn');
+    var chk = document.getElementById('loginTermsChk');
+    if(chk && !chk.checked){ if(warn) warn.textContent = '💖 Marca la casilla: acepto tratarnos con respeto y sin insultos.'; return; }
+    acceptTerms();
+    var nmInp = document.getElementById('loginName');
+    var nm = nmInp ? (nmInp.value || '').trim() : '';
+    try{
+      if(nm) localStorage.setItem('raydig_social_name', nm);
+      if(nameInp) nameInp.value = nm;
+      var cfgN = document.getElementById('cfgName'); if(cfgN) cfgN.value = nm;
+    }catch(e){}
+    var okSave = true;
+    try{
+      localStorage.setItem('raydig_registered', '1');
+      await upsertMe();
+    }catch(e){ okSave = false; }
+    if(!okSave){ if(warn) warn.textContent = '✍️ Revisa tu nombre o tu @usuario e inténtalo otra vez.'; return; }
+    var done = document.getElementById('loginDoneText');
+    if(done) done.textContent = '¡Bienvenida/o a tu nueva casa social, ' + (nm || 'familia') + '! 💖 Todos somos desconocidos, hasta que nace una bonita amistad ✨ Ve a la sala, saluda y haz amigos 🌍';
+    updateProfileHeader();
+    loginShowStep(4);
+    xpAdd(20, true);
+  }
+  function initOnboarding(){
+    var accepted = false; var hasName = false; var seen = false;
+    try{
+      accepted = termsAccepted();
+      hasName = !!((localStorage.getItem('raydig_social_name') || '').trim());
+      seen = sessionStorage.getItem('raydig_terms_seen') === '1';
+    }catch(e){}
+    if(accepted && hasName) return;
+    setTimeout(function(){
+      if(!termsAccepted()){
+        if(!seen) openTerms();
+      } else if(!hasName){
+        openLoginAssistant();
+      }
+    }, 1400);
+  }
+  var loginHelpBtnEl = document.getElementById('loginHelpBtn');
+  if(loginHelpBtnEl) loginHelpBtnEl.addEventListener('click', openLoginAssistant);
+  var loginCloseEl = document.getElementById('loginClose');
+  if(loginCloseEl) loginCloseEl.addEventListener('click', closeLoginAssistant);
+  var loginAssistantEl = document.getElementById('loginAssistant');
+  if(loginAssistantEl) loginAssistantEl.addEventListener('click', function(e){ if(e.target === loginAssistantEl) closeLoginAssistant(); });
+  var loginBackEl = document.getElementById('loginBack');
+  if(loginBackEl) loginBackEl.addEventListener('click', function(){ if(loginStep > 1) loginShowStep(loginStep - 1); });
+  var loginNextEl = document.getElementById('loginNext');
+  if(loginNextEl) loginNextEl.addEventListener('click', async function(){
+    var warn = document.getElementById('loginWarn');
+    if(loginStep === 1){
+      var nmInp = document.getElementById('loginName');
+      var nm = nmInp ? (nmInp.value || '').trim() : '';
+      if(nm.length < 2){ if(warn) warn.textContent = '✍️ Escribe tu nombre para seguir (mínimo 2 letras).'; if(nmInp) nmInp.focus(); return; }
+      if(isReservedName(nm)){ if(warn) warn.textContent = '🛡️ Ese nombre está reservado para cuentas oficiales RAYDIG. Elige otro nombre personal.'; return; }
+      try{ if(!modCheckSend(warn, nm, true)) return; }catch(e){}
+      try{
+        localStorage.setItem('raydig_social_name', nm);
+        if(nameInp) nameInp.value = nm;
+        var cfgN2 = document.getElementById('cfgName'); if(cfgN2) cfgN2.value = nm;
+      }catch(e){}
+      loginShowStep(2);
+    }
+    else if(loginStep === 2){ loginShowStep(3); }
+    else if(loginStep === 3){ await loginFinish(); }
+    else if(loginStep === 4){
+      closeLoginAssistant();
+      igScroll(document.getElementById('chatMsgs'));
+      setTimeout(function(){ var ci = document.getElementById('chatInput'); if(ci) ci.focus(); }, 600);
+      xpToast('💬 ¡Hola a todas y todos! Acabo de entrar a RAYDIG 💖');
+    }
+  });
+  var loginNameEl = document.getElementById('loginName');
+  if(loginNameEl) loginNameEl.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); var nb = document.getElementById('loginNext'); if(nb) nb.click(); } });
+  var loginPhotoBtnEl = document.getElementById('loginPhotoBtn');
+  if(loginPhotoBtnEl) loginPhotoBtnEl.addEventListener('click', function(){ var af = document.getElementById('avatarFileInput'); if(af) af.click(); });
+  document.querySelectorAll('[data-loginemoji]').forEach(function(b){
+    b.addEventListener('click', function(){
+      try{ localStorage.setItem('raydig_avatar_emoji', b.dataset.loginemoji || ''); }catch(e){}
+      loginUpdatePreview();
+      if(sb && me){ upsertMe(); }
+    });
+  });
+  var loginReadTermsEl = document.getElementById('loginReadTerms');
+  if(loginReadTermsEl) loginReadTermsEl.addEventListener('click', openTerms);
+  var termsAcceptBtnEl = document.getElementById('termsAcceptBtn');
+  if(termsAcceptBtnEl) termsAcceptBtnEl.addEventListener('click', acceptTerms);
+  var termsCloseEl = document.getElementById('termsClose');
+  if(termsCloseEl) termsCloseEl.addEventListener('click', closeTerms);
+  var termsLegalLinkEl = document.getElementById('termsLegalLink');
+  if(termsLegalLinkEl) termsLegalLinkEl.addEventListener('click', closeTerms);
   function initHappy(){
     var closeBtn = document.getElementById('happyClose');
     if(closeBtn) closeBtn.addEventListener('click', function(){ happyHide(); happyDismisses++; happySchedule(30000); });
