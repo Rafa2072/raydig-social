@@ -22,3 +22,7 @@
 - Código: `git checkout backup-AAAA-MM-DD` o abrir la carpeta `sitio-completo` del respaldo.
 - Git completo offline: `git clone respaldo.bundle`.
 - Datos: importar los JSON de respaldo en Supabase.
+
+## 🎨 Diseño congelado (v141, 30b6acb)
+El dueño aprobó este diseño tal cual (cielo aurora + tarjetas oscuras + dorado RAYDIG).
+**No cambiar colores ni layout sin permiso explícito del dueño.** Restaurar siempre desde `backup-v141`.

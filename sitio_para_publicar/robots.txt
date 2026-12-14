@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://rafamatico.surge.sh/sitemap.xml
+Sitemap: https://rafamatico.pages.dev/sitemap.xml
