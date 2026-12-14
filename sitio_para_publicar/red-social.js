@@ -1201,7 +1201,7 @@ function xpToast(msg){
       media.setAttribute('aria-label', 'Video de la comunidad');
     } else {
       media = document.createElement('iframe');
-      media.src = it.src.indexOf('autoplay') >= 0 ? it.src : (it.src + (it.src.indexOf('?') >= 0 ? '&' : '?') + 'autoplay=1');
+      media.src = it.src.indexOf('autoplay') >= 0 ? (it.src.indexOf('mute=') >= 0 ? it.src : it.src + '&mute=1') : (it.src + (it.src.indexOf('?') >= 0 ? '&' : '?') + 'autoplay=1&mute=1');
       media.title = 'Reel de RAYDIG';
       media.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
       media.allowFullscreen = true;
@@ -3193,7 +3193,9 @@ function xpToast(msg){
             if(it.type && it.type !== 'stream') return;
             var m = String(it.url || '').match(/watch\?v=([\w-]{6,20})/);
             if(!m) return;
-            out.push({ vid: m[1], title: String(it.title || 'Video').slice(0, 120), author: String(it.uploaderName || 'YouTube').slice(0, 60), thumb: it.thumbnail && String(it.thumbnail).indexOf('https://') === 0 ? it.thumbnail : ('https://i.ytimg.com/vi/' + m[1] + '/hqdefault.jpg') });
+            var titYt = String(it.title || 'Video').slice(0, 120);
+            if(/cumplea|birthday/i.test(titYt)) return;
+            out.push({ vid: m[1], title: titYt, author: String(it.uploaderName || 'YouTube').slice(0, 60), thumb: it.thumbnail && String(it.thumbnail).indexOf('https://') === 0 ? it.thumbnail : ('https://i.ytimg.com/vi/' + m[1] + '/hqdefault.jpg') });
           });
           if(out.length) return out;
         }
