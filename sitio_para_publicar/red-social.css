@@ -842,3 +842,18 @@
   .card:hover{box-shadow:0 18px 48px rgba(88,28,135,.26),0 6px 18px rgba(0,0,0,.30)}
   button:active,a:active{transform:scale(.98)}
   .card,img,video{max-width:100%}
+
+  /* ===== FONDO AURORA VISIBLE (v141): tarjetas de vidrio oscuro sobre el cielo ===== */
+  .card{background:linear-gradient(180deg,rgba(26,26,44,.97),rgba(13,13,24,.97))!important;color:#F2EFFF!important;border:1px solid rgba(255,255,255,.10)!important;border-top:3px solid #F5B301;box-shadow:0 16px 44px rgba(88,28,135,.22),0 4px 14px rgba(0,0,0,.35)!important}
+  .card h2{color:#FFFFFF!important}
+  .card p,.card li{color:#DAD4F2!important}
+  .card [style*="color:#12304f"],.card [style*="color:#5b7aa0"],.card [style*="color:#17457c"]{color:#C9C2E8!important}
+  #legalBox{background:#FFFFFF!important}
+  #legalBox p,#legalBox li{color:#374151!important}
+  .card .inp,.card textarea,.card select{background:#1B1B2A!important;color:#fff!important;border-color:rgba(255,255,255,.18)!important}
+  .card .inp::placeholder,.card textarea::placeholder{color:#8E88B8!important}
+  .btn.ghost{background:transparent!important;color:#fff!important;border-color:rgba(255,255,255,.35)!important}
+  .int-chip{background:rgba(255,255,255,.07)!important;color:#EDE9FF!important;border-color:rgba(255,255,255,.16)!important}
+  .int-chip.on{background:#F5B301!important;color:#17171C!important;border-color:#F5B301!important}
+  .person-ig{background:rgba(255,255,255,.04)!important}
+  .dm-bub.theirs{background:rgba(255,255,255,.08)!important;color:#EDE9FF!important}
